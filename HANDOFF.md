@@ -1,0 +1,366 @@
+# HANDOFF — 2026-09-16 (third revision, replaces the previous one)
+
+> Repo language note: code comments, docstrings and docs are English, with a
+> `中文:` gloss on the parts that carry real design reasoning. Two things stay
+> Chinese on purpose: the `TEST_CASES` data and the `judge_prompt` string in
+> `eval_loop_v2.py` — the eval content is Chinese, and translating the judge
+> prompt would change scoring behaviour.
+> 中文：程式碼註解改英文，難的地方留中文對照。測資和 judge prompt 不翻。
+
+## TL;DR
+
+The decisions that blocked the previous handoff are settled and shipped:
+
+| Decision | Choice |
+|---|---|
+| Generation temperature | **Pin it at 0.7 and record it** (not the provider default) |
+| Run-level verdict | **Any single regressed case fails the run**; improvements elsewhere do not cancel it out |
+| Inconclusive roll-up | **regressed wins**; no regression but something inconclusive → the whole run is inconclusive |
+| Metric rule inside a case | **Either gate metric dropping fails the case** (judge OR embedding, not both) |
+| Partial run on failure | **Run gets a status column**; partial results are kept, the attempt is marked `failed`, diffs skip it |
+| Retry/backoff | **Capped exponential backoff + jitter + a total deadline** (`RETRY_DEADLINE_SECONDS = 300`) |
+| Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
+
+Schema gaps closed, regression logic written and exposed as an endpoint.
+`python -m unittest test_api test_regression test_eval_loop test_noise` → **106 tests OK** (1 skipped).
+
+---
+
+## 1. What this session changed
+
+### Schema / provenance (the "just do it" category)
+- `eval_loop_v2.py`
+  - added `GEN_TEMPERATURE = 0.7`, passed explicitly by `run_case()` (it previously set nothing and inherited the provider default)
+  - `score_llm_judge()` now returns `finish_reason` and `raw`, **keeping `raw` on success as well as failure**
+- `app/models.py` — `Run.gen_temperature`, `RunResult.judge_finish_reason`, `RunResult.judge_raw`
+- `migrations/001_add_run_provenance.sql` — already applied to `llmjudge_db`
+  - deliberately does `DROP DEFAULT` after adding the column: a DB-level default would let a forgetful write path silently record 0.7, which is the drift this is meant to prevent
+- `app/routers/runs.py` — `RunCreate.gen_temperature` is settable per request, defaulting to 0.7
+
+### Regression detection (the "core" category)
+- `app/regression.py` — pure functions, no DB, no API calls
+- `app/routers/diff.py` — `GET /runs/diff?prompt_name=X&baseline=v1&candidate=v2`
+- `test_regression.py` — 11 tests covering the three states, non-cancellation, confounders, keyword granularity
+- `test_api.py` — 3 more endpoint tests (regression detected, model change, 404)
+
+### Fixed in passing
+- the known `ResourceWarning: psycopg connection deleted while still open` in teardown (`engine.dispose()` in `tearDownModule`)
+
+---
+
+## 2. What the decision logic looks like now
+
+```
+compare case by case (never average - averaging gets diluted by N)
+  └─ per-metric deadband
+       keyword     1/len(keywords)   <- discrete; 2 keywords means 0.5 per step
+       llm_judge   0.10              <- PLACEHOLDER
+       embedding   0.03              <- PLACEHOLDER
+  └─ only llm_judge / embedding are gates; keyword is report-only diagnostics
+  └─ case verdict = roll-up of gate metrics (regressed > inconclusive > pass)
+run verdict = roll-up of all cases (same precedence)
+before comparing, check gen_model / judge_model / gen_temperature;
+  any change -> the whole comparison is inconclusive
+```
+
+WARNING: `DEADBAND_LLM_JUDGE` and `DEADBAND_EMBEDDING` are **guesses, not
+measurements**. This is stated in the code comments too.
+
+---
+
+## 3. Next steps, in order
+
+1. **Approach C: measure the noise floor.** Re-run the same prompt version k
+   times with nothing changed, observe the spread, and replace those two
+   constants in `app/regression.py` with the measured values. The decision logic
+   itself does not change.
+   - Honest limit: 3 cases × 3 runs = 9 samples. That supports reporting a
+     spread, **not a p-value**.
+   - Precondition is now met (temperature is pinned and recorded).
+   - Cost: k× API calls, and the free tier's 20 req/min will hurt → discuss
+     together with item 2.
+2. **Cost / rate-limit management** (on the "core" list in `CLAUDE.md`).
+   `response.usage` is still not captured, so cost tracking needs another column
+   first. **Deliberately not bundled into this session's schema change**, because
+   it should be decided alongside the multi-model comparison budget strategy.
+3. **Async jobs** (core): scheduling, retry count, what state a failure lands in,
+   how it gets reported.
+4. React frontend (accessory; can be built directly).
+
+---
+
+## 4. Still open
+
+- How to measure the deadbands (same thing as item 1 in section 3).
+- Whether to keep the mutation-testing harnesses in the repo as `scripts/`, and
+  whether to move to a real mutation tool (`mutmut` / `cosmic-ray`) that
+  generates mutations from the AST instead of a hand-written list.
+- `POST /runs` is still synchronous. The `status` column was built as the state
+  machine async jobs will need, so retries/scheduling can build on it.
+- **The project is not in git.** Three of the bugs above, plus an editor
+  overwriting `eval_loop_v2.py` mid-session, all had to be recovered by hand.
+  For a portfolio project the commit history is also something an interviewer
+  will look for.
+
+
+---
+
+## 6. Test suite (49 tests) and how it was verified
+
+```
+test_regression.py   20  pure decision logic, no DB, no network
+test_eval_loop.py    24  judge JSON parsing, generation contract, retry/backoff/deadline,
+                         keyword match, service mapping, missing-key handling
+test_api.py          20  real HTTP + real Postgres; OpenRouter mocked, never called
+```
+
+**Verified by mutation testing, not by passing.** A suite that is green against a
+broken implementation is worse than no suite. 29 deliberate bugs were injected
+one at a time (boundary flips, sign flips, precedence reordering, dropped
+filters, discarded columns) and the suite had to fail for each.
+中文：測試會過不代表測試有用，所以用 mutation testing 反過來驗證測試本身。
+
+That process found a real gap: the API tests mock `evaluate_test_case` wholesale,
+so `app/eval_service.py` dropping `judge_raw` entirely went undetected. Closed by
+`TestEvalServiceMapping` in `test_eval_loop.py`, which mocks the eval_loop_v2
+primitives instead of the service.
+
+Harnesses live in the scratchpad (`mutate.py`, `mutate2.py`, `mutate3.py`) and are
+not in the repo yet — see the open question below.
+
+### What is still NOT tested
+- `score_embedding_similarity` — it is a thin wrapper over sentence-transformers;
+  testing it mostly tests the library
+- the deadband **values** themselves; no test can validate a guessed constant
+  (that is what approach C is for)
+- concurrent runs of the same prompt version
+
+
+---
+
+## 7. First contact with the live API (stage 1 smoke test)
+
+Both original model IDs were **dead** - exactly as the warning at the top of
+`eval_loop_v2.py` predicted. Replacements, chosen by testing rather than by
+reading model cards:
+
+| role | model | why |
+|---|---|---|
+| generator | `google/gemma-4-31b-it:free` | handles Chinese financial text; not reasoning-first |
+| judge | `nex-agi/nex-n2.5-pro:free` | different family (self-preference bias); parses JSON reliably; fewest tokens of the working candidates |
+
+`z-ai/glm-5.2:free` was tried as generator first and rejected: it is a reasoning
+model that spent all 300 tokens on `reasoning` and returned `content: None`.
+
+### Three things the live API taught us that mocks could not
+
+**1. `max_tokens=200` was truncating every candidate judge.**
+All four returned `finish_reason="length"` with empty or half-written JSON
+(`nex-agi` literally returned `'{"score":'`). Modern free models emit a reasoning
+preamble billed against `max_tokens`. Raised to `JUDGE_MAX_TOKENS = 1200`; three
+of five candidates then parsed fine.
+**The `judge_finish_reason` column paid for itself on day one**: `length` across
+the board said "raise the budget", not "rewrite the prompt".
+
+**2. `run_case()` crashed on a None response.** It returned
+`response.choices[0].message.content` directly, which is `None` for a model that
+spends its budget reasoning - `TypeError: argument of type 'NoneType' is not
+iterable` inside keyword scoring. Now returns `{"output", "finish_reason"}`, and
+`gen_finish_reason` is persisted (migration 003). Coercing to `""` would have
+been worse than crashing: keyword 0 + judge ~0 reads as a catastrophic prompt
+regression when the prompt never changed.
+
+**3. Keyword match failed exactly where it was designed to fail.** On tc001 the
+generator wrote 每股盈餘 - which *is* EPS in Chinese. Keyword match scored 0.667
+against the literal string "EPS"; the judge scored 1.00 and named EPS in its
+reason, embedding scored 0.9383.
+中文：關鍵字比對在這裡完全失效，而另外兩個 scorer 都抓到了 - 這正是這個專案要證明的事。
+This is the project's whole thesis, measured rather than argued, and it is
+concrete evidence that gating releases on keyword match would be harmful.
+
+### Measured judge variance
+
+The same output, scored by three different judges at temperature 0:
+
+| judge | score |
+|---|---|
+| nemotron-3-super-120b | 0.86 |
+| nex-n2.5-pro | 0.95 |
+| ling-3.0-flash-fin | 0.95 |
+
+A 0.09 spread from switching judge model alone, against a `DEADBAND_LLM_JUDGE`
+of 0.10. Changing judges moves the score about as much as the entire regression
+threshold - which justifies treating `judge_model` as a confounder, and is
+further evidence the deadband must be measured rather than guessed.
+
+### Rate limiting is real, not theoretical
+
+tc002 hit `429 upstream_provider_shared_pool` on the free Gemma pool. The
+existing backoff fired four times (2.0s, 2.6s, 4.2s, 8.5s) and still gave up.
+That is ~15s of total patience against a shared pool - see the open decision below.
+
+
+
+---
+
+## 8. Three bugs the live API found that code review did not
+
+All three were invisible to the 60+ mocked tests and to reading the code. They
+only appeared when something real ran.
+中文：這三個 bug 靠讀 code 和 mock 測試都看不出來，只有真的跑起來才會現形。
+
+**1. Dead model IDs duplicated in two places.** `RunCreate` in
+`app/routers/runs.py` hardcoded its own copy of the gen/judge model IDs. When the
+free IDs rotated, the constants in `eval_loop_v2.py` were updated and the request
+schema was not - so every default run requested a retired model and got a 404.
+Fixed by having the schema defaults reference the constants, pinned by
+`TestNoDuplicatedModelConfig`.
+
+**2. The test suite was wiping the production database.** `tearDown` deletes
+every row in `run`, `runresult` and `testcase`, and the suite pointed at
+`llmjudge_db`. One test run after a real evaluation would have destroyed history
+that costs real API calls (and real waiting, under a shared rate limit) to
+regenerate. Tests now point at `llmjudge_test` via `TEST_DATABASE_URL`.
+
+**3. `run_case()` crashed on a None response** - see section 7.
+
+### What DID work, first time, under real failure
+
+When the 404 hit, `POST /runs` marked both runs `failed`, returned 502 with a
+count of how many cases had scored, kept the partial results, and `GET /runs/diff`
+returned 404 rather than inventing a verdict from failed attempts. The failure
+design behaved exactly as specified without being exercised for real beforehand.
+
+### Retry policy as built
+
+```
+max_retries  8      caps requests fired at an already-saturated pool
+max_delay    60s    stops the exponential growing into absurd single waits
+deadline     300s   caps total wall-clock time per call
+```
+The deadline exists so "how long can one call take" is a number someone can state,
+rather than a product of the other two that changes silently when either is edited.
+中文：deadline 讓「最多等多久」講得出一個數字，而不是另外兩個參數相乘的副作用。
+
+**This makes the synchronous `POST /runs` untenable at scale**: N cases x 2 calls
+x up to 300s is an HTTP request nobody can wait on. It is the strongest argument
+yet for the async job queue.
+
+
+
+---
+
+## 9. First real v1 -> v2 diff (2026-09-20)
+
+Real model output, real scores, real verdict:
+
+```
+RUN VERDICT: REGRESSED   confounders=[]
+  tc001: PASS         judge 0.900 -> 0.850 (-0.050, band 0.100)
+                      embedding 0.815 -> 0.867 (+0.052)
+  tc002: REGRESSED    judge 1.000 -> 1.000 ( 0.000)
+                      embedding 0.838 -> 0.790 (-0.049, band 0.030)
+```
+
+v2's vaguer prompt ("請非常簡短地描述這則新聞") dropped 今年 and 可能 from the
+tc002 summary - the time frame and the hedge, both present in the reference.
+Embedding caught that; the judge scored both 1.00 and missed it. A real argument
+for keeping more than one scorer.
+
+**But the verdict is not trustworthy yet.** The drop is 0.049 and the measured
+same-configuration embedding spread is 0.0496. This is exactly the false
+positive predicted before the run: the deadband (0.03) is finer than the
+measurement error. The verdict also depends entirely on the metric rule -
+"either gate metric" gives REGRESSED, "both must drop" gives PASS, on identical
+data.
+中文：判定結果落在雜訊範圍內，這就是 deadband 沒量過造成的假陽性。
+
+**Approach C is now the blocking next step**, not an improvement.
+
+### Also fixed
+A provider can return 200 with `choices: None` (observed once on nemotron, the
+next identical call succeeded). `response.choices[0]` turned that into an opaque
+`TypeError` from inside scoring. Now `EmptyResponseError`, named and tested.
+
+**Open:** should an empty response be retried? It looks transient, but the retry
+decorator only retries rate limits, and widening what counts as retryable is a
+strategy decision rather than a tweak.
+
+
+
+---
+
+## 10. Approach C done: the deadbands are measured (2026-09-20)
+
+10 runs total, 5 per version, same configuration throughout.
+
+### Decisions taken during it
+
+| Decision | Choice |
+|---|---|
+| Sample size | 5 repeats per version, both cases |
+| Spread -> threshold | largest observed same-config drop x 1.2 margin |
+| Threshold scope | per case AND per version (both turned out to matter) |
+| Which version's noise | the wider of baseline and candidate |
+| Baseline point | median of every completed run of that version, both sides |
+| Zero measured spread | floored at one judge step (0.05) |
+| Stability drop | reported in the diff payload, never gated on |
+
+### What the measurements showed
+
+**The guessed constants had the ordering backwards.** The judge is the steady
+instrument (spread 0.00-0.05 on v1), embedding the restless one (0.058-0.121).
+The original guesses were judge 0.10 / embedding 0.03.
+
+**Noise is per case.** tc001's embedding moved 0.121 between identical runs,
+tc002's moved 0.058 - a factor of two.
+
+**Noise is also per prompt version.** tc001's judge spread was 0.05 under v1 and
+0.15 under v2. A vaguer prompt produces more variable answers.
+中文：prompt 越模糊，輸出越不穩定。
+
+**One broken run inflated everything 13x.** Run 628 returned
+`gen_finish_reason='error'`, the answer was a fragment, the judge scored it 0.30,
+and the measured judge spread went from 0.05 to 0.65 - a suggested threshold of
+0.78, which would have made every regression undetectable. The guard only knew
+the value `"length"`. It now checks for "not a normal stop" instead: enumerating
+failure modes misses the one you did not think of, enumerating success does not.
+
+**A single run cannot be a baseline.** tc001's five identical v1 runs scored
+0.90/0.95/0.90/0.95 on the judge, so whichever finished last decided the
+verdict, moving the delta between -0.05 and -0.10 either side of a 0.06 band.
+Both sides now pool by median.
+
+### Final verdict on v1 -> v2
+
+```
+VERDICT: REGRESSED      baseline=5 runs   candidate=5 runs
+  tc001: PASS        judge 0.925 -> 0.850 (-0.075)  band 0.1800
+  tc002: REGRESSED   embed 0.889 -> 0.790 (-0.099)  band 0.0694
+  stability: tc001 judge spread 0.05 -> 0.15 (recorded, not gated)
+```
+
+tc002 is a real regression: it survives the most conservative threshold rule.
+tc001 is not claimed as one, because -0.075 cannot be separated from v2's own
+0.15 wobble - but the stability table keeps that wobble visible.
+
+### Known limitations (say these before an interviewer finds them)
+
+- n=5 supports a range, **not a p-value**
+- `NOISE_MARGIN = 1.2` is a judgement call, not a measurement - it is the one
+  arbitrary number left, and it is labelled as such in the code
+- bands were measured from **single-run** spreads but are applied to **medians**,
+  which are steadier; the bands are therefore conservative (errs towards missing
+  small regressions, not towards inventing them)
+- a stability drop is recorded but never gated on
+- `create_all()` does not migrate: the test database silently kept an old schema
+  until migrations were applied to it too. Tests should run migrations.
+
+
+## 5. Reminders
+
+- `source .venv/bin/activate` before running anything
+- the numbers 0.10 / 0.03 in this document are placeholders, not measurements
+- division of labour from `CLAUDE.md`: regression logic / rate limiting / async
+  jobs / judge prompt design are **core** — lay out trade-offs and wait for a
+  decision before writing code. Schema, CRUD and UI are **just do it**.

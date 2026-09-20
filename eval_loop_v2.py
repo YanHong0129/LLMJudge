@@ -1,0 +1,359 @@
+"""
+eval_loop_v2.py
+
+What changed relative to v1:
+
+1. No longer calls the Anthropic API. It uses OpenRouter (an OpenAI-compatible
+   interface), so a single key reaches free models from several vendors - which
+   is what makes "compare across models", the point of this project, practical.
+2. The generation model and the judge model are deliberately different, to avoid
+   self-preference bias: a model that both produces and grades an answer tends
+   to favour its own output.
+3. Exponential backoff was added. Free models are rate-limited tightly (usually
+   20 req/min); without retries you get rejected after three or four cases.
+
+WARNING: free model IDs rotate regularly. Before running, check that the two IDs
+below are still alive at https://openrouter.ai/models?max_price=0. If one is
+gone, swap in any model ending in :free - no logic needs to change.
+中文：免費模型 ID 會常態性輪替，跑之前先確認下面兩個 id 還活著。
+"""
+
+import os
+import json
+import re
+import time
+import random
+from functools import wraps
+from datetime import datetime
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import OpenAI
+from sentence_transformers import SentenceTransformer, util
+
+# python-dotenv was already a dependency but nothing ever called this, so a .env
+# file was silently ignored. It is a no-op when .env is absent, and it never
+# overrides a variable that is already exported.
+# The path is explicit: bare load_dotenv() locates .env by walking the call
+# stack, which makes it depend on how the process was started.
+# 中文：明確指定路徑。不帶參數的 load_dotenv 靠 call stack 找檔案，會隨啟動方式而變。
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+# Checked at import rather than at call time, so a missing key fails when the
+# process starts instead of halfway through a run that has already spent quota.
+# 中文：在 import 時就檢查，避免跑到一半才發現沒 key、白花額度。
+API_KEY = os.environ.get("OPENROUTER_API_KEY")
+if not API_KEY:
+    raise RuntimeError(
+        "OPENROUTER_API_KEY is not set.\n"
+        "  cp .env.example .env   and put your key in it, or\n"
+        "  export OPENROUTER_API_KEY=sk-or-...\n"
+        "Get a key at https://openrouter.ai/keys . Tests do not need a real key."
+    )
+
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key=API_KEY,
+)
+
+embed_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+
+GEN_MODEL = "google/gemma-4-31b-it:free"
+JUDGE_MODEL = "nex-agi/nex-n2.5-pro:free"  # deliberately different from the generator
+
+# Token budgets are named constants because they are a failure mode, not a knob.
+# Most current free models emit a reasoning preamble that is billed against
+# max_tokens before any visible content appears. The original judge budget of 200
+# was sized for models that did not do this: every candidate judge came back
+# truncated (finish_reason="length") with an empty or half-written JSON object.
+# 中文：現在的免費模型多半會先吐 reasoning，那些 token 也算在 max_tokens 裡。
+# 原本 judge 只給 200，所有候選 judge 都被截斷，根本不是 prompt 的問題。
+GEN_MAX_TOKENS = 300
+JUDGE_MAX_TOKENS = 1200
+
+# Generation temperature is pinned explicitly rather than inherited from the
+# provider default. It is both the main source of score noise and a confounding
+# variable for prompt-version comparison: on a provider default, OpenRouter
+# swapping its backend or changing that default would silently invalidate any
+# measured noise floor, with no way to detect it after the fact.
+# 0.7 rather than 0 because 0 cannot detect a prompt that is fragile at
+# temperature - and that fragility is part of prompt quality.
+# 中文：不吃 provider 預設，否則 baseline 會靜默失效且事後查不出來。
+GEN_TEMPERATURE = 0.7
+
+
+# ---------------------------------------------------------------------------
+# 0. Retry with exponential backoff
+#    A prototype of how the future job scheduler will handle external API
+#    failures, worked out at the smallest possible scale: catch anything that
+#    looks like a rate limit -> back off exponentially in the attempt count ->
+#    add random jitter so concurrent requests do not all retry in lockstep.
+# ---------------------------------------------------------------------------
+# How long to keep trying a single call before giving up, in seconds.
+# Sized for the failure that actually happens: the free tier's limit is not
+# per-key, it is a pool shared with every other free user
+# (limit_source: upstream_provider_shared_pool). That pool frees up on its own
+# schedule, so patience is the only lever that works - there is nothing to
+# negotiate and no quota of ours to conserve.
+# 中文：免費額度的限制不是綁在你的 key 上，是所有免費用戶共用一個池子。
+# 池子什麼時候空出來不是你能控制的，所以唯一有用的手段就是等久一點。
+RETRY_DEADLINE_SECONDS = 300.0
+RETRY_MAX_DELAY_SECONDS = 60.0
+
+
+# Enough attempts that RETRY_DEADLINE_SECONDS is what actually stops us.
+# With base_delay=1 and max_delay=60 the waits go 1, 2, 4, 8, 16, 32, 60, 60...
+# so 8 attempts can only ever total ~126s - the 300s deadline was unreachable and
+# therefore meaningless. The deadline is the limit that was chosen deliberately;
+# max_retries is only here to bound how many requests hit a saturated pool.
+# 中文：原本 8 次重試最多只會等到 126 秒，300 秒的 deadline 根本碰不到、等於沒作用。
+RETRY_MAX_ATTEMPTS = 12
+
+
+def retry_with_backoff(
+    max_retries=RETRY_MAX_ATTEMPTS,
+    base_delay=1.0,
+    max_delay=RETRY_MAX_DELAY_SECONDS,
+    deadline=RETRY_DEADLINE_SECONDS,
+):
+    """Retry rate-limited calls with exponential backoff, jitter and a deadline.
+
+    Three separate limits, because they stop three different things:
+      max_retries  caps how many requests we fire at an already-saturated pool
+      max_delay    stops the exponential from growing into absurd single waits
+      deadline     caps total wall-clock time, so a caller has a bound it can
+                   reason about instead of an open-ended product of the other two
+
+    Without the deadline, 8 attempts at doubling delays is 'up to roughly four
+    minutes' only if you work it out by hand - and it changes silently whenever
+    someone edits max_retries. The deadline states the bound directly.
+
+    中文：三個限制各自擋不同的東西。deadline 讓「最多等多久」是一個講得出來的
+    數字，而不是另外兩個參數相乘後的副作用。
+    """
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            started = time.monotonic()
+            for attempt in range(max_retries):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    is_rate_limit = "429" in str(e) or "rate" in str(e).lower()
+                    if not is_rate_limit or attempt == max_retries - 1:
+                        raise
+                    # Jitter matters more here than with a per-key limit: every
+                    # free user retrying on the same schedule re-collides on the
+                    # same pool.
+                    # 中文：所有人用同一個池子，沒有 jitter 就會一起重試、一起撞。
+                    delay = min(base_delay * (2 ** attempt), max_delay) + random.uniform(0, 1)
+                    if time.monotonic() - started + delay > deadline:
+                        raise
+                    print(f"  [rate limited] retry {attempt + 1}, waiting {delay:.1f}s...")
+                    time.sleep(delay)
+        return wrapper
+    return decorator
+
+
+# ---------------------------------------------------------------------------
+# 0b. Guard against a response that carries no usable choice
+# ---------------------------------------------------------------------------
+class EmptyResponseError(RuntimeError):
+    """The provider answered 200 but with no choice to read.
+
+    Observed for real: one call to nemotron returned a well-formed response whose
+    `choices` was None, and the next identical call worked. Indexing choices[0]
+    blindly turns that hiccup into `TypeError: 'NoneType' object is not
+    subscriptable`, raised from inside scoring, which says nothing about what
+    actually went wrong.
+
+    中文：provider 偶爾會回 200 但 choices 是 None。直接取 [0] 會噴一個
+    看不出原因的 TypeError，所以這裡換成講得清楚的錯誤。
+    """
+
+
+def _first_choice(response, model: str):
+    choices = getattr(response, "choices", None)
+    if not choices:
+        raise EmptyResponseError(
+            f"{model} returned a response with no choices; nothing to score"
+        )
+    return choices[0]
+
+
+# ---------------------------------------------------------------------------
+# 1. Test cases (unchanged from v1)
+# ---------------------------------------------------------------------------
+TEST_CASES = [
+    {
+        "id": "tc001",
+        "prompt_template": "用一句話總結這篇股票新聞：{input}",
+        "input": "Meta 公布 2026 年第二季財報，營收年增 28% 優於預期，但受訴訟與資遣費用墊高支出影響，每股盈餘大幅低於預期，股價盤後重挫近 8%。",
+        "expected_keywords": ["Meta", "營收", "EPS"],
+        "reference_answer": "Meta 第二季營收成長優於預期，但一次性費用拖累每股盈餘大幅遜於預期，股價盤後重挫近一成。",
+    },
+    {
+        "id": "tc002",
+        "prompt_template": "用一句話總結這篇股票新聞：{input}",
+        "input": "聯準會暗示今年可能再降息一次，科技股全面上漲。",
+        "expected_keywords": ["降息", "科技股"],
+        "reference_answer": "聯準會釋出年內可能再次降息的訊號，帶動科技股普遍上揚。",
+    },
+    {
+        "id": "tc003",
+        "prompt_template": "解釋這個財經名詞給新手聽，限50字內：{input}",
+        "input": "covered call",
+        "expected_keywords": ["選擇權", "股票"],
+        "reference_answer": "持有股票的同時賣出該股票的買權，賺取權利金收入，代價是漲幅超過履約價的部分要放棄。",
+    },
+]
+
+
+# ---------------------------------------------------------------------------
+# 2. Call the model (now via OpenRouter, with retries)
+# ---------------------------------------------------------------------------
+@retry_with_backoff()
+def run_case(
+    case: dict, model: str = GEN_MODEL, temperature: float = GEN_TEMPERATURE
+) -> dict:
+    """Generate one answer. Returns the text plus why generation stopped.
+
+    Returns a dict rather than a bare string because `content` can legitimately
+    be None: a reasoning model that spends its whole budget thinking returns
+    finish_reason="length" and no content at all. Scoring None crashes, and
+    scoring "" silently produces keyword=0 and a terrible judge score - which
+    reads as a catastrophic prompt regression when nothing about the prompt
+    changed. finish_reason is what separates those two stories.
+
+    中文：content 可能是 None（reasoning model 把額度用完）。直接算分會 crash，
+    當成空字串又會變成假的大幅退步。finish_reason 才分得出來是哪一種。
+    """
+    prompt = case["prompt_template"].format(input=case["input"])
+    response = client.chat.completions.create(
+        model=model,
+        max_tokens=GEN_MAX_TOKENS,
+        temperature=temperature,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    choice = _first_choice(response, model)
+    return {
+        "output": (choice.message.content or "").strip(),
+        "finish_reason": choice.finish_reason,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3a. Keyword match (unchanged) - the control group
+# ---------------------------------------------------------------------------
+def score_keyword_match(output: str, expected_keywords: list[str]) -> float:
+    hits = sum(1 for kw in expected_keywords if kw in output)
+    return hits / len(expected_keywords)
+
+
+# ---------------------------------------------------------------------------
+# 3b. LLM-as-judge (a different OpenRouter model than the generator, with retries)
+# ---------------------------------------------------------------------------
+@retry_with_backoff()
+def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL) -> dict:
+    judge_prompt = f"""你是一個嚴格但公正的評分員。請比較「模型輸出」和「參考答案」，
+判斷模型輸出的內容是否涵蓋了參考答案的核心資訊。
+
+參考答案：{reference_answer}
+模型輸出：{output}
+
+請只回傳一個 JSON 物件，不要有其他文字，格式如下：
+{{"score": 0到1之間的浮點數, "reason": "一句話說明理由"}}"""
+
+    response = client.chat.completions.create(
+        model=model,
+        max_tokens=JUDGE_MAX_TOKENS,
+        temperature=0,
+        messages=[{"role": "user", "content": judge_prompt}],
+    )
+    choice = _first_choice(response, model)
+    # Keep finish_reason: if the judge runs out of budget, a model that
+    # emits reasoning first gets truncated. Truncation and malformed output look
+    # identical in the DB (both score=None) but the fixes are opposite - raise
+    # max_tokens versus rewrite the judge prompt.
+    # 中文：截斷和格式寫壞在 DB 裡長得一樣，但修法完全不同。
+    finish_reason = choice.finish_reason
+    raw = (choice.message.content or "").strip()
+    cleaned = re.sub(r"^```json\s*|\s*```$", "", raw)
+    try:
+        parsed = json.loads(cleaned)
+        score, reason = float(parsed["score"]), parsed.get("reason", "")
+    except (json.JSONDecodeError, KeyError, ValueError):
+        score, reason = None, f"[parse failed] raw output: {raw[:100]}"
+    # Keep raw on success too. Previously only failures kept a fragment, which
+    # meant keeping evidence exactly when it is least understood and discarding
+    # it when it is best understood - leaving nothing to re-measure judge
+    # consistency against.
+    # 中文：原本只在失敗時留殘骸，成功時全刪，之後要重評就沒東西可用。
+    return {
+        "score": score,
+        "reason": reason,
+        "finish_reason": finish_reason,
+        "raw": raw,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3c. Embedding similarity (unchanged; local model, so no rate limit applies)
+# ---------------------------------------------------------------------------
+def score_embedding_similarity(output: str, reference_answer: str) -> float:
+    emb1 = embed_model.encode(output, convert_to_tensor=True)
+    emb2 = embed_model.encode(reference_answer, convert_to_tensor=True)
+    return round(util.cos_sim(emb1, emb2).item(), 4)
+
+
+# ---------------------------------------------------------------------------
+# 4. Run the loop once
+# ---------------------------------------------------------------------------
+def main():
+    results = []
+    for case in TEST_CASES:
+        print(f"running {case['id']} ...")
+        generated = run_case(case)
+        output = generated["output"]
+        if generated["finish_reason"] == "length":
+            print(f"  [warning] generation was truncated (finish_reason=length)")
+
+        kw_score = score_keyword_match(output, case["expected_keywords"])
+        judge_result = score_llm_judge(output, case["reference_answer"])
+        embed_score = score_embedding_similarity(output, case["reference_answer"])
+
+        result = {
+            "test_case_id": case["id"],
+            "input": case["input"],
+            "output": output,
+            "reference_answer": case["reference_answer"],
+            "score_keyword": kw_score,
+            "score_llm_judge": judge_result["score"],
+            "judge_reason": judge_result["reason"],
+            "score_embedding": embed_score,
+            "gen_finish_reason": generated["finish_reason"],
+            "gen_model": GEN_MODEL,
+            "judge_model": JUDGE_MODEL,
+            "timestamp": datetime.now().isoformat(),
+        }
+        results.append(result)
+
+        print(f"  output:          {output[:60]}...")
+        print(f"  keyword score:   {kw_score:.2f}")
+        print(f"  llm judge score: {judge_result['score']}  ({judge_result['reason']})")
+        print(f"  embedding score: {embed_score:.4f}\n")
+
+    out_path = "eval_results_v2.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+    print(f"results written to {out_path}")
+
+    print("\n=== comparison of the three scoring methods ===")
+    print(f"{'case':<8}{'keyword':<10}{'judge':<10}{'embedding':<10}")
+    for r in results:
+        judge_str = f"{r['score_llm_judge']:.2f}" if r['score_llm_judge'] is not None else "N/A"
+        print(f"{r['test_case_id']:<8}{r['score_keyword']:<10.2f}{judge_str:<10}{r['score_embedding']:<10.4f}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,99 @@
+from datetime import datetime, timezone
+from typing import List, Optional
+
+from sqlalchemy import ARRAY, Column, String
+from sqlmodel import Field, Relationship, SQLModel
+
+from app.run_status import RUN_RUNNING
+
+
+class TestCase(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    prompt_name: str = Field(index=True)
+    input: str
+    expected_keywords: List[str] = Field(sa_column=Column(ARRAY(String)))
+    reference_answer: str
+
+
+class Run(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    prompt_name: str = Field(index=True)
+    prompt_version: str = Field(index=True)
+    prompt_template: str
+    gen_model: str
+    judge_model: str
+    # Generation temperature is a confounding variable for version comparison,
+    # so it has to be stored alongside the scores. Without it, a score change
+    # observed weeks later cannot be attributed to the prompt rather than to a
+    # changed sampling setting.
+    # 中文：沒存這欄的話，分數變動分不出是 prompt 改了還是取樣設定改了。
+    gen_temperature: float
+    # A run that died partway through must not be mistaken for a clean one. The
+    # row is created as "running" and only becomes "completed" once every case
+    # has scored, so a crash leaves an obviously-unfinished row behind rather
+    # than a silently short one.
+    # 中文：跑到一半掛掉的 run 不能被當成正常的 run，所以先寫 running，
+    # 全部評分完才變 completed。
+    status: str = Field(default=RUN_RUNNING, index=True)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    results: List["RunResult"] = Relationship(back_populates="run")
+
+
+class RunResult(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    run_id: int = Field(foreign_key="run.id", index=True)
+    test_case_id: str = Field(foreign_key="testcase.id", index=True)
+    output: str
+    # Why generation stopped. "length" means the answer was cut off, so every
+    # score for this row describes a truncated answer rather than the prompt.
+    # 中文：generation 被截斷的話，這一列的分數描述的是半截答案，不是 prompt。
+    gen_finish_reason: Optional[str] = None
+    score_keyword: float
+    score_llm_judge: Optional[float] = None
+    judge_reason: Optional[str] = None
+    # Distinguishes "the judge was truncated" from "the judge emitted bad
+    # format" — both produce score=None, but the fixes are opposite.
+    # 中文：兩者 score 都是 None，但一個要調高 max_tokens、一個要改 judge prompt。
+    judge_finish_reason: Optional[str] = None
+    # The judge's raw response, kept on success as well as failure: without the
+    # original text, re-scoring against a new rubric or measuring judge
+    # consistency later means paying for the API calls all over again.
+    # 中文：成功也留。沒有原文，之後要重評就只能重打一次 API。
+    judge_raw: Optional[str] = None
+    score_embedding: float
+
+    run: Run = Relationship(back_populates="results")
+
+
+class MetricDeadband(SQLModel, table=True):
+    """A measured noise floor for one test case and one metric.
+
+    Stored per case because the measurement says noise is a property of the
+    case, not of the metric: tc001's embedding drifts 0.121 between identical
+    runs while tc002's drifts 0.058.
+
+    It carries the configuration it was measured under for the same reason
+    compare_runs refuses to compare across a changed model: a threshold measured
+    with one generator does not describe another one's noise.
+
+    中文：雜訊是「每個 case 自己的性質」，不是 metric 的性質。而且量到的門檻只在
+    量測當下那組設定下成立，換了模型就不適用。
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    test_case_id: str = Field(foreign_key="testcase.id", index=True)
+    metric: str = Field(index=True)
+    # Which version this noise was measured from. Measurement showed the noise
+    # floor is a property of the prompt too, not only of the case: on tc001 the
+    # judge spread was 0.05 for v1 and 0.15 for v2. A vaguer prompt produces
+    # more variable answers, so each version carries its own measurement.
+    # 中文：prompt 越模糊，輸出越飄。雜訊是「每個版本自己的性質」，要分開存。
+    prompt_version: str = Field(index=True)
+    deadband: float
+    observed_spread: float
+    n_samples: int
+    gen_model: str
+    judge_model: str
+    gen_temperature: float
+    measured_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

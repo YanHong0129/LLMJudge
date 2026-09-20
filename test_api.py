@@ -1,0 +1,488 @@
+import os
+
+os.environ.setdefault("OPENROUTER_API_KEY", "test-key")
+
+# Point at a SEPARATE database before anything imports app.db.
+# tearDown deletes every row in these tables, so pointing the suite at the real
+# database would destroy real evaluation history every time the tests run - and
+# that history is expensive: it is paid-for API calls that cannot be regenerated
+# cheaply under a shared rate limit.
+# load_dotenv() does not override variables that are already set, so assigning
+# here wins over any DATABASE_URL in .env.
+# 中文：測試的 teardown 會清空資料表，指向正式資料庫等於每跑一次測試就把
+# 花 API 額度換來的歷史紀錄刪光。所以測試必須用另一個資料庫。
+os.environ["DATABASE_URL"] = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql+psycopg://localhost/llmjudge_test"
+)
+
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from sqlmodel import Session, delete, select
+
+from app.db import engine
+from app.main import app
+from app.models import MetricDeadband, Run, RunResult, TestCase
+from app.eval_service import GEN_MODEL, JUDGE_MODEL
+from app.run_status import RUN_COMPLETED, RUN_FAILED
+
+
+def tearDownModule():
+    # Without this, psycopg complains at GC time: "connection deleted while
+    # still open".
+    engine.dispose()
+
+TC_PAYLOAD = {
+    "id": "tc001",
+    "prompt_name": "stock-summary",
+    "input": "Meta 公布 2026 年第二季財報",
+    "expected_keywords": ["Meta"],
+    "reference_answer": "Meta 財報摘要",
+}
+
+
+class TestAPI(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def test_create_test_case_then_reject_duplicate(self):
+        r = self.client.post("/test-cases", json=TC_PAYLOAD)
+        self.assertEqual(r.status_code, 201)
+
+        dup = self.client.post("/test-cases", json=TC_PAYLOAD)
+        self.assertEqual(dup.status_code, 409)
+
+    def test_run_with_unknown_prompt_name_is_404(self):
+        r = self.client.post(
+            "/runs",
+            json={
+                "prompt_name": "does-not-exist",
+                "prompt_version": "v1",
+                "prompt_template": "{input}",
+            },
+        )
+        self.assertEqual(r.status_code, 404)
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_run_scores_each_test_case_and_filters_by_version(self, mock_eval):
+        mock_eval.return_value = {
+            "test_case_id": "tc001",
+            "output": "fake output",
+            "score_keyword": 1.0,
+            "score_llm_judge": 0.9,
+            "judge_reason": "looks fine",
+            "score_embedding": 0.8,
+        }
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+        r = self.client.post(
+            "/runs",
+            json={
+                "prompt_name": "stock-summary",
+                "prompt_version": "v1",
+                "prompt_template": "用一句話總結：{input}",
+            },
+        )
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(len(r.json()["results"]), 1)
+        self.assertEqual(mock_eval.call_count, 1)
+
+        matching = self.client.get("/runs", params={"prompt_version": "v1"})
+        self.assertEqual(len(matching.json()), 1)
+
+        other_version = self.client.get("/runs", params={"prompt_version": "v2"})
+        self.assertEqual(other_version.json(), [])
+
+
+def scored(judge, embedding, keyword=1.0):
+    return {
+        "test_case_id": "tc001",
+        "output": "fake output",
+        "score_keyword": keyword,
+        "score_llm_judge": judge,
+        "judge_reason": "looks fine",
+        "judge_finish_reason": "stop",
+        "judge_raw": '{"score": 0.9, "reason": "looks fine"}',
+        "score_embedding": embedding,
+    }
+
+
+class TestDiffEndpoint(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def _create_run(self, version, mock_eval, payload, **overrides):
+        mock_eval.return_value = payload
+        body = {
+            "prompt_name": "stock-summary",
+            "prompt_version": version,
+            "prompt_template": "{input}",
+            **overrides,
+        }
+        r = self.client.post("/runs", json=body)
+        self.assertEqual(r.status_code, 201)
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_diff_reports_regression_between_versions(self, mock_eval):
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.3, embedding=0.40))
+
+        r = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        )
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertEqual(body["status"], "regressed")
+        self.assertEqual(body["cases"][0]["test_case_id"], "tc001")
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_diff_flags_model_change_as_inconclusive(self, mock_eval):
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run(
+            "v2", mock_eval, scored(judge=0.3, embedding=0.40), gen_model="other-model"
+        )
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+        self.assertEqual(body["status"], "inconclusive")
+        self.assertIn("gen_model", body["confounders"])
+
+    def test_diff_with_unknown_version_is_404(self):
+        r = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v9"},
+        )
+        self.assertEqual(r.status_code, 404)
+
+
+class TestPersistence(unittest.TestCase):
+    """The point of migration 001 was recording provenance. Prove it is recorded.
+
+    中文：migration 001 就是為了記錄 provenance，這裡證明真的有寫進去。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_provenance_columns_are_written_to_the_database(self, mock_eval):
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+        self.client.post(
+            "/runs",
+            json={
+                "prompt_name": "stock-summary",
+                "prompt_version": "v1",
+                "prompt_template": "{input}",
+                "gen_temperature": 0.3,
+            },
+        )
+
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            result = s.exec(select(RunResult)).one()
+
+        self.assertEqual(run.gen_temperature, 0.3)
+        self.assertEqual(result.judge_finish_reason, "stop")
+        self.assertEqual(result.judge_raw, '{"score": 0.9, "reason": "looks fine"}')
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_temperature_is_passed_through_to_the_scorer(self, mock_eval):
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+        self.client.post(
+            "/runs",
+            json={
+                "prompt_name": "stock-summary",
+                "prompt_version": "v1",
+                "prompt_template": "{input}",
+                "gen_temperature": 0.25,
+            },
+        )
+
+        self.assertEqual(mock_eval.call_args.args[-1], 0.25)
+
+    def test_empty_expected_keywords_is_rejected(self):
+        """Otherwise keyword scoring divides by zero on every later run."""
+        r = self.client.post(
+            "/test-cases", json={**TC_PAYLOAD, "id": "tc-empty", "expected_keywords": []}
+        )
+
+        self.assertEqual(r.status_code, 422)
+
+
+class TestRunSelection(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def _create_run(self, version, mock_eval, payload, **overrides):
+        mock_eval.return_value = payload
+        r = self.client.post(
+            "/runs",
+            json={
+                "prompt_name": "stock-summary",
+                "prompt_version": version,
+                "prompt_template": "{input}",
+                **overrides,
+            },
+        )
+        self.assertEqual(r.status_code, 201)
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_diff_pools_every_completed_run_of_a_version(self, mock_eval):
+        """A single run is one noisy sample: identical runs were measured
+        differing by more than the regression threshold, so whichever finished
+        last would decide the verdict.
+
+        中文：單一次 run 是一個雜訊樣本，會變成「誰最後跑完誰決定結果」。
+        """
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.2, embedding=0.30))  # outlier
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+
+        self.assertEqual(body["candidate_runs_pooled"], 3)
+        self.assertEqual(body["baseline_runs_pooled"], 1)
+        # median of (0.9, 0.9, 0.2) is 0.9: one bad run does not decide the verdict
+        self.assertEqual(body["status"], "pass")
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_changed_judge_model_is_also_a_confounder(self, mock_eval):
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run(
+            "v2", mock_eval, scored(judge=0.2, embedding=0.30), judge_model="other-judge"
+        )
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+
+        self.assertEqual(body["status"], "inconclusive")
+        self.assertIn("judge_model", body["confounders"])
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_listing_runs_without_filters_returns_everything(self, mock_eval):
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.8, embedding=0.85))
+
+        self.assertEqual(len(self.client.get("/runs").json()), 2)
+
+
+class TestRunFailureHandling(unittest.TestCase):
+    """A run that dies partway through must not look like this version's result.
+
+    中文：跑到一半掛掉的 run 不能被當成這個版本的結果。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+        self.client.post("/test-cases", json={**TC_PAYLOAD, "id": "tc002"})
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_failure_midway_marks_the_run_failed_and_keeps_partial_results(self, mock_eval):
+        mock_eval.side_effect = [
+            scored(judge=0.9, embedding=0.9),
+            RuntimeError("429 rate limit exceeded"),
+        ]
+
+        r = self.client.post(
+            "/runs",
+            json={"prompt_name": "stock-summary", "prompt_version": "v1",
+                  "prompt_template": "{input}"},
+        )
+
+        self.assertEqual(r.status_code, 502)
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            results = s.exec(select(RunResult)).all()
+        self.assertEqual(run.status, RUN_FAILED)
+        self.assertEqual(len(results), 1, "the case that did score must be kept")
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_upstream_error_text_is_not_leaked_to_the_client(self, mock_eval):
+        mock_eval.side_effect = RuntimeError("401 invalid api key sk-secret-abc123")
+
+        r = self.client.post(
+            "/runs",
+            json={"prompt_name": "stock-summary", "prompt_version": "v1",
+                  "prompt_template": "{input}"},
+        )
+
+        self.assertNotIn("sk-secret", r.text)
+        self.assertNotIn("invalid api key", r.text)
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_a_successful_run_is_marked_completed(self, mock_eval):
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+
+        self.client.post(
+            "/runs",
+            json={"prompt_name": "stock-summary", "prompt_version": "v1",
+                  "prompt_template": "{input}"},
+        )
+
+        with Session(engine) as s:
+            self.assertEqual(s.exec(select(Run)).one().status, RUN_COMPLETED)
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_diff_ignores_a_failed_run_and_uses_the_last_completed_one(self, mock_eval):
+        """Without this the newest v2 run would be the failed one, and every
+        diff would return inconclusive until a human noticed.
+
+        中文：沒有這個過濾的話，最新的 v2 會是失敗那次，diff 會永遠 inconclusive。
+        """
+        mock_eval.return_value = scored(judge=0.9, embedding=0.90)
+        self.client.post("/runs", json={"prompt_name": "stock-summary",
+                                        "prompt_version": "v1", "prompt_template": "{input}"})
+        self.client.post("/runs", json={"prompt_name": "stock-summary",
+                                        "prompt_version": "v2", "prompt_template": "{input}"})
+
+        mock_eval.side_effect = [scored(judge=0.9, embedding=0.9),
+                                 RuntimeError("429 rate limit exceeded")]
+        failed = self.client.post("/runs", json={"prompt_name": "stock-summary",
+                                                 "prompt_version": "v2", "prompt_template": "{input}"})
+        self.assertEqual(failed.status_code, 502)
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+
+        self.assertEqual(body["status"], "pass")
+
+
+class TestNoDuplicatedModelConfig(unittest.TestCase):
+    """Model IDs must have exactly one definition.
+
+    Free model IDs rotate. When they were duplicated in the request schema, the
+    constants got updated and the schema did not, so every default run requested
+    a retired model and 404'd.
+
+    中文：免費模型 ID 會輪替，設定抄成兩份就一定會漂移。
+    """
+
+    def test_request_defaults_track_the_constants(self):
+        import eval_loop_v2
+        from app.routers.runs import RunCreate
+
+        payload = RunCreate(
+            prompt_name="p", prompt_version="v1", prompt_template="{input}"
+        )
+
+        self.assertEqual(payload.gen_model, eval_loop_v2.GEN_MODEL)
+        self.assertEqual(payload.judge_model, eval_loop_v2.JUDGE_MODEL)
+        self.assertEqual(payload.gen_temperature, eval_loop_v2.GEN_TEMPERATURE)
+
+    def test_generator_and_judge_are_different_models(self):
+        """Self-preference bias: a model grading its own output favours it."""
+        import eval_loop_v2
+
+        self.assertNotEqual(eval_loop_v2.GEN_MODEL, eval_loop_v2.JUDGE_MODEL)
+
+
+class TestStabilityIsReported(unittest.TestCase):
+    """Spread is shown in the report but never gates the verdict.
+
+    中文：穩定性只記錄不判定。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(MetricDeadband))
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    @patch("app.routers.runs.evaluate_test_case")
+    def test_diff_reports_each_version_spread(self, mock_eval):
+        for version, judge in (("v1", 0.9), ("v2", 0.9)):
+            mock_eval.return_value = scored(judge=judge, embedding=0.9)
+            self.client.post("/runs", json={
+                "prompt_name": "stock-summary", "prompt_version": version,
+                "prompt_template": "{input}"})
+
+        with Session(engine) as s:
+            for version, spread in (("v1", 0.05), ("v2", 0.15)):
+                s.add(MetricDeadband(
+                    test_case_id="tc001", metric="llm_judge", prompt_version=version,
+                    deadband=spread * 1.2, observed_spread=spread, n_samples=5,
+                    gen_model=GEN_MODEL, judge_model=JUDGE_MODEL, gen_temperature=0.7,
+                ))
+            s.commit()
+
+        body = self.client.get("/runs/diff", params={
+            "prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"}).json()
+
+        stability = body["stability"]["tc001"]["llm_judge"]
+        self.assertAlmostEqual(stability["baseline_spread"], 0.05)
+        self.assertAlmostEqual(stability["candidate_spread"], 0.15)
+        # reported, but the verdict is unaffected: the medians are identical
+        self.assertEqual(body["status"], "pass")
+
+
+if __name__ == "__main__":
+    unittest.main()
