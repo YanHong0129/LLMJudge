@@ -5,14 +5,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, SQLModel, select
 
 from app.db import get_session
-from app.eval_service import (
-    GEN_MODEL,
-    GEN_TEMPERATURE,
-    JUDGE_MODEL,
-    evaluate_test_case,
-)
+from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL
 from app.models import Run, RunResult, TestCase
-from app.run_status import RUN_COMPLETED, RUN_FAILED
+from app.run_status import RUN_QUEUED
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -33,8 +28,17 @@ class RunCreate(SQLModel):
     gen_temperature: float = GEN_TEMPERATURE
 
 
-@router.post("/runs", status_code=201)
+@router.post("/runs", status_code=202)
 def create_run(payload: RunCreate, session: Session = Depends(get_session)):
+    """Queue a run and return immediately.
+
+    202 rather than 201: the run has been accepted, not completed. Scoring two
+    test cases means four provider calls, each allowed up to 5 minutes of
+    backoff, so doing it inside the request would mean an HTTP call nobody can
+    wait on - browsers give up long before that.
+
+    中文：回 202 不是 201，因為只是「收到了」，還沒跑完。
+    """
     test_cases = session.exec(
         select(TestCase).where(TestCase.prompt_name == payload.prompt_name)
     ).all()
@@ -51,52 +55,21 @@ def create_run(payload: RunCreate, session: Session = Depends(get_session)):
         gen_model=payload.gen_model,
         judge_model=payload.judge_model,
         gen_temperature=payload.gen_temperature,
+        status=RUN_QUEUED,
     )
     session.add(run)
     session.commit()
     session.refresh(run)
+    return {"run_id": run.id, "status": run.status, "cases_queued": len(test_cases)}
 
-    results = []
-    try:
-        for test_case in test_cases:
-            scored = evaluate_test_case(
-                test_case,
-                payload.prompt_template,
-                payload.gen_model,
-                payload.judge_model,
-                payload.gen_temperature,
-            )
-            result = RunResult(run_id=run.id, **scored)
-            session.add(result)
-            results.append(result)
-    except Exception as exc:
-        # Keep whatever scored successfully - those API calls are already paid
-        # for, and on a free tier that matters - but mark the attempt failed so
-        # the diff endpoint skips it instead of treating a half-finished run as
-        # this version's result.
-        # 中文：保留已經評完的部分（額度已經花掉了），但把這次嘗試標成 failed，
-        # 讓 diff 跳過它，不要把半成品當成這個版本的結果。
-        run.status = RUN_FAILED
-        session.add(run)
-        session.commit()
-        # The upstream error text can carry request details, so it goes to the
-        # log rather than into the HTTP response.
-        logger.exception("run %s failed after %d/%d cases", run.id, len(results), len(test_cases))
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                f"scoring failed after {len(results)} of {len(test_cases)} cases; "
-                f"run {run.id} was recorded as failed and its partial results kept"
-            ),
-        ) from exc
 
-    run.status = RUN_COMPLETED
-    session.add(run)
-    session.commit()
-    session.refresh(run)
-    for result in results:
-        session.refresh(result)
-
+@router.get("/runs/{run_id}")
+def get_run(run_id: int, session: Session = Depends(get_session)):
+    """Poll this to watch a queued run progress."""
+    run = session.get(Run, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no run with id {run_id}")
+    results = session.exec(select(RunResult).where(RunResult.run_id == run_id)).all()
     return {"run": run, "results": results}
 
 

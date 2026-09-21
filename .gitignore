@@ -4,3 +4,7 @@ __pycache__/
 .env
 eval_results_v2.json
 .DS_Store
+
+# 個人編輯器設定。排除的原因跟 .env 一樣：這種檔案遲早會被填進連線密碼。
+.vscode/
+*.session.sql

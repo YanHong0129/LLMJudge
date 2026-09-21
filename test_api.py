@@ -25,13 +25,27 @@ from app.db import engine
 from app.main import app
 from app.models import MetricDeadband, Run, RunResult, TestCase
 from app.eval_service import GEN_MODEL, JUDGE_MODEL
-from app.run_status import RUN_COMPLETED, RUN_FAILED
+from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED
+from app.worker import MAX_ATTEMPTS, drain
 
 
 def tearDownModule():
     # Without this, psycopg complains at GC time: "connection deleted while
     # still open".
     engine.dispose()
+
+def drain_queue():
+    """Run the worker until the queue is empty.
+
+    POST /runs only enqueues now, so a test that wants results has to run the
+    worker. Calling the real worker rather than faking it means these tests
+    still cover the path production uses.
+
+    中文：POST /runs 現在只排隊，測試要拿到結果就得真的跑 worker。
+    """
+    with Session(engine) as session:
+        return drain(session)
+
 
 TC_PAYLOAD = {
     "id": "tc001",
@@ -73,7 +87,7 @@ class TestAPI(unittest.TestCase):
         )
         self.assertEqual(r.status_code, 404)
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_run_scores_each_test_case_and_filters_by_version(self, mock_eval):
         mock_eval.return_value = {
             "test_case_id": "tc001",
@@ -93,9 +107,15 @@ class TestAPI(unittest.TestCase):
                 "prompt_template": "用一句話總結：{input}",
             },
         )
-        self.assertEqual(r.status_code, 201)
-        self.assertEqual(len(r.json()["results"]), 1)
+        self.assertEqual(r.status_code, 202)
+        self.assertEqual(r.json()["status"], RUN_QUEUED)
+        drain_queue()
         self.assertEqual(mock_eval.call_count, 1)
+
+        run_id = r.json()["run_id"]
+        detail = self.client.get(f"/runs/{run_id}").json()
+        self.assertEqual(detail["run"]["status"], RUN_COMPLETED)
+        self.assertEqual(len(detail["results"]), 1)
 
         matching = self.client.get("/runs", params={"prompt_version": "v1"})
         self.assertEqual(len(matching.json()), 1)
@@ -140,9 +160,10 @@ class TestDiffEndpoint(unittest.TestCase):
             **overrides,
         }
         r = self.client.post("/runs", json=body)
-        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.status_code, 202)
+        drain_queue()
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_diff_reports_regression_between_versions(self, mock_eval):
         self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
         self._create_run("v2", mock_eval, scored(judge=0.3, embedding=0.40))
@@ -156,7 +177,7 @@ class TestDiffEndpoint(unittest.TestCase):
         self.assertEqual(body["status"], "regressed")
         self.assertEqual(body["cases"][0]["test_case_id"], "tc001")
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_diff_flags_model_change_as_inconclusive(self, mock_eval):
         self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
         self._create_run(
@@ -197,7 +218,7 @@ class TestPersistence(unittest.TestCase):
             s.exec(delete(TestCase))
             s.commit()
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_provenance_columns_are_written_to_the_database(self, mock_eval):
         mock_eval.return_value = scored(judge=0.9, embedding=0.9)
         self.client.post(
@@ -209,6 +230,7 @@ class TestPersistence(unittest.TestCase):
                 "gen_temperature": 0.3,
             },
         )
+        drain_queue()
 
         with Session(engine) as s:
             run = s.exec(select(Run)).one()
@@ -218,7 +240,7 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(result.judge_finish_reason, "stop")
         self.assertEqual(result.judge_raw, '{"score": 0.9, "reason": "looks fine"}')
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_temperature_is_passed_through_to_the_scorer(self, mock_eval):
         mock_eval.return_value = scored(judge=0.9, embedding=0.9)
         self.client.post(
@@ -230,6 +252,7 @@ class TestPersistence(unittest.TestCase):
                 "gen_temperature": 0.25,
             },
         )
+        drain_queue()
 
         self.assertEqual(mock_eval.call_args.args[-1], 0.25)
 
@@ -267,9 +290,10 @@ class TestRunSelection(unittest.TestCase):
                 **overrides,
             },
         )
-        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.status_code, 202)
+        drain_queue()
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_diff_pools_every_completed_run_of_a_version(self, mock_eval):
         """A single run is one noisy sample: identical runs were measured
         differing by more than the regression threshold, so whichever finished
@@ -292,7 +316,7 @@ class TestRunSelection(unittest.TestCase):
         # median of (0.9, 0.9, 0.2) is 0.9: one bad run does not decide the verdict
         self.assertEqual(body["status"], "pass")
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_changed_judge_model_is_also_a_confounder(self, mock_eval):
         self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
         self._create_run(
@@ -307,7 +331,7 @@ class TestRunSelection(unittest.TestCase):
         self.assertEqual(body["status"], "inconclusive")
         self.assertIn("judge_model", body["confounders"])
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_listing_runs_without_filters_returns_everything(self, mock_eval):
         self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
         self._create_run("v2", mock_eval, scored(judge=0.8, embedding=0.85))
@@ -335,28 +359,68 @@ class TestRunFailureHandling(unittest.TestCase):
             s.exec(delete(TestCase))
             s.commit()
 
-    @patch("app.routers.runs.evaluate_test_case")
-    def test_failure_midway_marks_the_run_failed_and_keeps_partial_results(self, mock_eval):
+    @patch("app.worker.evaluate_test_case")
+    def test_failure_midway_keeps_partial_results_and_schedules_a_retry(self, mock_eval):
         mock_eval.side_effect = [
             scored(judge=0.9, embedding=0.9),
             RuntimeError("429 rate limit exceeded"),
         ]
 
-        r = self.client.post(
+        self.client.post(
             "/runs",
             json={"prompt_name": "stock-summary", "prompt_version": "v1",
                   "prompt_template": "{input}"},
         )
+        drain_queue()
 
-        self.assertEqual(r.status_code, 502)
         with Session(engine) as s:
             run = s.exec(select(Run)).one()
             results = s.exec(select(RunResult)).all()
-        self.assertEqual(run.status, RUN_FAILED)
+
+        self.assertEqual(run.status, RUN_QUEUED, "still has attempts left")
+        self.assertEqual(run.attempts, 1)
+        self.assertIsNotNone(run.next_attempt_at, "a retry must be scheduled")
         self.assertEqual(len(results), 1, "the case that did score must be kept")
 
-    @patch("app.routers.runs.evaluate_test_case")
-    def test_upstream_error_text_is_not_leaked_to_the_client(self, mock_eval):
+    @patch("app.worker.evaluate_test_case")
+    def test_a_retry_only_scores_the_cases_that_are_missing(self, mock_eval):
+        """The API calls already paid for must not be spent again.
+
+        中文：已經花掉額度換來的分數不重跑。
+        """
+        mock_eval.side_effect = [
+            scored(judge=0.9, embedding=0.9),
+            RuntimeError("429 rate limit exceeded"),
+        ]
+        self.client.post(
+            "/runs",
+            json={"prompt_name": "stock-summary", "prompt_version": "v1",
+                  "prompt_template": "{input}"},
+        )
+        drain_queue()
+
+        # make the retry due now, then let the worker pick it up again
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            run.next_attempt_at = None
+            s.add(run)
+            s.commit()
+
+        mock_eval.side_effect = None
+        mock_eval.return_value = scored(judge=0.8, embedding=0.8)
+        drain_queue()
+
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            results = s.exec(select(RunResult)).all()
+
+        self.assertEqual(run.status, RUN_COMPLETED)
+        self.assertEqual(len(results), 2)
+        self.assertEqual(mock_eval.call_count, 3, "2 before the failure, 1 after")
+
+    @patch("app.worker.evaluate_test_case")
+    def test_upstream_error_text_is_not_stored_or_served(self, mock_eval):
+        """Provider errors can carry request details, so only the type is kept."""
         mock_eval.side_effect = RuntimeError("401 invalid api key sk-secret-abc123")
 
         r = self.client.post(
@@ -364,11 +428,17 @@ class TestRunFailureHandling(unittest.TestCase):
             json={"prompt_name": "stock-summary", "prompt_version": "v1",
                   "prompt_template": "{input}"},
         )
+        drain_queue()
 
-        self.assertNotIn("sk-secret", r.text)
-        self.assertNotIn("invalid api key", r.text)
+        detail = self.client.get(f"/runs/{r.json()['run_id']}").text
+        with Session(engine) as s:
+            last_error = s.exec(select(Run)).one().last_error
 
-    @patch("app.routers.runs.evaluate_test_case")
+        self.assertNotIn("sk-secret", detail)
+        self.assertNotIn("sk-secret", last_error)
+        self.assertIn("RuntimeError", last_error)
+
+    @patch("app.worker.evaluate_test_case")
     def test_a_successful_run_is_marked_completed(self, mock_eval):
         mock_eval.return_value = scored(judge=0.9, embedding=0.9)
 
@@ -377,11 +447,12 @@ class TestRunFailureHandling(unittest.TestCase):
             json={"prompt_name": "stock-summary", "prompt_version": "v1",
                   "prompt_template": "{input}"},
         )
+        drain_queue()
 
         with Session(engine) as s:
             self.assertEqual(s.exec(select(Run)).one().status, RUN_COMPLETED)
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_diff_ignores_a_failed_run_and_uses_the_last_completed_one(self, mock_eval):
         """Without this the newest v2 run would be the failed one, and every
         diff would return inconclusive until a human noticed.
@@ -393,12 +464,16 @@ class TestRunFailureHandling(unittest.TestCase):
                                         "prompt_version": "v1", "prompt_template": "{input}"})
         self.client.post("/runs", json={"prompt_name": "stock-summary",
                                         "prompt_version": "v2", "prompt_template": "{input}"})
+        drain_queue()
 
         mock_eval.side_effect = [scored(judge=0.9, embedding=0.9),
                                  RuntimeError("429 rate limit exceeded")]
         failed = self.client.post("/runs", json={"prompt_name": "stock-summary",
                                                  "prompt_version": "v2", "prompt_template": "{input}"})
-        self.assertEqual(failed.status_code, 502)
+        drain_queue()
+        with Session(engine) as s:
+            broken = s.get(Run, failed.json()["run_id"])
+            self.assertNotEqual(broken.status, RUN_COMPLETED)
 
         body = self.client.get(
             "/runs/diff",
@@ -457,13 +532,14 @@ class TestStabilityIsReported(unittest.TestCase):
             s.exec(delete(TestCase))
             s.commit()
 
-    @patch("app.routers.runs.evaluate_test_case")
+    @patch("app.worker.evaluate_test_case")
     def test_diff_reports_each_version_spread(self, mock_eval):
         for version, judge in (("v1", 0.9), ("v2", 0.9)):
             mock_eval.return_value = scored(judge=judge, embedding=0.9)
             self.client.post("/runs", json={
                 "prompt_name": "stock-summary", "prompt_version": version,
                 "prompt_template": "{input}"})
+            drain_queue()
 
         with Session(engine) as s:
             for version, spread in (("v1", 0.05), ("v2", 0.15)):

@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise` → **106 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **117 tests OK** (1 skipped).
 
 ---
 
@@ -355,6 +355,62 @@ tc001 is not claimed as one, because -0.075 cannot be separated from v2's own
 - a stability drop is recorded but never gated on
 - `create_all()` does not migrate: the test database silently kept an old schema
   until migrations were applied to it too. Tests should run migrations.
+
+
+
+---
+
+## 11. Async jobs (2026-09-21)
+
+`POST /runs` no longer does the work. It queues and returns **202** with a
+`run_id`; a worker process executes it; the client polls `GET /runs/{run_id}`.
+
+### Decisions
+
+| Decision | Choice |
+|---|---|
+| Queue | **Postgres**, not Redis/Celery |
+| Failure | **auto-retry, resuming only the cases with no result yet** |
+| Notification | **DB only**, the client polls |
+
+**Why Postgres as the queue.** The volume is two test cases, the `run.status`
+machine already existed, and claiming a job and writing its result share one
+transaction. `SELECT ... FOR UPDATE SKIP LOCKED` is what makes it safe with
+several workers: each locks the row it takes and others skip past rather than
+blocking or double-claiming. The honest interview answer is "this is small
+enough that Celery would be a liability, and here is when I would switch".
+中文：量很小，狀態機也已經有了，用現成的 Postgres 就好。
+
+**Why retries resume rather than restart.** Run 624 scored tc001 and then died on
+tc002. Those calls were already paid for, and on a shared free tier they are
+expensive to repeat. The worker skips cases that already have a result for that
+run, and each case commits as it completes so the progress is durable.
+
+The configuration is pinned on the run row, so a resumed run keeps the models it
+started with even if the defaults changed in between.
+
+**Retry timing.** Job-level backoff starts at 60s and doubles, capped at 1 hour,
+with 5 attempts total. It sits on top of the per-call backoff in
+`eval_loop_v2` (up to 5 minutes), because an immediate job-level retry would
+just hit the same saturated pool.
+
+**The status machine grew a state:** `queued -> running -> completed | failed`,
+and a failing run with attempts left goes back to `queued` with
+`next_attempt_at` set. Diffs only ever pool `completed` runs, so a run waiting
+to retry cannot pollute a verdict.
+
+### Also
+- `last_error` stores only the exception type; the full provider error goes to
+  the log, because upstream error text can carry request details
+- route order matters: `diff` is registered before `runs`, or `/runs/{run_id}`
+  swallows the literal `/runs/diff` and rejects it as a non-integer id
+- `scripts/worker.py` runs the loop; tests call `app.worker.drain()` so they
+  exercise the real worker path rather than a fake
+
+### Not done
+- nothing schedules runs automatically yet; "run the regression suite daily and
+  alert on a drop" still needs a scheduler
+- no notification beyond the database
 
 
 ## 5. Reminders

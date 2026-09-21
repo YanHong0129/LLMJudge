@@ -4,7 +4,7 @@ from typing import List, Optional
 from sqlalchemy import ARRAY, Column, String
 from sqlmodel import Field, Relationship, SQLModel
 
-from app.run_status import RUN_RUNNING
+from app.run_status import RUN_QUEUED
 
 
 class TestCase(SQLModel, table=True):
@@ -34,7 +34,18 @@ class Run(SQLModel, table=True):
     # than a silently short one.
     # 中文：跑到一半掛掉的 run 不能被當成正常的 run，所以先寫 running，
     # 全部評分完才變 completed。
-    status: str = Field(default=RUN_RUNNING, index=True)
+    status: str = Field(default=RUN_QUEUED, index=True)
+    # How many times a worker has picked this run up. Used to stop retrying.
+    attempts: int = Field(default=0)
+    # When a worker may claim this run again. Set when a retry is scheduled, so
+    # a rate-limited run waits instead of being retried immediately into the
+    # same saturated pool.
+    # 中文：被 rate limit 打掛的 run 要隔一段時間再試，不然只是再撞一次同一個池子。
+    next_attempt_at: Optional[datetime] = Field(default=None, index=True)
+    # The last failure, kept for the UI and for debugging. Provider error text
+    # can carry request details, so what goes here is a short summary, not the
+    # raw upstream message.
+    last_error: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     results: List["RunResult"] = Relationship(back_populates="run")
