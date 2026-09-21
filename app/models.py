@@ -1,10 +1,25 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import ARRAY, Column, String
+from sqlalchemy import ARRAY, Column, DateTime, String
 from sqlmodel import Field, Relationship, SQLModel
 
 from app.run_status import RUN_QUEUED
+
+
+def utc_column(*, nullable: bool = False, index: bool = False) -> Column:
+    """A timestamptz column.
+
+    A new Column object per call: SQLAlchemy refuses to attach one instance to
+    two tables.
+
+    The type carries the meaning. With plain `timestamp`, an aware value written
+    to one column and a naive value to another silently produce two different
+    time bases in the same row - which is exactly what happened here before
+    migration 007.
+    中文：型別自己帶時區語意，才不會又出現同一列裡兩種時間基準。
+    """
+    return Column(DateTime(timezone=True), nullable=nullable, index=index)
 
 
 class TestCase(SQLModel, table=True):
@@ -41,12 +56,16 @@ class Run(SQLModel, table=True):
     # a rate-limited run waits instead of being retried immediately into the
     # same saturated pool.
     # 中文：被 rate limit 打掛的 run 要隔一段時間再試，不然只是再撞一次同一個池子。
-    next_attempt_at: Optional[datetime] = Field(default=None, index=True)
+    next_attempt_at: Optional[datetime] = Field(
+        default=None, sa_column=utc_column(nullable=True, index=True)
+    )
     # The last failure, kept for the UI and for debugging. Provider error text
     # can carry request details, so what goes here is a short summary, not the
     # raw upstream message.
     last_error: Optional[str] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()
+    )
 
     results: List["RunResult"] = Relationship(back_populates="run")
 
@@ -107,4 +126,6 @@ class MetricDeadband(SQLModel, table=True):
     gen_model: str
     judge_model: str
     gen_temperature: float
-    measured_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    measured_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()
+    )

@@ -560,5 +560,40 @@ class TestStabilityIsReported(unittest.TestCase):
         self.assertEqual(body["status"], "pass")
 
 
+class TestApiServesOffsets(unittest.TestCase):
+    """Timestamps must reach the browser with an offset.
+
+    Without one, JavaScript's Date() reads them as local time, which is how the
+    dashboard came to show a retry 8 hours out.
+
+    中文：沒有時區標記的話，瀏覽器會當成本地時間解析，重試時間就差 8 小時。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def test_created_at_is_serialised_with_a_timezone(self):
+        r = self.client.post("/runs", json={
+            "prompt_name": "stock-summary", "prompt_version": "v1",
+            "prompt_template": "{input}"})
+        detail = self.client.get(f"/runs/{r.json()['run_id']}").json()
+
+        created_at = detail["run"]["created_at"]
+        self.assertTrue(
+            created_at.endswith("Z") or "+" in created_at[10:] or "-" in created_at[10:],
+            f"no timezone offset in {created_at!r}",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

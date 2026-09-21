@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **117 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **121 tests OK** (1 skipped).
 
 ---
 
@@ -449,6 +449,62 @@ impossible to miss.
   to appear in the metadata. It should match on exception type or status code.
 - the mutation-testing harnesses were lost with the scratchpad and never
   rebuilt into `scripts/`
+
+
+
+---
+
+## 13. Two bugs the queue exposed (2026-09-21)
+
+Both surfaced from one question: "does `running` also mean waiting to retry?"
+It does not - and checking the answer showed the data disagreeing with itself.
+
+### Fixed: one row, two time bases (migration 007)
+
+```
+run 635  created_at      2026-09-21 16:26:22   <- local time
+         next_attempt_at 2026-09-21 08:31:31   <- UTC
+```
+
+`created_at` defaults to `datetime.now(timezone.utc)`, an **aware** value.
+Written to a `timestamp without time zone` column, Postgres converted it to the
+session timezone and dropped the offset, so it stored **local** time. The
+worker's `_utcnow()` returned a **naive UTC** value, so `next_attempt_at` stored
+**UTC**. On this machine that is 8 hours apart inside a single row.
+中文：aware 值寫進沒有時區的欄位會被轉成本地時間；naive UTC 寫進去就是 UTC。同一列兩種基準。
+
+**Why it stayed invisible.** The claim query compared `next_attempt_at` against
+`_utcnow()` - both UTC, so claiming worked correctly and no test failed. What
+was actually broken was everything else: any comparison across the two columns,
+and the dashboard, which received timestamps with no offset and let JavaScript
+read them as local time, showing a retry 8 hours out.
+
+**The fix** is `timestamptz` everywhere rather than standardising on naive UTC,
+so the column type carries the meaning and a future writer cannot reintroduce
+the mix by passing an aware value to one column and a naive one to another. The
+`USING` clauses in migration 007 differ per column on purpose, because the
+existing rows differ: local-time columns are reinterpreted in
+`Asia/Kuala_Lumpur`, the UTC column as UTC.
+
+**Pinned by tests**, because this is exactly the kind of bug that comes back:
+`test_the_two_columns_agree_on_what_now_means` fails if the drift between the
+two columns of one row is over a minute, and `test_created_at_is_serialised_with_a_timezone`
+fails if the API ever serves a timestamp without an offset.
+
+### Open: a dead worker orphans its run
+
+```
+run 635  status=running  attempts=2      (no worker process alive)
+```
+
+`claim_next_run` only looks at `queued`, so a run whose worker was killed stays
+`running` forever and nothing reclaims it. The standard answer is a lease (SQS
+calls it a visibility timeout): record how long the claim is good for, and let
+another worker take over an expired one.
+中文：worker 被砍掉，那筆 run 會永遠卡在 running，沒有任何機制會把它收回來。
+
+Not yet decided: how long the lease should be, and whether taking over an
+expired claim counts as another attempt.
 
 
 ## 5. Reminders

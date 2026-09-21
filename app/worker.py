@@ -40,11 +40,14 @@ RETRY_MAX_SECONDS = 3600
 
 
 def _utcnow() -> datetime:
-    """Naive UTC, to match the timestamp columns.
+    """Timezone-aware UTC.
 
-    中文：欄位是 timestamp without time zone，這裡統一用不帶時區的 UTC 避免比較出錯。
+    It used to strip the offset to match a naive column, which left the table
+    holding local time in one column and UTC in another. The columns are
+    timestamptz since migration 007, so the offset stays on.
+    中文：以前為了配合 naive 欄位把時區拿掉，結果同一列出現兩種時間基準。
     """
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc)
 
 
 def claim_next_run(session: Session) -> Optional[Run]:

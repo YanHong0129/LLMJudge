@@ -152,5 +152,53 @@ class TestRetryScheduling(WorkerTestCase):
         self.assertIsNone(claimed, "not until its scheduled time")
 
 
+class TestTimestampsShareOneTimeBase(unittest.TestCase):
+    """Every timestamp is timezone-aware UTC, in every column.
+
+    This regressed once: created_at was written from an aware value and
+    next_attempt_at from a naive one, into `timestamp without time zone`
+    columns. The row then held local time in one column and UTC in the other -
+    8 hours apart on this machine - and the dashboard showed a retry time that
+    far off.
+
+    中文：同一列裡曾經一個欄位存本地時間、一個存 UTC，差 8 小時。
+    """
+
+    def setUp(self):
+        init_db()
+        self.session = Session(engine)
+
+    def tearDown(self):
+        self.session.close()
+        with Session(engine) as s:
+            s.exec(delete(Run))
+            s.commit()
+
+    def test_every_timestamp_carries_an_offset(self):
+        run = make_run(self.session, next_attempt_at=_utcnow())
+        self.session.expire_all()
+        stored = self.session.get(Run, run.id)
+
+        self.assertIsNotNone(stored.created_at.tzinfo, "created_at lost its offset")
+        self.assertIsNotNone(stored.next_attempt_at.tzinfo, "next_attempt_at lost its offset")
+
+    def test_the_two_columns_agree_on_what_now_means(self):
+        """Written moments apart, so anything near 8 hours means a mixed base."""
+        run = make_run(self.session, next_attempt_at=_utcnow())
+        self.session.expire_all()
+        stored = self.session.get(Run, run.id)
+
+        drift = abs((stored.next_attempt_at - stored.created_at).total_seconds())
+        self.assertLess(drift, 60, "created_at and next_attempt_at use different time bases")
+
+    def test_a_scheduled_retry_lands_in_the_future(self):
+        run = make_run(self.session)
+        run.attempts = 1
+
+        _schedule_retry(self.session, run, RuntimeError("429"))
+
+        self.assertGreater(run.next_attempt_at, _utcnow())
+
+
 if __name__ == "__main__":
     unittest.main()
