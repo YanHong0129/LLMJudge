@@ -413,6 +413,44 @@ to retry cannot pollute a verdict.
 - no notification beyond the database
 
 
+
+---
+
+## 12. Dashboard (2026-09-21)
+
+`frontend/` - React + TypeScript + Vite, no UI framework. 71 kB of JS gzipped,
+2 kB of CSS.
+
+**The chart is the argument.** Every conventional way to show this is a table of
+scores with an arrow. Since the tool's whole claim is that a drop smaller than
+the measurement error is not a drop, the tolerance is drawn as a *region* and the
+candidate either sits inside it or outside it. Two things are legible without
+reading a number: a measured tolerance is filled while a guessed one is hatched,
+and keyword match is visibly demoted because it never decides a verdict.
+中文：容差帶用畫的，不是欄位裡的數字；量過的是實心，沒量過的是斜線。
+
+Colour is semantic only - a passing metric gets none, so one red marker is
+impossible to miss.
+
+### Worth knowing
+- the axis is CSS percentages, not SVG: a stretched `viewBox` turns the round
+  marker into an ellipse at some widths, and it was doing exactly that
+- CORS lists development origins explicitly rather than `*`
+- `frontend/tests/visual.spec.ts` screenshots 320/768/1024/1440, asserts no
+  horizontal overflow, and checks every chart carries an `aria-label`
+- it expects the API and worker to be running; `frontend/README.md` has the
+  three commands
+
+### Still open
+- no scheduler: "run the suite daily and alert on a drop" does not exist yet
+- `response.usage` still uncaptured, so no cost tracking
+- rate-limit detection matches on error text (`"429" in str(e)`), which is
+  fragile - a 504 wrapping a 429 was caught only because the substring happened
+  to appear in the metadata. It should match on exception type or status code.
+- the mutation-testing harnesses were lost with the scratchpad and never
+  rebuilt into `scripts/`
+
+
 ## 5. Reminders
 
 - `source .venv/bin/activate` before running anything
