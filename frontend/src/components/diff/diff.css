@@ -1,0 +1,359 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--space-12);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.masthead {
+  grid-column: 1 / -1;
+  padding-bottom: var(--space-6);
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.masthead-title {
+  font-size: var(--text-lg);
+  font-family: var(--font-data);
+  font-weight: 500;
+}
+
+.masthead-sub {
+  max-width: 46ch;
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.pickers {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.pickers label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.pickers select {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-family: var(--font-data);
+}
+
+.error {
+  padding: var(--space-4);
+  border-left: 3px solid var(--color-regressed);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* The verdict is the one loud thing on the page. */
+.verdict {
+  padding: var(--space-8) 0 var(--space-6);
+}
+
+.verdict-versions {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.verdict-arrow {
+  color: var(--color-ink-faint);
+}
+
+.verdict-word {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-verdict);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+/* Passing gets no colour: silence means nothing is wrong. */
+.verdict-pass { color: var(--color-ink); }
+.verdict-regressed { color: var(--color-regressed); }
+.verdict-inconclusive { color: var(--color-inconclusive); }
+
+.verdict-explanation {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.verdict-evidence,
+.verdict-confounders {
+  max-width: 60ch;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.verdict-confounders {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-inconclusive);
+  color: var(--color-ink);
+}
+
+.case {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.case-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.case-id {
+  font-family: var(--font-data);
+  font-size: var(--text-base);
+}
+
+.verdict-tag {
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+}
+
+.verdict-tag.verdict-pass { color: var(--color-ink-faint); }
+.verdict-tag.verdict-regressed { color: var(--color-regressed); }
+.verdict-tag.verdict-inconclusive { color: var(--color-inconclusive); }
+
+.case-note {
+  max-width: 62ch;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.metrics {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding: var(--space-4) 0 var(--space-3);
+}
+
+.metric + .metric {
+  border-top: 1px dashed var(--color-rule);
+}
+
+/* keyword match is a control group; it is present but visibly demoted */
+.metric-diagnostic {
+  opacity: 0.62;
+}
+
+.metric-name {
+  font-size: var(--text-sm);
+}
+
+.metric-role {
+  display: block;
+  margin-top: var(--space-1);
+  max-width: 18ch;
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+}
+
+/*
+  The axis. Everything is positioned by percentage so the marker stays round at
+  any width, which a stretched SVG viewBox cannot guarantee.
+*/
+.band {
+  position: relative;
+  height: 28px;
+  margin-top: var(--space-1);
+  border-radius: 1px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+
+/* below the tolerance floor: a drop this large is evidence */
+.band-below {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--floor);
+  background: var(--color-regressed);
+  opacity: 0.09;
+}
+
+/* the tolerance itself: how far the score may fall and mean nothing */
+.band-tolerance {
+  position: absolute;
+  inset: 0 auto 0 var(--floor);
+  width: calc(var(--baseline) - var(--floor));
+  background: var(--color-band);
+  border-inline: 1px solid var(--color-band-edge);
+}
+
+/* hatched while the threshold is still a guess rather than a measurement */
+.band-tolerance-guessed {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--color-band-edge) 3px 4px
+  );
+}
+
+.band-baseline {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: var(--baseline);
+  width: 2px;
+  transform: translateX(-1px);
+  background: var(--color-ink);
+}
+
+.band-dot {
+  position: absolute;
+  top: 50%;
+  left: var(--candidate);
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+
+.band-dot-regressed {
+  border-color: var(--color-regressed);
+  background: var(--color-regressed);
+}
+
+.band-missing {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-inconclusive);
+}
+
+.metric-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  grid-column: 2;
+  margin: var(--space-3) 0 0;
+}
+
+.metric-figures div { margin: 0; }
+
+.metric-figures dt {
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+}
+
+.metric-figures dd {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.figure-regressed { color: var(--color-regressed); }
+
+.band-source {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+}
+
+.band-source-measured { color: var(--color-ink-soft); }
+.band-source-default { color: var(--color-inconclusive); }
+
+.metric-stability {
+  grid-column: 2;
+  max-width: 60ch;
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-rule-strong);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 60rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .metric {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .metric-figures,
+  .metric-stability {
+    grid-column: 1;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+}
+
+.legend-item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 30ch;
+}
+
+.legend-item dt { margin: 0; }
+.legend-item dd { margin: 0; }
+
+.legend-swatch {
+  display: block;
+  width: 20px;
+  height: 12px;
+  border: 1px solid var(--color-band-edge);
+}
+
+.legend-swatch-tolerance { background: var(--color-band); }
+
+.legend-swatch-guessed {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--color-band-edge) 3px 4px
+  );
+}
+
+.legend-swatch-below {
+  border-color: transparent;
+  background: var(--color-regressed);
+  opacity: 0.16;
+}
+
+.legend-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface);
+}

@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchDiff, fetchRuns, queueRun } from "./lib/api";
+import type { Diff, RunListEntry } from "./lib/types";
+import { CaseSection } from "./components/diff/CaseSection";
+import { VerdictHeader } from "./components/diff/VerdictHeader";
+import { BandLegend } from "./components/diff/BandLegend";
+import { RunsPanel } from "./components/runs/RunsPanel";
+import "./styles/global.css";
+import "./components/diff/diff.css";
+import "./components/runs/runs.css";
+
+const PROMPT_NAME = "stock-summary";
+const TEMPLATES: Record<string, string> = {
+  v1: "用一句話總結這篇股票新聞：{input}",
+  v2: "請非常簡短地描述這則新聞：{input}",
+};
+/** Queued runs move on the worker's schedule, not ours, so the list refreshes. */
+const POLL_MS = 4000;
+
+export default function App() {
+  const [runs, setRuns] = useState<RunListEntry[]>([]);
+  const [diff, setDiff] = useState<Diff | null>(null);
+  const [baseline, setBaseline] = useState("v1");
+  const [candidate, setCandidate] = useState("v2");
+  const [error, setError] = useState<string | null>(null);
+  const [queueing, setQueueing] = useState<string | null>(null);
+
+  const versions = useMemo(
+    () => [...new Set(runs.map((entry) => entry.run.prompt_version))].sort(),
+    [runs],
+  );
+
+  const loadRuns = useCallback(async () => {
+    try {
+      setRuns(await fetchRuns());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRuns();
+    const timer = setInterval(loadRuns, POLL_MS);
+    return () => clearInterval(timer);
+  }, [loadRuns]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchDiff(PROMPT_NAME, baseline, candidate)
+      .then((result) => {
+        if (!cancelled) {
+          setDiff(result);
+          setError(null);
+        }
+      })
+      .catch((cause: Error) => {
+        if (!cancelled) {
+          setDiff(null);
+          setError(cause.message);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseline, candidate, runs.length]);
+
+  async function handleQueue(version: string) {
+    setQueueing(version);
+    try {
+      await queueRun(PROMPT_NAME, version, TEMPLATES[version] ?? "{input}");
+      await loadRuns();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setQueueing(null);
+    }
+  }
+
+  return (
+    <div className="shell">
+      <header className="masthead">
+        <h1 className="masthead-title">{PROMPT_NAME}</h1>
+        <p className="masthead-sub">
+          Three scorers, one verdict. A change smaller than the measured noise is not a change.
+        </p>
+
+        <div className="pickers">
+          <label>
+            Baseline
+            <select value={baseline} onChange={(event) => setBaseline(event.target.value)}>
+              {versions.map((version) => (
+                <option key={version} value={version}>{version}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Candidate
+            <select value={candidate} onChange={(event) => setCandidate(event.target.value)}>
+              {versions.map((version) => (
+                <option key={version} value={version}>{version}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <main className="main">
+        {error && (
+          <p className="error" role="status">
+            {error}
+          </p>
+        )}
+
+        {diff && (
+          <>
+            <VerdictHeader diff={diff} />
+            <BandLegend />
+            {diff.cases.map((comparison) => (
+              <CaseSection
+                key={comparison.test_case_id}
+                comparison={comparison}
+                stability={diff.stability?.[comparison.test_case_id]}
+              />
+            ))}
+          </>
+        )}
+      </main>
+
+      <RunsPanel runs={runs} onQueue={handleQueue} queueing={queueing} />
+    </div>
+  );
+}
