@@ -611,8 +611,22 @@ v1: baseline frozen at 5 completed runs, next run 2026-09-23
 v2: baseline frozen at 5 completed runs, next run 2026-09-23
 ```
 
+### The dashboard shows alerts
+
+A banner above the verdict, with the page's only heavy border, because a model
+that changed underneath you invalidates whatever the verdict was about to say.
+
+The wording is the point. The obvious reading of a score drop is "someone
+changed the prompt", and that is the one thing it cannot be here - the prompt
+and the model name are identical to the baseline's. The banner says so outright,
+which is the difference between the alert being useful and it sending someone to
+read a diff containing nothing.
+中文：看到分數掉第一反應是「誰改了 prompt」，但這裡正好不可能是那個，所以要講明白。
+
+Acknowledging keeps the row. Alerts are ordered by time then id, because alerts
+from one run share a timestamp and would otherwise shuffle between requests.
+
 ### Still open
-- the dashboard does not display alerts yet
 - a single scheduled run is one noisy sample against a pooled baseline; the
   measured deadband absorbs that, but it is worth saying out loud
 - `response.usage` still uncaptured, so no cost tracking

@@ -23,8 +23,11 @@ def list_alerts(
         query = query.where(DriftAlert.acknowledged.is_(acknowledged))
     if prompt_name is not None:
         query = query.where(DriftAlert.prompt_name == prompt_name)
+    # id as a tiebreak: alerts from one run share a timestamp, and without it
+    # the order changes between requests for no reason the reader can see.
+    # 中文：同一次 run 的告警時間戳一樣，沒有 id 當第二排序鍵，順序每次都會變。
     return session.exec(
-        query.order_by(DriftAlert.detected_at.desc()).limit(limit)
+        query.order_by(DriftAlert.detected_at.desc(), DriftAlert.id.desc()).limit(limit)
     ).all()
 
 

@@ -59,3 +59,19 @@ export interface RunListEntry {
   run: Run;
   results: unknown[];
 }
+
+export interface DriftAlert {
+  id: number;
+  run_id: number;
+  prompt_name: string;
+  prompt_version: string;
+  test_case_id: string;
+  metric: string;
+  baseline_score: number;
+  candidate_score: number;
+  delta: number;
+  deadband: number;
+  band_source: BandSource;
+  detected_at: string;
+  acknowledged: boolean;
+}

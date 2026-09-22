@@ -1,0 +1,99 @@
+/*
+  The one thing on the page that should interrupt reading. It gets the page's
+  only heavy border and sits above the verdict, because a model that changed
+  underneath you invalidates whatever the verdict was about to tell you.
+*/
+.alerts {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4) var(--space-6);
+  border-left: 4px solid var(--color-regressed);
+  background: var(--color-surface);
+}
+
+.alerts-heading {
+  font-size: var(--text-lg);
+  color: var(--color-regressed);
+}
+
+.alerts-lede {
+  max-width: 62ch;
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink);
+}
+
+.alerts-list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding: var(--space-3) 0;
+}
+
+.alert + .alert {
+  border-top: 1px solid var(--color-rule);
+}
+
+.alert-what {
+  max-width: 64ch;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.alert-case,
+.alert-figure {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-when {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+}
+
+.alert-ack {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.alert-ack:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+.alert-ack:disabled {
+  color: var(--color-ink-faint);
+  cursor: progress;
+}
+
+@media (max-width: 60rem) {
+  .alerts {
+    padding: var(--space-4);
+  }
+
+  .alert {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .alert-ack {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+  }
+}

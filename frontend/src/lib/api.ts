@@ -1,4 +1,4 @@
-import type { Diff, RunListEntry } from "./types";
+import type { Diff, DriftAlert, RunListEntry } from "./types";
 
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -46,4 +46,12 @@ export function queueRun(
       prompt_template: promptTemplate,
     }),
   });
+}
+
+export function fetchOpenAlerts(): Promise<DriftAlert[]> {
+  return request<DriftAlert[]>("/alerts?acknowledged=false");
+}
+
+export function acknowledgeAlert(id: number): Promise<DriftAlert> {
+  return request<DriftAlert>(`/alerts/${id}/acknowledge`, { method: "POST" });
 }

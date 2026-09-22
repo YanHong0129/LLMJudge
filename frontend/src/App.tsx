@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchDiff, fetchRuns, queueRun } from "./lib/api";
-import type { Diff, RunListEntry } from "./lib/types";
+import {
+  acknowledgeAlert,
+  fetchDiff,
+  fetchOpenAlerts,
+  fetchRuns,
+  queueRun,
+} from "./lib/api";
+import type { Diff, DriftAlert, RunListEntry } from "./lib/types";
 import { CaseSection } from "./components/diff/CaseSection";
 import { VerdictHeader } from "./components/diff/VerdictHeader";
 import { BandLegend } from "./components/diff/BandLegend";
 import { RunsPanel } from "./components/runs/RunsPanel";
+import { AlertBanner } from "./components/alerts/AlertBanner";
 import "./styles/global.css";
 import "./components/diff/diff.css";
 import "./components/runs/runs.css";
+import "./components/alerts/alerts.css";
 
 const PROMPT_NAME = "stock-summary";
 const TEMPLATES: Record<string, string> = {
@@ -24,6 +32,8 @@ export default function App() {
   const [candidate, setCandidate] = useState("v2");
   const [error, setError] = useState<string | null>(null);
   const [queueing, setQueueing] = useState<string | null>(null);
+  const [alerts, setAlerts] = useState<DriftAlert[]>([]);
+  const [acknowledging, setAcknowledging] = useState<number | null>(null);
 
   const versions = useMemo(
     () => [...new Set(runs.map((entry) => entry.run.prompt_version))].sort(),
@@ -32,11 +42,28 @@ export default function App() {
 
   const loadRuns = useCallback(async () => {
     try {
-      setRuns(await fetchRuns());
+      const [nextRuns, openAlerts] = await Promise.all([
+        fetchRuns(),
+        fetchOpenAlerts(),
+      ]);
+      setRuns(nextRuns);
+      setAlerts(openAlerts);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   }, []);
+
+  async function handleAcknowledge(id: number) {
+    setAcknowledging(id);
+    try {
+      await acknowledgeAlert(id);
+      await loadRuns();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setAcknowledging(null);
+    }
+  }
 
   useEffect(() => {
     loadRuns();
@@ -105,6 +132,12 @@ export default function App() {
       </header>
 
       <main className="main">
+        <AlertBanner
+          alerts={alerts}
+          onAcknowledge={handleAcknowledge}
+          busy={acknowledging}
+        />
+
         {error && (
           <p className="error" role="status">
             {error}
