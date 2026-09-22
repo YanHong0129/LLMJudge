@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **121 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **127 tests OK** (1 skipped).
 
 ---
 
@@ -491,20 +491,39 @@ existing rows differ: local-time columns are reinterpreted in
 two columns of one row is over a minute, and `test_created_at_is_serialised_with_a_timezone`
 fails if the API ever serves a timestamp without an offset.
 
-### Open: a dead worker orphans its run
+### Fixed: a dead worker no longer orphans its run
 
 ```
 run 635  status=running  attempts=2      (no worker process alive)
 ```
 
-`claim_next_run` only looks at `queued`, so a run whose worker was killed stays
-`running` forever and nothing reclaims it. The standard answer is a lease (SQS
-calls it a visibility timeout): record how long the claim is good for, and let
-another worker take over an expired one.
-中文：worker 被砍掉，那筆 run 會永遠卡在 running，沒有任何機制會把它收回來。
+`claim_next_run` only looked at `queued`, so a run whose worker was killed stayed
+`running` forever with nothing able to reclaim it. A worker that is killed cannot
+tidy up after itself, so the claim has to expire on its own.
+中文：worker 被砍掉沒辦法自己收尾，所以租約必須會自己過期。
 
-Not yet decided: how long the lease should be, and whether taking over an
-expired claim counts as another attempt.
+**A lease, reusing `next_attempt_at`.** Claiming sets the column to
+`now + LEASE_SECONDS`, and the claim query takes either a queued run that is due
+**or** a running run whose lease has passed. No new column, and the claim stays
+one indexed comparison. The column means two things - a retry time while
+`queued`, a lease deadline while `running` - which never overlap because they
+belong to different statuses. A `running` row with no lease at all is treated as
+abandoned: every claim sets one, so a row without one predates this and nobody
+is coming back to finish it.
+
+**`LEASE_SECONDS = 1800`, and the number is not arbitrary.** It has to outlast
+the longest a run can legitimately take, or a worker still working has its job
+taken and both score the same cases:
+`cases x 2 calls x RETRY_DEADLINE_SECONDS = 2 x 2 x 300 = 1200s`.
+`test_the_lease_outlasts_the_longest_possible_run` fails if that stops holding,
+so growing a prompt past a handful of cases cannot silently break it.
+
+**Taking over an expired claim counts as an attempt.** The reason is poison
+pills: if a particular run is what kills the worker, not counting the takeover
+makes it loop forever, burning API quota on each pass before crashing again.
+The cost is that pressing Ctrl+C on a worker costs that run one of its five
+attempts.
+中文：如果是某筆資料本身讓 worker 死掉，不計數就會變成無限迴圈。
 
 
 ## 5. Reminders

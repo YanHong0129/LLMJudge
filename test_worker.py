@@ -19,6 +19,7 @@ from app.db import engine, init_db
 from app.models import MetricDeadband, Run, RunResult, TestCase
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED, RUN_RUNNING
 from app.worker import (
+    LEASE_SECONDS,
     MAX_ATTEMPTS,
     RETRY_BASE_SECONDS,
     RETRY_MAX_SECONDS,
@@ -84,9 +85,22 @@ class TestClaiming(WorkerTestCase):
 
         self.assertIsNotNone(claim_next_run(self.session))
 
-    def test_runs_that_are_not_queued_are_ignored(self):
-        for status in (RUN_RUNNING, RUN_COMPLETED, RUN_FAILED):
+    def test_finished_runs_are_never_claimed(self):
+        for status in (RUN_COMPLETED, RUN_FAILED):
             make_run(self.session, status=status)
+
+        self.assertIsNone(claim_next_run(self.session))
+
+    def test_a_run_under_a_live_lease_is_left_alone(self):
+        """Someone else is working on it; taking it would score every case twice.
+
+        中文：租約還沒過期表示有人在跑，搶走會把每個 case 重算一次、重複花額度。
+        """
+        make_run(
+            self.session,
+            status=RUN_RUNNING,
+            next_attempt_at=_utcnow() + timedelta(seconds=LEASE_SECONDS),
+        )
 
         self.assertIsNone(claim_next_run(self.session))
 
@@ -198,6 +212,77 @@ class TestTimestampsShareOneTimeBase(unittest.TestCase):
         _schedule_retry(self.session, run, RuntimeError("429"))
 
         self.assertGreater(run.next_attempt_at, _utcnow())
+
+
+class TestLease(WorkerTestCase):
+    """A worker that is killed cannot tidy up, so the claim has to expire itself.
+
+    This was a real orphan: run 635 sat in `running` with no worker alive and
+    nothing able to reclaim it.
+
+    中文：worker 被砍掉沒辦法自己收尾，租約必須會自己過期。
+    """
+
+    def test_claiming_sets_a_lease_in_the_future(self):
+        make_run(self.session)
+
+        claimed = claim_next_run(self.session)
+
+        self.assertGreater(claimed.next_attempt_at, _utcnow())
+
+    def test_an_expired_lease_is_reclaimed(self):
+        make_run(
+            self.session,
+            status=RUN_RUNNING,
+            attempts=1,
+            next_attempt_at=_utcnow() - timedelta(seconds=1),
+        )
+
+        claimed = claim_next_run(self.session)
+
+        self.assertIsNotNone(claimed, "a dead worker's run must be recoverable")
+        self.assertEqual(claimed.attempts, 2, "taking over counts as an attempt")
+
+    def test_a_running_run_with_no_lease_is_treated_as_abandoned(self):
+        """Every claim sets a lease, so a row without one predates this and
+        will never be finished by anyone."""
+        make_run(self.session, status=RUN_RUNNING, next_attempt_at=None)
+
+        self.assertIsNotNone(claim_next_run(self.session))
+
+    def test_taking_over_eventually_gives_up(self):
+        """Otherwise a run that kills every worker loops forever, burning API
+        quota on each pass before crashing again.
+
+        中文：不計數的話，會讓 worker 一領就死的那筆資料變成無限迴圈。
+        """
+        make_run(
+            self.session,
+            status=RUN_RUNNING,
+            attempts=MAX_ATTEMPTS - 1,
+            next_attempt_at=_utcnow() - timedelta(seconds=1),
+        )
+
+        claimed = claim_next_run(self.session)
+        self.assertEqual(claimed.attempts, MAX_ATTEMPTS)
+
+        _schedule_retry(self.session, claimed, RuntimeError("crash"))
+        self.assertEqual(claimed.status, RUN_FAILED)
+
+    def test_the_lease_outlasts_the_longest_possible_run(self):
+        """A lease shorter than the work means two workers score the same cases.
+
+        The worst case is every test case spending the full per-call deadline on
+        both its generation and its judge call.
+
+        中文：租約比工作還短的話，會有兩個 worker 同時跑同一筆，額度白花一倍。
+        """
+        from eval_loop_v2 import RETRY_DEADLINE_SECONDS
+
+        cases_per_prompt = 2
+        worst_case = cases_per_prompt * 2 * RETRY_DEADLINE_SECONDS
+
+        self.assertGreater(LEASE_SECONDS, worst_case)
 
 
 if __name__ == "__main__":
