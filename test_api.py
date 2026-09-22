@@ -133,6 +133,12 @@ def scored(judge, embedding, keyword=1.0):
         "judge_reason": "looks fine",
         "judge_finish_reason": "stop",
         "judge_raw": '{"score": 0.9, "reason": "looks fine"}',
+        "gen_tokens": 120,
+        "gen_reasoning_tokens": 0,
+        "gen_cost": 0.0,
+        "judge_tokens": 240,
+        "judge_reasoning_tokens": 180,
+        "judge_cost": 0.0,
         "score_embedding": embedding,
     }
 
@@ -239,6 +245,9 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(run.gen_temperature, 0.3)
         self.assertEqual(result.judge_finish_reason, "stop")
         self.assertEqual(result.judge_raw, '{"score": 0.9, "reason": "looks fine"}')
+        self.assertEqual(result.gen_tokens, 120)
+        self.assertEqual(result.judge_reasoning_tokens, 180)
+        self.assertEqual(result.gen_cost, 0.0)
 
     @patch("app.worker.evaluate_test_case")
     def test_temperature_is_passed_through_to_the_scorer(self, mock_eval):

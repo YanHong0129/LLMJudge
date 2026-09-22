@@ -217,6 +217,31 @@ class EmptyResponseError(RuntimeError):
     """
 
 
+def _usage(response) -> dict:
+    """Token counts and cost for one call, flattened.
+
+    reasoning_tokens is kept separately from the total because it is the number
+    that explains a truncation: a model can spend its whole budget thinking and
+    return no content at all, which looks identical to a badly written prompt
+    until you see where the tokens went.
+    中文：reasoning tokens 要分開存——被截斷時，看這個數字才知道額度花去哪了。
+    """
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return {"tokens": None, "reasoning_tokens": None, "cost": None}
+
+    details = getattr(usage, "completion_tokens_details", None)
+    return {
+        "tokens": getattr(usage, "total_tokens", None),
+        "reasoning_tokens": getattr(details, "reasoning_tokens", None),
+        # OpenRouter reports what the call actually cost. A free model reports
+        # 0.0, which is not the same as "unknown" - None means the provider did
+        # not say.
+        # 中文：0.0 是「免費」，None 是「provider 沒講」，兩者不同。
+        "cost": getattr(usage, "cost", None),
+    }
+
+
 def _first_choice(response, model: str):
     choices = getattr(response, "choices", None)
     if not choices:
@@ -284,6 +309,7 @@ def run_case(
     return {
         "output": (choice.message.content or "").strip(),
         "finish_reason": choice.finish_reason,
+        "usage": _usage(response),
     }
 
 
@@ -339,6 +365,7 @@ def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL
         "reason": reason,
         "finish_reason": finish_reason,
         "raw": raw,
+        "usage": _usage(response),
     }
 
 

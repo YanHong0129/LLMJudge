@@ -79,6 +79,16 @@ class RunResult(SQLModel, table=True):
     # score for this row describes a truncated answer rather than the prompt.
     # 中文：generation 被截斷的話，這一列的分數描述的是半截答案，不是 prompt。
     gen_finish_reason: Optional[str] = None
+    # What the call cost, per side. Without this there is no way to answer
+    # "what does one evaluation run cost" or to compare models on price, which
+    # is half of what a multi-model comparison is for.
+    # 中文：沒有這些欄位就答不出「跑一次要多少錢」，多模型比較也比不了成本。
+    gen_tokens: Optional[int] = None
+    gen_reasoning_tokens: Optional[int] = None
+    gen_cost: Optional[float] = None
+    judge_tokens: Optional[int] = None
+    judge_reasoning_tokens: Optional[int] = None
+    judge_cost: Optional[float] = None
     score_keyword: float
     score_llm_judge: Optional[float] = None
     judge_reason: Optional[str] = None

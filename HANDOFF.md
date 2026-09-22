@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **152 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **156 tests OK** (1 skipped).
 
 ---
 
@@ -440,7 +440,6 @@ impossible to miss.
 
 ### Still open
 - no scheduler: "run the suite daily and alert on a drop" does not exist yet
-- `response.usage` still uncaptured, so no cost tracking
 - the mutation-testing harnesses were lost with the scratchpad and never
   rebuilt into `scripts/`
 
@@ -639,10 +638,29 @@ the template and "Run v1 again" would quietly queue a run with text nobody uses
 any more. It now reads the template from the most recent run of that version.
 中文：前端本來自己抄了一份 template，跟之前 model id 抄兩份是同一類問題。
 
+### Cost is recorded (migration 009)
+
+`runresult` now carries tokens, reasoning tokens and cost for both the
+generation and the judge call. Without them, "what does one run cost" and "is
+this model cheaper for the same quality" are unanswerable, and comparing models
+on cost is half of what a multi-model tool is for.
+
+`reasoning_tokens` is stored separately from the total on purpose: it is the
+number that explains a truncation. A model can spend its whole budget thinking
+and return nothing, which looks identical to a badly written prompt until you
+see where the tokens went - one generation in this project did exactly that,
+325 reasoning tokens against a 300 budget.
+
+Nullable, because `0.0` (free) and `None` (the provider did not say) are
+different facts and must not collapse into each other.
+中文：0.0 是免費，None 是 provider 沒講，不能混為一談。
+
+**Only the data is captured. Budgets and spend limits are a policy decision and
+have not been made.**
+
 ### Still open
 - a single scheduled run is one noisy sample against a pooled baseline; the
   measured deadband absorbs that, but it is worth saying out loud
-- `response.usage` still uncaptured, so no cost tracking
 
 
 ## 5. Reminders

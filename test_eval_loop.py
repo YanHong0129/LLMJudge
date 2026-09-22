@@ -38,7 +38,7 @@ class FakeResponseError(Exception):
         self.response = SimpleNamespace(status_code=status_code)
 
 
-def fake_response(content, finish_reason="stop"):
+def fake_response(content, finish_reason="stop", usage=None):
     """Mimic the shape of an OpenAI-compatible chat completion response."""
     return SimpleNamespace(
         choices=[
@@ -46,7 +46,16 @@ def fake_response(content, finish_reason="stop"):
                 message=SimpleNamespace(content=content),
                 finish_reason=finish_reason,
             )
-        ]
+        ],
+        usage=usage,
+    )
+
+
+def fake_usage(total=120, reasoning=40, cost=0.0):
+    return SimpleNamespace(
+        total_tokens=total,
+        completion_tokens_details=SimpleNamespace(reasoning_tokens=reasoning),
+        cost=cost,
     )
 
 
@@ -493,6 +502,64 @@ class TestWhatCountsAsRetryable(unittest.TestCase):
     def test_an_ordinary_bug_is_not_retried(self):
         """A TypeError in our own code is not going to fix itself."""
         self.assertFalse(eval_loop_v2.is_retryable(TypeError("NoneType is not subscriptable")))
+
+
+class TestUsageCapture(unittest.TestCase):
+    """What a call cost has to be recorded while the response is in hand.
+
+    中文：花了多少 token、多少錢，只有在回應還在手上時才拿得到。
+    """
+
+    def call_run_case(self, usage):
+        with patch.object(
+            eval_loop_v2.client.chat.completions, "create",
+            return_value=fake_response("a summary", usage=usage),
+        ):
+            return eval_loop_v2.run_case(
+                {"prompt_template": "{input}", "input": "x"}, model="m"
+            )
+
+    def test_tokens_and_cost_are_captured(self):
+        result = self.call_run_case(fake_usage(total=391, reasoning=325, cost=0.0))
+
+        self.assertEqual(result["usage"]["tokens"], 391)
+        self.assertEqual(result["usage"]["reasoning_tokens"], 325)
+        self.assertEqual(result["usage"]["cost"], 0.0)
+
+    def test_free_costs_zero_and_unreported_costs_none(self):
+        """0.0 means free; None means the provider did not say. Not the same.
+
+        中文：0.0 是免費，None 是 provider 沒講，兩者不能混為一談。
+        """
+        free = self.call_run_case(fake_usage(cost=0.0))
+        silent = self.call_run_case(None)
+
+        self.assertEqual(free["usage"]["cost"], 0.0)
+        self.assertIsNone(silent["usage"]["cost"])
+
+    def test_a_response_without_usage_does_not_crash(self):
+        result = self.call_run_case(None)
+
+        self.assertIsNone(result["usage"]["tokens"])
+        self.assertEqual(result["output"], "a summary")
+
+    def test_reasoning_tokens_explain_a_truncation(self):
+        """The real case: 325 reasoning tokens against a 300 budget, no content.
+
+        中文：reasoning 把額度吃光，content 回 None——看這個數字才知道原因。
+        """
+        with patch.object(
+            eval_loop_v2.client.chat.completions, "create",
+            return_value=fake_response(None, finish_reason="length",
+                                       usage=fake_usage(total=391, reasoning=325)),
+        ):
+            result = eval_loop_v2.run_case(
+                {"prompt_template": "{input}", "input": "x"}, model="m"
+            )
+
+        self.assertEqual(result["output"], "")
+        self.assertEqual(result["finish_reason"], "length")
+        self.assertGreater(result["usage"]["reasoning_tokens"], eval_loop_v2.GEN_MAX_TOKENS - 1)
 
 
 if __name__ == "__main__":
