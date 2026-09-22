@@ -28,7 +28,7 @@ from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import APIConnectionError, APITimeoutError, OpenAI
 from sentence_transformers import SentenceTransformer, util
 
 # python-dotenv was already a dependency but nothing ever called this, so a .env
@@ -85,8 +85,8 @@ GEN_TEMPERATURE = 0.7
 # ---------------------------------------------------------------------------
 # 0. Retry with exponential backoff
 #    A prototype of how the future job scheduler will handle external API
-#    failures, worked out at the smallest possible scale: catch anything that
-#    looks like a rate limit -> back off exponentially in the attempt count ->
+#    failures, worked out at the smallest possible scale: catch the statuses
+#    worth retrying -> back off exponentially in the attempt count ->
 #    add random jitter so concurrent requests do not all retry in lockstep.
 # ---------------------------------------------------------------------------
 # How long to keep trying a single call before giving up, in seconds.
@@ -99,6 +99,50 @@ GEN_TEMPERATURE = 0.7
 # 池子什麼時候空出來不是你能控制的，所以唯一有用的手段就是等久一點。
 RETRY_DEADLINE_SECONDS = 300.0
 RETRY_MAX_DELAY_SECONDS = 60.0
+
+# Which HTTP statuses are worth trying again.
+#
+#   429  rate limited
+#   408  the request timed out
+#   409  a transient conflict upstream
+#   5xx  the provider failed on its own account
+#
+# Everything else - a bad key, a retired model, a malformed request - fails the
+# same way every time, so retrying only wastes the quota and delays the error.
+# 中文：這些是「等一下可能就好了」的錯誤。其他像 key 錯、模型下架，重試幾次都一樣。
+RETRYABLE_STATUS_CODES = frozenset({408, 409, 429, 500, 502, 503, 504})
+
+
+def _status_code(exc: Exception):
+    """Pull an HTTP status off an exception, whichever way it carries one."""
+    for holder in (exc, getattr(exc, "response", None)):
+        code = getattr(holder, "status_code", None)
+        if isinstance(code, int):
+            return code
+    return None
+
+
+def is_retryable(exc: Exception) -> bool:
+    """Decide from the status code, not from words in the message.
+
+    This used to be `"429" in str(e) or "rate" in str(e).lower()`, which is wrong
+    in both directions:
+
+      - "Failed to generate completion" matches, because "gene-RATE-" contains
+        "rate". So does "Inaccurate". Those would be retried for five minutes.
+      - OpenRouter's actual rate-limit message is "Provider returned error",
+        which contains neither "rate" nor "429". It was caught only because the
+        status happened to appear elsewhere in the serialised metadata.
+
+    中文：舊的字串比對兩邊都會錯——"generate" 裡有 "rate" 會被誤判成 rate limit，
+    而真正的 429 訊息 "Provider returned error" 裡反而一個關鍵字都沒有。
+    """
+    status = _status_code(exc)
+    if status is not None:
+        return status in RETRYABLE_STATUS_CODES
+    # No status at all means the request never got an answer: a dropped
+    # connection or a client-side timeout. Both are worth another go.
+    return isinstance(exc, (APITimeoutError, APIConnectionError))
 
 
 # Enough attempts that RETRY_DEADLINE_SECONDS is what actually stops us.
@@ -139,8 +183,7 @@ def retry_with_backoff(
                 try:
                     return func(*args, **kwargs)
                 except Exception as e:
-                    is_rate_limit = "429" in str(e) or "rate" in str(e).lower()
-                    if not is_rate_limit or attempt == max_retries - 1:
+                    if not is_retryable(e) or attempt == max_retries - 1:
                         raise
                     # Jitter matters more here than with a per-key limit: every
                     # free user retrying on the same schedule re-collides on the
@@ -149,7 +192,9 @@ def retry_with_backoff(
                     delay = min(base_delay * (2 ** attempt), max_delay) + random.uniform(0, 1)
                     if time.monotonic() - started + delay > deadline:
                         raise
-                    print(f"  [rate limited] retry {attempt + 1}, waiting {delay:.1f}s...")
+                    status = _status_code(e)
+                    label = status if status is not None else type(e).__name__
+                    print(f"  [{label}] retry {attempt + 1}, waiting {delay:.1f}s...")
                     time.sleep(delay)
         return wrapper
     return decorator

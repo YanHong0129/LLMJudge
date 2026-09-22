@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **127 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **137 tests OK** (1 skipped).
 
 ---
 
@@ -444,9 +444,6 @@ impossible to miss.
 ### Still open
 - no scheduler: "run the suite daily and alert on a drop" does not exist yet
 - `response.usage` still uncaptured, so no cost tracking
-- rate-limit detection matches on error text (`"429" in str(e)`), which is
-  fragile - a 504 wrapping a 429 was caught only because the substring happened
-  to appear in the metadata. It should match on exception type or status code.
 - the mutation-testing harnesses were lost with the scratchpad and never
   rebuilt into `scripts/`
 
@@ -524,6 +521,37 @@ makes it loop forever, burning API quota on each pass before crashing again.
 The cost is that pressing Ctrl+C on a worker costs that run one of its five
 attempts.
 中文：如果是某筆資料本身讓 worker 死掉，不計數就會變成無限迴圈。
+
+
+
+---
+
+## 14. Retry decides on status codes, not on words (2026-09-22)
+
+The old rule was `"429" in str(e) or "rate" in str(e).lower()`. It was wrong in
+both directions, and both directions are demonstrable:
+
+```
+會重試  'Failed to generate completion'     <- "geneRATEd" contains "rate"
+會重試  'Inaccurate response format'        <- so does "inaccuRATE"
+不重試  'Provider returned error'           <- OpenRouter's actual 429 message
+```
+
+A transient bug in generation would be retried for five minutes, while the real
+rate-limit message matches neither pattern. The 429s that *were* caught were
+caught because the status happened to appear elsewhere in the serialised
+metadata.
+中文：假陽性和假陰性同時存在，而且能實際印出來給人看。
+
+Now `is_retryable()` reads the HTTP status off the exception - directly, or from
+a nested `response` - and retries `{408, 409, 429, 500, 502, 503, 504}`. An
+exception with no status at all is retried only when it is a timeout or a
+dropped connection, because those mean the request never got an answer. A 401,
+a 404 or a `TypeError` in our own code fails the same way every time, so
+retrying just delays the error and spends quota.
+
+Verified against real `openai` exception types, including the
+`InternalServerError` 504 that actually occurred with an upstream 429 beneath it.
 
 
 ## 5. Reminders

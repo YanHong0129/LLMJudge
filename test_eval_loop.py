@@ -22,6 +22,22 @@ from unittest.mock import patch
 import eval_loop_v2
 
 
+class FakeStatusError(Exception):
+    """Shaped like an openai APIStatusError: it carries the HTTP status."""
+
+    def __init__(self, status_code: int, message: str = "upstream said no"):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class FakeResponseError(Exception):
+    """Some clients hang the status off a nested response instead."""
+
+    def __init__(self, status_code: int, message: str = "upstream said no"):
+        super().__init__(message)
+        self.response = SimpleNamespace(status_code=status_code)
+
+
 def fake_response(content, finish_reason="stop"):
     """Mimic the shape of an OpenAI-compatible chat completion response."""
     return SimpleNamespace(
@@ -123,24 +139,24 @@ class TestRetryWithBackoff(unittest.TestCase):
         def flaky():
             calls.append(1)
             if len(calls) < 3:
-                raise RuntimeError("429 Too Many Requests")
+                raise FakeStatusError(429)
             return "ok"
 
         with patch.object(eval_loop_v2.time, "sleep"):
             self.assertEqual(flaky(), "ok")
         self.assertEqual(len(calls), 3)
 
-    def test_a_non_rate_limit_error_is_raised_immediately(self):
+    def test_a_non_retryable_error_is_raised_immediately(self):
         """Retrying a 401 or a malformed request just wastes the quota."""
         calls = []
 
         @eval_loop_v2.retry_with_backoff(max_retries=5, base_delay=0)
         def broken():
             calls.append(1)
-            raise ValueError("401 invalid api key")
+            raise FakeStatusError(401, "invalid api key")
 
         with patch.object(eval_loop_v2.time, "sleep"):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(FakeStatusError):
                 broken()
         self.assertEqual(len(calls), 1, "must not retry a non-rate-limit error")
 
@@ -150,10 +166,10 @@ class TestRetryWithBackoff(unittest.TestCase):
         @eval_loop_v2.retry_with_backoff(max_retries=3, base_delay=0)
         def always_limited():
             calls.append(1)
-            raise RuntimeError("rate limit exceeded")
+            raise FakeStatusError(429)
 
         with patch.object(eval_loop_v2.time, "sleep"):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(FakeStatusError):
                 always_limited()
         self.assertEqual(len(calls), 3)
 
@@ -161,10 +177,10 @@ class TestRetryWithBackoff(unittest.TestCase):
         """Fixed-interval retries against a shared rate limit just re-collide."""
         @eval_loop_v2.retry_with_backoff(max_retries=4, base_delay=1.0)
         def always_limited():
-            raise RuntimeError("429")
+            raise FakeStatusError(429)
 
         with patch.object(eval_loop_v2.time, "sleep") as sleep:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(FakeStatusError):
                 always_limited()
 
         delays = [call.args[0] for call in sleep.call_args_list]
@@ -327,10 +343,10 @@ class TestRetryDeadline(unittest.TestCase):
         @eval_loop_v2.retry_with_backoff(max_retries=8, base_delay=10.0, deadline=1.0)
         def always_limited():
             calls.append(1)
-            raise RuntimeError("429")
+            raise FakeStatusError(429)
 
         with patch.object(eval_loop_v2.time, "sleep") as sleep:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(FakeStatusError):
                 always_limited()
 
         self.assertEqual(len(calls), 1, "a 10s wait against a 1s deadline must not be taken")
@@ -342,10 +358,10 @@ class TestRetryDeadline(unittest.TestCase):
             max_retries=8, base_delay=1.0, max_delay=5.0, deadline=10_000
         )
         def always_limited():
-            raise RuntimeError("429")
+            raise FakeStatusError(429)
 
         with patch.object(eval_loop_v2.time, "sleep") as sleep:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(FakeStatusError):
                 always_limited()
 
         delays = [c.args[0] for c in sleep.call_args_list]
@@ -418,6 +434,65 @@ class TestEmptyProviderResponse(unittest.TestCase):
         """The whole point: the failure must name the cause."""
         self.assertTrue(issubclass(eval_loop_v2.EmptyResponseError, RuntimeError))
         self.assertFalse(issubclass(eval_loop_v2.EmptyResponseError, TypeError))
+
+
+class TestWhatCountsAsRetryable(unittest.TestCase):
+    """Decided by HTTP status, not by words in the error message.
+
+    The old rule was `"429" in str(e) or "rate" in str(e).lower()`, wrong both
+    ways: "Failed to generate completion" matches because "geneRATEd" contains
+    "rate", and OpenRouter's real rate-limit message, "Provider returned error",
+    matches neither pattern.
+
+    中文：舊的字串比對，"generate" 裡有 "rate" 會被誤判；真正的 429 訊息反而沒有關鍵字。
+    """
+
+    def test_rate_limited_is_retryable(self):
+        self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(429)))
+
+    def test_a_gateway_error_is_retryable(self):
+        """Seen live: a 504 whose metadata showed an upstream 429 underneath."""
+        self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(504)))
+
+    def test_server_errors_are_retryable(self):
+        for status in (500, 502, 503):
+            self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(status)), status)
+
+    def test_a_bad_key_is_not_retryable(self):
+        """It fails identically every time; retrying only delays the error."""
+        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(401)))
+
+    def test_a_retired_model_is_not_retryable(self):
+        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(404)))
+
+    def test_a_malformed_request_is_not_retryable(self):
+        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(400)))
+
+    def test_the_word_generate_no_longer_looks_like_a_rate_limit(self):
+        """The exact false positive the old substring rule produced.
+
+        中文：這就是舊寫法的假陽性——"generate" 裡面有 "rate"。
+        """
+        self.assertIn("rate", "Failed to generate completion".lower())
+        self.assertFalse(eval_loop_v2.is_retryable(RuntimeError("Failed to generate completion")))
+
+    def test_a_status_on_a_nested_response_is_still_found(self):
+        self.assertTrue(eval_loop_v2.is_retryable(FakeResponseError(429)))
+        self.assertFalse(eval_loop_v2.is_retryable(FakeResponseError(401)))
+
+    def test_a_request_that_never_got_an_answer_is_retryable(self):
+        """No status means no reply: a dropped connection or a timeout."""
+        from openai import APIConnectionError, APITimeoutError
+
+        request = SimpleNamespace(method="POST", url="https://openrouter.ai")
+        self.assertTrue(eval_loop_v2.is_retryable(APITimeoutError(request=request)))
+        self.assertTrue(
+            eval_loop_v2.is_retryable(APIConnectionError(request=request))
+        )
+
+    def test_an_ordinary_bug_is_not_retried(self):
+        """A TypeError in our own code is not going to fix itself."""
+        self.assertFalse(eval_loop_v2.is_retryable(TypeError("NoneType is not subscriptable")))
 
 
 if __name__ == "__main__":
