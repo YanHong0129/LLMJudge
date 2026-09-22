@@ -129,3 +129,58 @@ class MetricDeadband(SQLModel, table=True):
     measured_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()
     )
+
+
+class PromptSchedule(SQLModel, table=True):
+    """Run this prompt version on a repeating interval.
+
+    A scheduled run is not testing the prompt - the prompt does not change on
+    its own. It is testing whether the *model* changed underneath it. Free model
+    ids rotate and providers swap backends, so the same prompt and the same model
+    name can quietly start producing worse answers.
+    中文：排程跑的不是 prompt 回歸——prompt 不會自己變。測的是底下的模型偷偷換了。
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    prompt_name: str = Field(index=True)
+    prompt_version: str
+    prompt_template: str
+    interval_seconds: int = Field(default=86_400)
+    next_run_at: datetime = Field(sa_column=utc_column(index=True))
+    # Runs created before this instant are the reference; runs after it are
+    # measured against it.
+    #
+    # It has to be frozen. If new runs kept joining the baseline, the baseline
+    # would drift along with the model and slow drift - the kind most worth
+    # catching - would be invisible forever.
+    # 中文：基準必須凍結。新 run 一直併進去的話，基準會跟著漂，緩慢的漂移永遠測不到。
+    baseline_until: datetime = Field(sa_column=utc_column())
+    enabled: bool = Field(default=True, index=True)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()
+    )
+
+
+class DriftAlert(SQLModel, table=True):
+    """One metric on one test case scored worse than the frozen baseline.
+
+    Stored rather than only logged, so "how often did this month regress" is a
+    question the data can answer.
+    中文：存起來而不是只寫 log，之後才答得出「這個月退步過幾次」。
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    run_id: int = Field(foreign_key="run.id", index=True)
+    prompt_name: str = Field(index=True)
+    prompt_version: str
+    test_case_id: str = Field(foreign_key="testcase.id")
+    metric: str
+    baseline_score: float
+    candidate_score: float
+    delta: float
+    deadband: float
+    band_source: str
+    detected_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column(index=True)
+    )
+    acknowledged: bool = Field(default=False, index=True)

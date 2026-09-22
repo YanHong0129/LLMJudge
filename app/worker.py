@@ -26,9 +26,16 @@ from typing import Optional
 from sqlalchemy import and_, or_
 from sqlmodel import Session, select
 
+import eval_loop_v2
 from app.eval_service import evaluate_test_case
 from eval_loop_v2 import RETRY_DEADLINE_SECONDS
-from app.models import Run, RunResult, TestCase
+from app.models import DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase
+from app.regression import (
+    STATUS_REGRESSED,
+    aggregate_results,
+    compare_runs,
+    effective_deadbands,
+)
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED, RUN_RUNNING
 
 logger = logging.getLogger(__name__)
@@ -180,10 +187,14 @@ def execute_run(session: Session, run: Run) -> bool:
 
 def run_once(session: Session) -> bool:
     """Claim and execute at most one run. Returns False when nothing is due."""
+    enqueue_due_schedules(session)
+
     run = claim_next_run(session)
     if run is None:
         return False
-    execute_run(session, run)
+
+    if execute_run(session, run):
+        check_for_drift(session, run)
     return True
 
 
@@ -193,3 +204,150 @@ def drain(session: Session, limit: int = 20) -> int:
     while processed < limit and run_once(session):
         processed += 1
     return processed
+
+
+# ---------------------------------------------------------------------------
+# Scheduling
+# ---------------------------------------------------------------------------
+def enqueue_due_schedules(session: Session) -> int:
+    """Turn every schedule that is due into a queued run.
+
+    The worker is already polling, so the schedule check rides along with it
+    rather than needing its own service.
+
+    中文：worker 本來就在輪詢，排程檢查順手跟著做，不用另外開一個服務。
+    """
+    now = _utcnow()
+    due = session.exec(
+        select(PromptSchedule).where(
+            PromptSchedule.enabled.is_(True),
+            PromptSchedule.next_run_at <= now,
+        )
+    ).all()
+
+    for schedule in due:
+        session.add(Run(
+            prompt_name=schedule.prompt_name,
+            prompt_version=schedule.prompt_version,
+            prompt_template=schedule.prompt_template,
+            gen_model=eval_loop_v2.GEN_MODEL,
+            judge_model=eval_loop_v2.JUDGE_MODEL,
+            gen_temperature=eval_loop_v2.GEN_TEMPERATURE,
+            status=RUN_QUEUED,
+        ))
+        # Advance from now rather than from the previous due time: a worker that
+        # was offline for a week should run once on its return, not seven times
+        # in a row against a rate-limited free tier.
+        # 中文：從現在往後排，而不是補跑。停機一週不該一口氣補跑七次。
+        schedule.next_run_at = now + timedelta(seconds=schedule.interval_seconds)
+        session.add(schedule)
+
+    if due:
+        session.commit()
+    return len(due)
+
+
+# ---------------------------------------------------------------------------
+# Drift detection
+# ---------------------------------------------------------------------------
+def _frozen_baseline_runs(session: Session, run: Run, baseline_until: datetime):
+    """Completed runs of this version from before the baseline was frozen.
+
+    Same configuration only, for the same reason compare_runs refuses to
+    compare across a changed model: runs made with a different generator do not
+    describe the same thing.
+    """
+    return session.exec(
+        select(Run).where(
+            Run.prompt_name == run.prompt_name,
+            Run.prompt_version == run.prompt_version,
+            Run.status == RUN_COMPLETED,
+            Run.created_at < baseline_until,
+            Run.gen_model == run.gen_model,
+            Run.judge_model == run.judge_model,
+            Run.gen_temperature == run.gen_temperature,
+        ).order_by(Run.id)
+    ).all()
+
+
+def check_for_drift(session: Session, run: Run) -> int:
+    """Compare a finished run against its version's frozen baseline.
+
+    The prompt did not change and the model name did not change, so a drop here
+    means the model itself did - the provider swapped a backend, or the same id
+    now points at something else.
+    中文：prompt 沒變、模型名稱也沒變，分數卻掉了，那就是模型本身變了。
+    """
+    schedule = session.exec(
+        select(PromptSchedule).where(
+            PromptSchedule.prompt_name == run.prompt_name,
+            PromptSchedule.prompt_version == run.prompt_version,
+        )
+    ).first()
+    if schedule is None:
+        return 0  # nothing has declared a baseline for this version
+
+    baseline_runs = _frozen_baseline_runs(session, run, schedule.baseline_until)
+    if not baseline_runs:
+        return 0
+
+    def aggregated(runs):
+        by_case: dict = {}
+        for one in runs:
+            for res in session.exec(select(RunResult).where(RunResult.run_id == one.id)):
+                by_case.setdefault(res.test_case_id, []).append(res)
+        return [a for a in (aggregate_results(rows) for rows in by_case.values()) if a]
+
+    keywords = {
+        tc.id: tc.expected_keywords
+        for tc in session.exec(
+            select(TestCase).where(TestCase.prompt_name == run.prompt_name)
+        )
+    }
+    measured = session.exec(
+        select(MetricDeadband).where(
+            MetricDeadband.prompt_version == run.prompt_version,
+            MetricDeadband.gen_model == run.gen_model,
+            MetricDeadband.judge_model == run.judge_model,
+            MetricDeadband.gen_temperature == run.gen_temperature,
+        ).order_by(MetricDeadband.measured_at)
+    ).all()
+    bands: dict = {}
+    for row in measured:
+        bands.setdefault(row.test_case_id, {})[row.metric] = row.deadband
+
+    comparison = compare_runs(
+        baseline_runs[-1],
+        run,
+        aggregated(baseline_runs),
+        aggregated([run]),
+        keywords,
+        effective_deadbands(bands, bands),
+    )
+
+    raised = 0
+    for case in comparison.cases:
+        for metric in case.metrics:
+            if not metric.is_gate or metric.status != STATUS_REGRESSED:
+                continue
+            session.add(DriftAlert(
+                run_id=run.id,
+                prompt_name=run.prompt_name,
+                prompt_version=run.prompt_version,
+                test_case_id=case.test_case_id,
+                metric=metric.metric,
+                baseline_score=metric.baseline,
+                candidate_score=metric.candidate,
+                delta=metric.delta,
+                deadband=metric.deadband,
+                band_source=metric.band_source,
+            ))
+            raised += 1
+
+    if raised:
+        session.commit()
+        logger.warning(
+            "run %s drifted from the %s baseline: %d metric(s) below tolerance",
+            run.id, run.prompt_version, raised,
+        )
+    return raised

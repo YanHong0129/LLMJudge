@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker` → **137 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **151 tests OK** (1 skipped).
 
 ---
 
@@ -408,9 +408,6 @@ to retry cannot pollute a verdict.
   exercise the real worker path rather than a fake
 
 ### Not done
-- nothing schedules runs automatically yet; "run the regression suite daily and
-  alert on a drop" still needs a scheduler
-- no notification beyond the database
 
 
 
@@ -552,6 +549,73 @@ retrying just delays the error and spends quota.
 
 Verified against real `openai` exception types, including the
 `InternalServerError` 504 that actually occurred with an upstream 429 beneath it.
+
+
+
+---
+
+## 15. Scheduled runs and drift detection (2026-09-22)
+
+### What a scheduled run is actually for
+
+A prompt does not change on its own, so running it every day is **not** testing
+for prompt regression. It is testing whether the **model** changed underneath
+it. Free model ids rotate and providers swap backends, so the same prompt and
+the same model name can quietly start producing worse answers - and the
+confounder rule will not flag it, because the model *string* is identical.
+中文：排程測的不是 prompt（它不會自己變），是底下的模型有沒有偷偷換掉。
+
+That is the one failure this project is uniquely positioned to catch, and it was
+the last missing piece of "regression testing tool".
+
+### Decisions
+
+| Decision | Choice |
+|---|---|
+| What a scheduled run compares against | the same version's **frozen** historical baseline |
+| Scheduling | a `promptschedule` table, checked by the worker it already polls with |
+| Alerting | a `driftalert` row; the dashboard reads it |
+
+### The part that makes or breaks it: `baseline_until`
+
+Runs created **before** that instant are the reference; runs after it are
+measured against it.
+
+The baseline has to be frozen. If new runs kept joining it, the baseline would
+drift along with the model, and **slow drift - the kind most worth catching -
+would be invisible forever**. `test_runs_after_the_freeze_never_join_the_baseline`
+builds exactly that trap: three old runs at 0.90, five newer ones at 0.60, and a
+new run at 0.60. Pooling the newer runs would move the median to 0.60 and make
+today look fine; the test fails if that happens.
+中文：基準必須凍結，否則基準會跟著模型一起漂，緩慢的漂移永遠測不到。
+
+### Other choices worth knowing
+
+- **No catch-up.** `next_run_at` advances from *now*, not from the missed due
+  time. A worker offline for a week runs once on its return rather than seven
+  times into a rate-limited free tier.
+- **An empty baseline is reported, not ignored.** `POST /schedules` returns how
+  many runs the baseline contains, because a schedule with nothing behind it
+  runs happily forever and can never detect anything - a silent no-op is worse
+  than an error.
+- **Acknowledging an alert keeps the row.** Deleting would lose the history, and
+  "how often did this month regress" is one of the few questions this tool is
+  uniquely able to answer.
+- Drift detection reuses `compare_runs`, so it inherits the confounder check,
+  the truncation handling and the three-state verdict for free.
+
+### Live
+
+```
+v1: baseline frozen at 5 completed runs, next run 2026-09-23
+v2: baseline frozen at 5 completed runs, next run 2026-09-23
+```
+
+### Still open
+- the dashboard does not display alerts yet
+- a single scheduled run is one noisy sample against a pooled baseline; the
+  measured deadband absorbs that, but it is worth saying out loud
+- `response.usage` still uncaptured, so no cost tracking
 
 
 ## 5. Reminders

@@ -23,7 +23,7 @@ from sqlmodel import Session, delete, select
 
 from app.db import engine
 from app.main import app
-from app.models import MetricDeadband, Run, RunResult, TestCase
+from app.models import DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase
 from app.eval_service import GEN_MODEL, JUDGE_MODEL
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED
 from app.worker import MAX_ATTEMPTS, drain
@@ -592,6 +592,86 @@ class TestApiServesOffsets(unittest.TestCase):
         self.assertTrue(
             created_at.endswith("Z") or "+" in created_at[10:] or "-" in created_at[10:],
             f"no timezone offset in {created_at!r}",
+        )
+
+
+class TestSchedulesAndAlerts(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(DriftAlert))
+            s.exec(delete(PromptSchedule))
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def schedule_body(self, **overrides):
+        return {
+            "prompt_name": "stock-summary", "prompt_version": "v1",
+            "prompt_template": "{input}", **overrides,
+        }
+
+    @patch("app.worker.evaluate_test_case")
+    def test_creating_a_schedule_reports_how_big_the_baseline_is(self, mock_eval):
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+        for _ in range(2):
+            self.client.post("/runs", json=self.schedule_body())
+            drain_queue()
+
+        r = self.client.post("/schedules", json=self.schedule_body())
+
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.json()["baseline_runs"], 2)
+
+    def test_a_schedule_with_no_baseline_says_so_instead_of_failing_quietly(self):
+        """It would otherwise run forever and never be able to detect anything.
+
+        中文：沒有基準的排程會一直跑卻永遠測不出東西，必須講明白。
+        """
+        r = self.client.post("/schedules", json=self.schedule_body())
+
+        self.assertEqual(r.json()["baseline_runs"], 0)
+        self.assertIn("cannot be detected", r.json()["note"])
+
+    def test_scheduling_the_same_version_twice_is_rejected(self):
+        self.client.post("/schedules", json=self.schedule_body())
+
+        duplicate = self.client.post("/schedules", json=self.schedule_body())
+
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_alerts_can_be_filtered_and_acknowledged(self):
+        self.client.post("/runs", json=self.schedule_body())
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            s.add(DriftAlert(
+                run_id=run.id, prompt_name="stock-summary", prompt_version="v1",
+                test_case_id="tc001", metric="llm_judge",
+                baseline_score=0.9, candidate_score=0.6, delta=-0.3,
+                deadband=0.06, band_source="measured",
+            ))
+            s.commit()
+
+        open_alerts = self.client.get("/alerts", params={"acknowledged": False}).json()
+        self.assertEqual(len(open_alerts), 1)
+
+        alert_id = open_alerts[0]["id"]
+        self.assertEqual(
+            self.client.post(f"/alerts/{alert_id}/acknowledge").status_code, 200
+        )
+
+        self.assertEqual(
+            len(self.client.get("/alerts", params={"acknowledged": False}).json()), 0
+        )
+        self.assertEqual(
+            len(self.client.get("/alerts", params={"acknowledged": True}).json()), 1,
+            "acknowledging must keep the row, not delete the history",
         )
 
 

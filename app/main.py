@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_db
-from app.routers import diff, runs, test_cases
+from app.routers import alerts, diff, runs, schedules, test_cases
 
 
 @asynccontextmanager
@@ -31,3 +31,5 @@ app.add_middleware(
 app.include_router(test_cases.router)
 app.include_router(diff.router)
 app.include_router(runs.router)
+app.include_router(schedules.router)
+app.include_router(alerts.router)
