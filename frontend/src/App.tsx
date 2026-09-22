@@ -18,10 +18,6 @@ import "./components/runs/runs.css";
 import "./components/alerts/alerts.css";
 
 const PROMPT_NAME = "stock-summary";
-const TEMPLATES: Record<string, string> = {
-  v1: "用一句話總結這篇股票新聞：{input}",
-  v2: "請非常簡短地描述這則新聞：{input}",
-};
 /** Queued runs move on the worker's schedule, not ours, so the list refreshes. */
 const POLL_MS = 4000;
 
@@ -39,6 +35,23 @@ export default function App() {
     () => [...new Set(runs.map((entry) => entry.run.prompt_version))].sort(),
     [runs],
   );
+
+  /**
+   * The template each version actually ran with, newest run wins.
+   *
+   * Read from the data rather than kept as a copy here: a second copy would
+   * drift from the real one, and "Run v1 again" would quietly queue a run with
+   * a template nobody is using any more.
+   *
+   * 中文：不要在前端自己抄一份，抄了就會漂，按鈕會拿舊的 template 送出去。
+   */
+  const templates = useMemo(() => {
+    const byVersion = new Map<string, string>();
+    for (const { run } of runs) {
+      byVersion.set(run.prompt_version, run.prompt_template);
+    }
+    return byVersion;
+  }, [runs]);
 
   const loadRuns = useCallback(async () => {
     try {
@@ -94,7 +107,12 @@ export default function App() {
   async function handleQueue(version: string) {
     setQueueing(version);
     try {
-      await queueRun(PROMPT_NAME, version, TEMPLATES[version] ?? "{input}");
+      const template = templates.get(version);
+      if (!template) {
+        setError(`No previous run of ${version} to copy a prompt from.`);
+        return;
+      }
+      await queueRun(PROMPT_NAME, version, template);
       await loadRuns();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));

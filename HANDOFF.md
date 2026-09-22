@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **151 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **152 tests OK** (1 skipped).
 
 ---
 
@@ -625,6 +625,19 @@ read a diff containing nothing.
 
 Acknowledging keeps the row. Alerts are ordered by time then id, because alerts
 from one run share a timestamp and would otherwise shuffle between requests.
+
+### Both prompts are shown with the verdict
+
+`GET /runs/diff` returns `baseline_template` and `candidate_template`, taken
+from the runs themselves, and the dashboard prints them under the verdict. A
+verdict about text nobody can see is not much use - the difference between those
+two lines is the cause of everything below them.
+
+This also removed a second copy of the templates. The frontend had its own
+hardcoded map, which is the same duplication that broke the model ids: change
+the template and "Run v1 again" would quietly queue a run with text nobody uses
+any more. It now reads the template from the most recent run of that version.
+中文：前端本來自己抄了一份 template，跟之前 model id 抄兩份是同一類問題。
 
 ### Still open
 - a single scheduled run is one noisy sample against a pooled baseline; the

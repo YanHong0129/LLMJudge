@@ -25,6 +25,17 @@ export function VerdictHeader({ diff }: { diff: Diff }) {
         {diff.candidate_runs_pooled === 1 ? "run" : "runs"} of {diff.candidate_version}, by median.
       </p>
 
+      <dl className="prompts">
+        <div className="prompt">
+          <dt className="prompt-version">{diff.baseline_version}</dt>
+          <dd className="prompt-text">{diff.baseline_template}</dd>
+        </div>
+        <div className="prompt">
+          <dt className="prompt-version">{diff.candidate_version}</dt>
+          <dd className="prompt-text">{diff.candidate_template}</dd>
+        </div>
+      </dl>
+
       {diff.confounders.length > 0 && (
         <p className="verdict-confounders">
           These settings changed too: {diff.confounders.join(", ")}. A score difference cannot be

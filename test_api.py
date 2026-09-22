@@ -675,5 +675,40 @@ class TestSchedulesAndAlerts(unittest.TestCase):
         )
 
 
+class TestDiffCarriesThePrompts(unittest.TestCase):
+    """The verdict is meaningless without the text it was about.
+
+    中文：不知道比的是哪兩段 prompt，判定結果就沒有意義。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    @patch("app.worker.evaluate_test_case")
+    def test_the_diff_reports_both_templates(self, mock_eval):
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+        for version, template in (("v1", "summarise: {input}"), ("v2", "briefly: {input}")):
+            self.client.post("/runs", json={
+                "prompt_name": "stock-summary", "prompt_version": version,
+                "prompt_template": template})
+            drain_queue()
+
+        body = self.client.get("/runs/diff", params={
+            "prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"}).json()
+
+        self.assertEqual(body["baseline_template"], "summarise: {input}")
+        self.assertEqual(body["candidate_template"], "briefly: {input}")
+
+
 if __name__ == "__main__":
     unittest.main()

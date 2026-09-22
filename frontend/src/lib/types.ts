@@ -30,6 +30,8 @@ export interface Spread {
 export interface Diff {
   baseline_version: string;
   candidate_version: string;
+  baseline_template: string;
+  candidate_template: string;
   status: Verdict;
   confounders: string[];
   cases: CaseComparison[];
@@ -45,6 +47,7 @@ export interface Run {
   id: number;
   prompt_name: string;
   prompt_version: string;
+  prompt_template: string;
   gen_model: string;
   judge_model: string;
   gen_temperature: number;

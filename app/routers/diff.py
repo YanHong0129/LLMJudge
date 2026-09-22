@@ -144,6 +144,12 @@ def diff_runs(
         deadbands_by_case,
     )
     payload = asdict(comparison)
+    # The templates travel with the verdict so the reader can see what was
+    # actually compared. Taken from the runs rather than passed in by the
+    # caller: what matters is the text these scores came from.
+    # 中文：直接從 run 取出來，因為要看的是「這些分數是哪段 prompt 跑出來的」。
+    payload["baseline_template"] = baseline_run.prompt_template
+    payload["candidate_template"] = candidate_run.prompt_template
     payload["baseline_runs_pooled"] = n_baseline
     payload["candidate_runs_pooled"] = n_candidate
     # Stability is reported, not gated on: a version whose scores scatter more

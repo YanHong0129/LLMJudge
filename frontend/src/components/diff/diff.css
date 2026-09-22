@@ -357,3 +357,39 @@
   border-radius: 50%;
   background: var(--color-surface);
 }
+
+/*
+  The two prompts, shown together. A verdict about text nobody can see is not
+  much use, and the difference between these two lines is the entire cause of
+  everything below.
+*/
+.prompts {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.prompt {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  margin: 0;
+  padding: var(--space-1) 0;
+}
+
+.prompt-version {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  color: var(--color-ink-faint);
+}
+
+.prompt-text {
+  max-width: 68ch;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  word-break: break-word;
+}
