@@ -148,6 +148,28 @@ def diff_runs(
     # actually compared. Taken from the runs rather than passed in by the
     # caller: what matters is the text these scores came from.
     # 中文：直接從 run 取出來，因為要看的是「這些分數是哪段 prompt 跑出來的」。
+    # The answers themselves, so the verdict can be read against the text it is
+    # about. Labelled with which run they came from and how many were pooled:
+    # the score is a median, the words are one sample.
+    # 中文：分數是中位數、文字是單一次，所以要標清楚是哪一次、總共幾次。
+    by_case = {a.test_case_id: a for a in baseline_results}
+    payload["outputs"] = {
+        candidate.test_case_id: {
+            "baseline": {
+                "output": by_case[candidate.test_case_id].output,
+                "run_id": by_case[candidate.test_case_id].source_run_id,
+                "of_runs": by_case[candidate.test_case_id].n_runs,
+            }
+            if candidate.test_case_id in by_case
+            else None,
+            "candidate": {
+                "output": candidate.output,
+                "run_id": candidate.source_run_id,
+                "of_runs": candidate.n_runs,
+            },
+        }
+        for candidate in candidate_results
+    }
     payload["baseline_template"] = baseline_run.prompt_template
     payload["candidate_template"] = candidate_run.prompt_template
     payload["baseline_runs_pooled"] = n_baseline

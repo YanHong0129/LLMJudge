@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **156 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **159 tests OK** (1 skipped).
 
 ---
 
@@ -657,6 +657,25 @@ different facts and must not collapse into each other.
 
 **Only the data is captured. Budgets and spend limits are a policy decision and
 have not been made.**
+
+### The answers are shown with the scores
+
+Each case prints the baseline and candidate text above its metrics, because
+reading the two sentences usually explains the verdict faster than any number.
+tc002 makes the point: v1 wrote 年內可能再次降息, v2 wrote 將再降息 - the time
+frame and the hedge, both dropped.
+
+**Scores can be averaged; sentences cannot.** The score is a median across runs,
+so the text has to come from one specific run. `aggregate_results` picks the run
+whose embedding score sits closest to the median, so the words on screen belong
+to a typical run rather than a lucky or unlucky one, and the UI labels it
+"run 629 · one of 5" rather than implying it is the whole story.
+中文：分數可以取中位數，句子不行。所以挑分數最接近中位數的那一次，並標明是幾次裡的一次。
+
+A run whose generation broke can never be the representative - its text is a
+fragment and would misrepresent the version. That is visible in the live data:
+tc001's baseline says "one of 4" while tc002's says "one of 5", because run 628
+is excluded.
 
 ### Still open
 - a single scheduled run is one noisy sample against a pooled baseline; the

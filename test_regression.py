@@ -41,11 +41,12 @@ def make_run(run_id, version, gen_model="gen-a", judge_model="judge-a",
     )
 
 
-def make_result(case_id, keyword=1.0, judge=0.9, embedding=0.90, gen_finish_reason="stop"):
+def make_result(case_id, keyword=1.0, judge=0.9, embedding=0.90, gen_finish_reason="stop",
+                output="whatever", run_id=1):
     return RunResult(
-        run_id=1,
+        run_id=run_id,
         test_case_id=case_id,
-        output="whatever",
+        output=output,
         gen_finish_reason=gen_finish_reason,
         score_keyword=keyword,
         score_llm_judge=judge,
@@ -497,6 +498,41 @@ class TestEffectiveDeadbands(unittest.TestCase):
 
         self.assertEqual(v1_only.status, STATUS_REGRESSED)
         self.assertEqual(combined.status, STATUS_PASS)
+
+
+class TestRepresentativeOutput(unittest.TestCase):
+    """Scores can be averaged; sentences cannot.
+
+    中文：分數可以取中位數，句子不行，所以要挑一次有代表性的。
+    """
+
+    def test_it_picks_the_run_closest_to_the_median(self):
+        rows = [
+            make_result("tc001", embedding=0.70, output="the unlucky one", run_id=1),
+            make_result("tc001", embedding=0.85, output="the typical one", run_id=2),
+            make_result("tc001", embedding=0.99, output="the lucky one", run_id=3),
+        ]
+
+        aggregated = aggregate_results(rows)
+
+        self.assertEqual(aggregated.output, "the typical one")
+        self.assertEqual(aggregated.source_run_id, 2)
+
+    def test_a_broken_run_can_never_be_the_representative(self):
+        """Its text is a fragment; showing it would misrepresent the version."""
+        rows = [
+            make_result("tc001", embedding=0.85, output="a full answer", run_id=1),
+            make_result("tc001", embedding=0.10, output="half a sen",
+                        gen_finish_reason="error", run_id=2),
+        ]
+
+        self.assertEqual(aggregate_results(rows).output, "a full answer")
+
+    def test_the_sample_count_travels_with_the_text(self):
+        """The UI has to be able to say 'one run of three'."""
+        rows = [make_result("tc001", embedding=0.9, run_id=i) for i in range(1, 4)]
+
+        self.assertEqual(aggregate_results(rows).n_runs, 3)
 
 
 if __name__ == "__main__":

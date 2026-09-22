@@ -27,6 +27,12 @@ export interface Spread {
   candidate_spread: number | null;
 }
 
+export interface CaseOutput {
+  output: string;
+  run_id: number | null;
+  of_runs: number;
+}
+
 export interface Diff {
   baseline_version: string;
   candidate_version: string;
@@ -39,6 +45,7 @@ export interface Diff {
   baseline_runs_pooled: number;
   candidate_runs_pooled: number;
   stability: Record<string, Record<string, Spread>>;
+  outputs: Record<string, { baseline: CaseOutput | null; candidate: CaseOutput }>;
 }
 
 export type RunStatus = "queued" | "running" | "completed" | "failed";

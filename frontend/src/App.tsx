@@ -171,6 +171,9 @@ export default function App() {
                 key={comparison.test_case_id}
                 comparison={comparison}
                 stability={diff.stability?.[comparison.test_case_id]}
+                outputs={diff.outputs?.[comparison.test_case_id]}
+                baselineVersion={diff.baseline_version}
+                candidateVersion={diff.candidate_version}
               />
             ))}
           </>

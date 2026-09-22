@@ -176,6 +176,14 @@ class AggregatedResult:
     score_embedding: Optional[float]
     gen_finish_reason: str
     n_runs: int
+    # The scores are a median across runs, but text cannot be averaged. This is
+    # the answer from the single run whose score sits closest to that median, so
+    # the words on screen belong to a typical run rather than a lucky or unlucky
+    # one. It is one sample of n_runs, and the UI has to say so.
+    # 中文：分數是中位數，但文字沒辦法取中位數。這裡挑分數最接近中位數的那一次，
+    # 而且必須在畫面上標明它只是 n 次裡的 1 次。
+    output: str = ""
+    source_run_id: Optional[int] = None
 
 
 def aggregate_results(rows: Sequence) -> Optional[AggregatedResult]:
@@ -188,6 +196,15 @@ def aggregate_results(rows: Sequence) -> Optional[AggregatedResult]:
         present = [v for v in values if v is not None]
         return round(median(present), 6) if present else None
 
+    median_embedding = med([r.score_embedding for r in usable])
+    representative = usable[0]
+    if median_embedding is not None:
+        representative = min(
+            (r for r in usable if r.score_embedding is not None),
+            key=lambda r: abs(r.score_embedding - median_embedding),
+            default=usable[0],
+        )
+
     return AggregatedResult(
         usable[0].test_case_id,
         med([r.score_keyword for r in usable]),
@@ -195,6 +212,8 @@ def aggregate_results(rows: Sequence) -> Optional[AggregatedResult]:
         med([r.score_embedding for r in usable]),
         NORMAL_FINISH,
         len(usable),
+        representative.output,
+        representative.run_id,
     )
 
 
