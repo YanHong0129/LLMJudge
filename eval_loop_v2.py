@@ -51,9 +51,17 @@ if not API_KEY:
         "Get a key at https://openrouter.ai/keys . Tests do not need a real key."
     )
 
+# max_retries=0 turns the SDK's own retrying off, leaving retry_with_backoff as
+# the only layer. They were both running: the SDK quietly retried twice, under a
+# second apart, before raising - so one of our attempts was three requests, and
+# five attempts was fifteen requests into an already saturated pool. Sub-second
+# retries are also the worst possible response to a 429.
+# 中文：SDK 預設會自己偷偷重試 2 次、間隔不到一秒。兩層重試會相乘，
+# 而且底下那層的快速重試會把上面精心設計的退避整個抵銷掉。
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=API_KEY,
+    max_retries=0,
 )
 
 embed_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
@@ -228,11 +236,22 @@ def _usage(response) -> dict:
     """
     usage = getattr(response, "usage", None)
     if usage is None:
-        return {"tokens": None, "reasoning_tokens": None, "cost": None}
+        return {
+            "tokens": None, "prompt_tokens": None, "completion_tokens": None,
+            "reasoning_tokens": None, "cost": None,
+        }
 
     details = getattr(usage, "completion_tokens_details", None)
     return {
         "tokens": getattr(usage, "total_tokens", None),
+        # Input and output are priced differently - roughly 4x apart on this
+        # model - so a total alone cannot be turned back into a cost. Stored
+        # because a token count cannot be recovered after the fact: the call is
+        # gone, and no one can be asked what it used.
+        # 中文：輸入和輸出價錢差快 4 倍，只有總和換算不回成本。
+        # 而且 token 數事後補不回來——那次呼叫已經結束了。
+        "prompt_tokens": getattr(usage, "prompt_tokens", None),
+        "completion_tokens": getattr(usage, "completion_tokens", None),
         "reasoning_tokens": getattr(details, "reasoning_tokens", None),
         # OpenRouter reports what the call actually cost. A free model reports
         # 0.0, which is not the same as "unknown" - None means the provider did

@@ -51,9 +51,11 @@ def fake_response(content, finish_reason="stop", usage=None):
     )
 
 
-def fake_usage(total=120, reasoning=40, cost=0.0):
+def fake_usage(total=120, reasoning=40, cost=0.0, prompt=30, completion=90):
     return SimpleNamespace(
         total_tokens=total,
+        prompt_tokens=prompt,
+        completion_tokens=completion,
         completion_tokens_details=SimpleNamespace(reasoning_tokens=reasoning),
         cost=cost,
     )
@@ -560,6 +562,54 @@ class TestUsageCapture(unittest.TestCase):
         self.assertEqual(result["output"], "")
         self.assertEqual(result["finish_reason"], "length")
         self.assertGreater(result["usage"]["reasoning_tokens"], eval_loop_v2.GEN_MAX_TOKENS - 1)
+
+
+class TestOnlyOneRetryLayer(unittest.TestCase):
+    """The SDK must not retry underneath our own backoff.
+
+    Both were running: the SDK quietly retried twice, under a second apart,
+    before raising. One of our attempts was therefore three requests, and five
+    attempts was fifteen requests into an already saturated pool - while the
+    sub-second spacing undid the exponential backoff we had carefully measured.
+
+    中文：兩層重試會相乘，而且底下那層不到一秒的快速重試會把退避整個抵銷。
+    """
+
+    def test_the_sdk_does_not_retry(self):
+        self.assertEqual(eval_loop_v2.client.max_retries, 0)
+
+
+class TestTokenSplit(unittest.TestCase):
+    """Input and output are priced differently, so a total is not enough.
+
+    中文：輸入輸出價錢差快 4 倍，只有總和換算不回成本。
+    """
+
+    def call_run_case(self, usage):
+        with patch.object(
+            eval_loop_v2.client.chat.completions, "create",
+            return_value=fake_response("a summary", usage=usage),
+        ):
+            return eval_loop_v2.run_case(
+                {"prompt_template": "{input}", "input": "x"}, model="m"
+            )
+
+    def test_input_and_output_are_recorded_separately(self):
+        usage = self.call_run_case(fake_usage(total=391, prompt=91, completion=300))["usage"]
+
+        self.assertEqual(usage["prompt_tokens"], 91)
+        self.assertEqual(usage["completion_tokens"], 300)
+        self.assertEqual(usage["tokens"], 391)
+
+    def test_a_provider_that_omits_the_split_yields_none(self):
+        """Not every provider reports it, and None is not zero."""
+        bare = SimpleNamespace(total_tokens=100, completion_tokens_details=None, cost=0.0)
+
+        usage = self.call_run_case(bare)["usage"]
+
+        self.assertEqual(usage["tokens"], 100)
+        self.assertIsNone(usage["prompt_tokens"])
+        self.assertIsNone(usage["completion_tokens"])
 
 
 if __name__ == "__main__":

@@ -134,9 +134,13 @@ def scored(judge, embedding, keyword=1.0):
         "judge_finish_reason": "stop",
         "judge_raw": '{"score": 0.9, "reason": "looks fine"}',
         "gen_tokens": 120,
+        "gen_prompt_tokens": 30,
+        "gen_completion_tokens": 90,
         "gen_reasoning_tokens": 0,
         "gen_cost": 0.0,
         "judge_tokens": 240,
+        "judge_prompt_tokens": 60,
+        "judge_completion_tokens": 180,
         "judge_reasoning_tokens": 180,
         "judge_cost": 0.0,
         "score_embedding": embedding,
@@ -246,6 +250,8 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(result.judge_finish_reason, "stop")
         self.assertEqual(result.judge_raw, '{"score": 0.9, "reason": "looks fine"}')
         self.assertEqual(result.gen_tokens, 120)
+        self.assertEqual(result.gen_prompt_tokens, 30)
+        self.assertEqual(result.judge_completion_tokens, 180)
         self.assertEqual(result.judge_reasoning_tokens, 180)
         self.assertEqual(result.gen_cost, 0.0)
 
