@@ -22,7 +22,7 @@ The decisions that blocked the previous handoff are settled and shipped:
 | Truncated generation | **The case is `inconclusive`**, not scored - same argument as a judge returning None |
 
 Schema gaps closed, regression logic written and exposed as an endpoint.
-`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule` → **159 tests OK** (1 skipped).
+`python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule test_prompt_template` → **170 tests OK** (1 skipped).
 
 ---
 
@@ -693,6 +693,45 @@ is excluded.
 ### Still open
 - a single scheduled run is one noisy sample against a pooled baseline; the
   measured deadband absorbs that, but it is worth saying out loud
+
+
+
+---
+
+## 16. Users can write their own prompts (2026-09-24)
+
+The dashboard has a form for writing a prompt and queueing a run of it, so
+different phrasings can be compared on the same test cases. The backend already
+accepted an arbitrary `prompt_template`; what was missing was the UI - and three
+guards that only become reachable once a human can type into that field.
+
+### The three traps, two of them silent
+
+**1. A prompt with no `{input}` formats to itself.**
+```python
+"用一句話總結這篇股票新聞".format(input=news)  ->  "用一句話總結這篇股票新聞"
+```
+The model is asked to summarise an article it was never given, invents one, and
+every score is computed on the invention. **Nothing raises.** Now a 422.
+中文：模型收不到測資卻照樣被打分，而且完全不會報錯。
+
+**2. Any other placeholder raises `KeyError` inside the worker** - loud, but only
+after the run is queued. Now rejected before queueing.
+
+**3. Reusing a version name for different text pooled two prompts into one
+median.** The pooling key is (prompt_name, version, models, temperature); the
+template was never part of it. That was safe only while templates were fixed by
+convention, and typing into a form breaks the convention immediately. Now a 409.
+Re-running a version with the *same* text still works, because that is how a
+version accumulates samples.
+
+### Error messages are the feature here
+
+The API's messages say what to change ("must contain {input}, which is where
+each test case's text is inserted"), and the frontend shows them verbatim rather
+than replacing them with something generic. For a field where the failure is
+silent, the message is the only thing standing between the user and scores
+measured on an invented answer.
 
 
 ## 5. Reminders

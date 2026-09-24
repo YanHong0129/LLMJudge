@@ -104,6 +104,24 @@ export default function App() {
     };
   }, [baseline, candidate, runs.length]);
 
+  /**
+   * Returns the API's own message on failure rather than a generic one: it
+   * explains what to change ("must contain {input}", "give it its own version
+   * name"), and rewriting it here would lose that.
+   *
+   * 中文：直接把 API 的訊息顯示出來——它已經寫清楚該怎麼改了。
+   */
+  async function handleCreate(version: string, template: string) {
+    try {
+      await queueRun(PROMPT_NAME, version, template);
+      await loadRuns();
+      setCandidate(version);
+      return null;
+    } catch (cause) {
+      return cause instanceof Error ? cause.message : String(cause);
+    }
+  }
+
   async function handleQueue(version: string) {
     setQueueing(version);
     try {
@@ -180,7 +198,13 @@ export default function App() {
         )}
       </main>
 
-      <RunsPanel runs={runs} onQueue={handleQueue} queueing={queueing} />
+      <RunsPanel
+        runs={runs}
+        onQueue={handleQueue}
+        queueing={queueing}
+        startingTemplate={diff?.candidate_template ?? "{input}"}
+        onCreate={handleCreate}
+      />
     </div>
   );
 }

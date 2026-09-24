@@ -719,5 +719,72 @@ class TestDiffCarriesThePrompts(unittest.TestCase):
         self.assertEqual(body["candidate_template"], "briefly: {input}")
 
 
+class TestUserWrittenPrompts(unittest.TestCase):
+    """Guards that only matter once people can type their own prompts.
+
+    中文：開放使用者自己打 prompt 之後才會踩到的地雷。
+    """
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def queue(self, version, template):
+        return self.client.post("/runs", json={
+            "prompt_name": "stock-summary", "prompt_version": version,
+            "prompt_template": template,
+        })
+
+    def test_a_prompt_without_input_is_refused(self):
+        """It would format to itself: the model never receives the test case,
+        invents an answer, and the scores measure the invention.
+
+        中文：模型收不到測資卻照樣被打分，而且不會有任何錯誤。
+        """
+        r = self.queue("v3", "用一句話總結這篇股票新聞")
+
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("{input}", r.json()["detail"])
+
+    def test_an_unknown_placeholder_is_refused_before_queueing(self):
+        r = self.queue("v3", "總結 {news}：{input}")
+
+        self.assertEqual(r.status_code, 422)
+        with Session(engine) as s:
+            self.assertEqual(len(s.exec(select(Run)).all()), 0, "nothing should be queued")
+
+    def test_reusing_a_version_for_different_text_is_refused(self):
+        """Otherwise two different prompts are pooled into one median.
+
+        中文：不擋的話，兩段不同的 prompt 會被平均成同一個數字。
+        """
+        self.assertEqual(self.queue("v1", "A: {input}").status_code, 202)
+
+        clash = self.queue("v1", "B: {input}")
+
+        self.assertEqual(clash.status_code, 409)
+        self.assertIn("own version name", clash.json()["detail"])
+
+    def test_rerunning_the_same_version_with_the_same_text_still_works(self):
+        """Pooling depends on it: that is how a version accumulates samples."""
+        self.assertEqual(self.queue("v1", "A: {input}").status_code, 202)
+
+        self.assertEqual(self.queue("v1", "A: {input}").status_code, 202)
+
+    def test_a_new_version_name_is_accepted(self):
+        self.assertEqual(self.queue("v1", "A: {input}").status_code, 202)
+
+        self.assertEqual(self.queue("terse", "B: {input}").status_code, 202)
+
+
 if __name__ == "__main__":
     unittest.main()

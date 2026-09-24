@@ -1,9 +1,12 @@
 import type { RunListEntry } from "../../lib/types";
+import { NewPromptForm } from "./NewPromptForm";
 
 interface Props {
   runs: RunListEntry[];
   onQueue: (version: string) => void;
   queueing: string | null;
+  startingTemplate: string;
+  onCreate: (version: string, template: string) => Promise<string | null>;
 }
 
 function retryHint(run: RunListEntry["run"]) {
@@ -16,7 +19,7 @@ function retryHint(run: RunListEntry["run"]) {
   return "";
 }
 
-export function RunsPanel({ runs, onQueue, queueing }: Props) {
+export function RunsPanel({ runs, onQueue, queueing, startingTemplate, onCreate }: Props) {
   const versions = [...new Set(runs.map((entry) => entry.run.prompt_version))].sort();
   const recent = runs.slice(-8).reverse();
 
@@ -37,6 +40,8 @@ export function RunsPanel({ runs, onQueue, queueing }: Props) {
           </button>
         ))}
       </div>
+
+      <NewPromptForm startingTemplate={startingTemplate} onSubmit={onCreate} />
 
       <table className="runs-table">
         <thead>

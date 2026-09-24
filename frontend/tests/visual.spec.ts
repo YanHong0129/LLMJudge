@@ -55,3 +55,20 @@ test("keyboard focus is visible on the run controls", async ({ page }) => {
   await expect(button).toBeFocused();
   await page.screenshot({ path: "screenshots/focus-state.png" });
 });
+
+test("a prompt without {input} is refused with an explanation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await loadDashboard(page);
+
+  await page.locator(".new-prompt-summary").click();
+  await page.locator(".field-input").first().fill("no-placeholder");
+  await page.locator(".field-textarea").fill("用一句話總結這篇股票新聞");
+  await page.locator(".new-prompt button[type=submit]").click();
+
+  // The API's own wording, which says what to change rather than just "invalid".
+  const problem = page.locator(".field-problem");
+  await expect(problem).toBeVisible();
+  await expect(problem).toContainText("{input}");
+
+  await page.screenshot({ path: "screenshots/new-prompt-error.png" });
+});

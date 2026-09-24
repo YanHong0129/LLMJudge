@@ -7,6 +7,7 @@ from sqlmodel import Session, SQLModel, select
 from app.db import get_session
 from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL
 from app.models import Run, RunResult, TestCase
+from app.prompt_template import template_problem
 from app.run_status import RUN_QUEUED
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,30 @@ def create_run(payload: RunCreate, session: Session = Depends(get_session)):
 
     中文：回 202 不是 201，因為只是「收到了」，還沒跑完。
     """
+    problem = template_problem(payload.prompt_template)
+    if problem is not None:
+        raise HTTPException(status_code=422, detail=problem)
+
+    # A version name identifies a prompt. Reusing one for different text would
+    # pool two different prompts into a single median and report the average of
+    # two unrelated things as though it described one.
+    # 中文：同一個 version 用不同 template，兩段不同的 prompt 會被混進同一個中位數。
+    existing = session.exec(
+        select(Run).where(
+            Run.prompt_name == payload.prompt_name,
+            Run.prompt_version == payload.prompt_version,
+        )
+    ).first()
+    if existing is not None and existing.prompt_template != payload.prompt_template:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"'{payload.prompt_version}' already exists with different text. "
+                "Give this prompt its own version name, or its runs would be "
+                "averaged together with the old one."
+            ),
+        )
+
     test_cases = session.exec(
         select(TestCase).where(TestCase.prompt_name == payload.prompt_name)
     ).all()
