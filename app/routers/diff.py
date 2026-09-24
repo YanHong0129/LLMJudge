@@ -21,6 +21,29 @@ from app.regression import aggregate_results, compare_runs, effective_deadbands
 router = APIRouter()
 
 
+def _spend(rows) -> dict:
+    """What these results cost to produce.
+
+    `unreported` is counted rather than folded into the total, because a
+    provider that says nothing and a provider that says zero are different
+    facts. Adding them together would make the number quietly wrong in the
+    direction that flatters it.
+    中文：provider 沒回報成本，跟回報 0，是兩件事。加在一起會讓數字往好看的方向錯。
+    """
+    calls = len(rows) * 2  # one generation and one judge call per result
+    tokens = sum(
+        (r.gen_tokens or 0) + (r.judge_tokens or 0) for r in rows
+    )
+    costs = [c for r in rows for c in (r.gen_cost, r.judge_cost) if c is not None]
+    unreported = calls - len(costs)
+    return {
+        "calls": calls,
+        "tokens": tokens or None,
+        "cost": round(sum(costs), 6) if costs else None,
+        "unreported_calls": unreported,
+    }
+
+
 def _completed_runs(session: Session, prompt_name: str, version: str):
     """Every completed run of a version that shares the newest run's configuration.
 
@@ -95,11 +118,13 @@ def diff_runs(
         """One median point per test case, across that version's runs."""
         runs = _completed_runs(session, prompt_name, version)
         by_case: dict = {}
+        rows: list = []
         for run in runs:
             for res in session.exec(select(RunResult).where(RunResult.run_id == run.id)):
                 by_case.setdefault(res.test_case_id, []).append(res)
-        aggregated = [aggregate_results(rows) for rows in by_case.values()]
-        return [a for a in aggregated if a is not None], len(runs)
+                rows.append(res)
+        aggregated = [aggregate_results(group) for group in by_case.values()]
+        return [a for a in aggregated if a is not None], len(runs), _spend(rows)
 
     test_cases = session.exec(
         select(TestCase).where(TestCase.prompt_name == prompt_name)
@@ -132,8 +157,8 @@ def diff_runs(
     candidate_bands, candidate_spreads = measured_for(candidate)
     deadbands_by_case = effective_deadbands(baseline_bands, candidate_bands)
 
-    baseline_results, n_baseline = aggregated_for(baseline)
-    candidate_results, n_candidate = aggregated_for(candidate)
+    baseline_results, n_baseline, baseline_spend = aggregated_for(baseline)
+    candidate_results, n_candidate, candidate_spend = aggregated_for(candidate)
 
     comparison = compare_runs(
         baseline_run,
@@ -174,6 +199,10 @@ def diff_runs(
     payload["candidate_template"] = candidate_run.prompt_template
     payload["baseline_runs_pooled"] = n_baseline
     payload["candidate_runs_pooled"] = n_candidate
+    payload["spend"] = {
+        "baseline": baseline_spend,
+        "candidate": candidate_spend,
+    }
     # Stability is reported, not gated on: a version whose scores scatter more
     # is arguably worse for users even when its median holds, but turning that
     # into a verdict needs a threshold nobody has measured yet.

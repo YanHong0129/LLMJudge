@@ -1,10 +1,37 @@
-import type { Diff } from "../../lib/types";
+import type { Diff, Spend } from "../../lib/types";
 
 const EXPLANATION: Record<Diff["status"], string> = {
   pass: "Nothing dropped further than these test cases drop on their own.",
   regressed: "At least one case scored worse than repeated runs can explain.",
   inconclusive: "Not enough was measured to call this either way.",
 };
+
+/**
+ * What these runs cost to produce.
+ *
+ * A provider that reports nothing and a provider that reports zero are
+ * different facts, so an unreported call is named rather than counted as free.
+ * Showing $0.00 for calls nobody priced would be wrong in the flattering
+ * direction.
+ *
+ * 中文：沒回報成本 ≠ 成本是零。顯示 $0 會讓數字往好看的方向錯。
+ */
+function describeSpend(spend: Spend): string {
+  const calls = `${spend.calls} ${spend.calls === 1 ? "call" : "calls"}`;
+
+  if (spend.tokens === null) {
+    return `${calls}, cost not recorded`;
+  }
+
+  const tokens = `${spend.tokens.toLocaleString()} tokens`;
+  const cost = spend.cost === null ? "cost not recorded" : `$${spend.cost.toFixed(4)}`;
+  const gap =
+    spend.unreported_calls > 0
+      ? `, ${spend.unreported_calls} without a reported price`
+      : "";
+
+  return `${calls}, ${tokens}, ${cost}${gap}`;
+}
 
 export function VerdictHeader({ diff }: { diff: Diff }) {
   return (
@@ -24,6 +51,13 @@ export function VerdictHeader({ diff }: { diff: Diff }) {
         {diff.candidate_runs_pooled}{" "}
         {diff.candidate_runs_pooled === 1 ? "run" : "runs"} of {diff.candidate_version}, by median.
       </p>
+
+      {diff.spend && (
+        <p className="verdict-spend">
+          {diff.baseline_version}: {describeSpend(diff.spend.baseline)} ·{" "}
+          {diff.candidate_version}: {describeSpend(diff.spend.candidate)}
+        </p>
+      )}
 
       <dl className="prompts">
         <div className="prompt">

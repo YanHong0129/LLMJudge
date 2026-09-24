@@ -655,8 +655,21 @@ Nullable, because `0.0` (free) and `None` (the provider did not say) are
 different facts and must not collapse into each other.
 中文：0.0 是免費，None 是 provider 沒講，不能混為一談。
 
-**Only the data is captured. Budgets and spend limits are a policy decision and
-have not been made.**
+**Budgets and spend limits are deliberately not implemented.** At the current
+scale a whole day of runs costs a fraction of a cent, and on free models the
+reported cost is 0.0 - a limit would be guarding against something that cannot
+happen yet, and it would need another guessed constant to do it. The trigger to
+revisit is a paid model, a much larger test suite, or an unattended schedule
+running against a paid model.
+中文：現在一整天跑下來不到一分錢，訂上限是在擋一個不會發生的事，而且又要再猜一個常數。
+
+What is implemented instead is **making cost visible**: `GET /runs/diff` returns
+a `spend` summary per side and the dashboard prints it under the verdict. You
+feel the cost before you need a limit.
+
+An unreported cost is named, never counted as zero. A provider that says nothing
+and a provider that says zero are different facts, and adding them together
+makes the number quietly wrong in the flattering direction.
 
 ### The answers are shown with the scores
 

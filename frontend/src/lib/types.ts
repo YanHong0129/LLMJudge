@@ -33,6 +33,13 @@ export interface CaseOutput {
   of_runs: number;
 }
 
+export interface Spend {
+  calls: number;
+  tokens: number | null;
+  cost: number | null;
+  unreported_calls: number;
+}
+
 export interface Diff {
   baseline_version: string;
   candidate_version: string;
@@ -46,6 +53,7 @@ export interface Diff {
   candidate_runs_pooled: number;
   stability: Record<string, Record<string, Spread>>;
   outputs: Record<string, { baseline: CaseOutput | null; candidate: CaseOutput }>;
+  spend: { baseline: Spend; candidate: Spend };
 }
 
 export type RunStatus = "queued" | "running" | "completed" | "failed";

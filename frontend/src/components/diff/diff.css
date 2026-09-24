@@ -92,6 +92,7 @@
 }
 
 .verdict-evidence,
+.verdict-spend,
 .verdict-confounders {
   max-width: 60ch;
   margin: var(--space-3) 0 0;
@@ -441,4 +442,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
+}
+
+/* Cost sits under the evidence line, quiet: it is context for the verdict, not
+   part of it. Loud enough to notice before a paid model runs unattended. */
+.verdict-spend {
+  font-variant-numeric: tabular-nums;
 }
