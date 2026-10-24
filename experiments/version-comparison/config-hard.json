@@ -1,0 +1,21 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "provider": {
+    "order": ["novita"],
+    "allow_fallbacks": false,
+    "quantizations": ["bf16"]
+  },
+  "temperature": 0.7,
+  "max_tokens": 50,
+  "logprobs": true,
+  "top_logprobs": 20,
+  "cases_file": "cases-hard.jsonl",
+  "results_dir": "results/hard",
+  "versions": ["v1", "v2"],
+  "repeats": 5,
+  "order_seed": 20261022,
+  "pilot": {
+    "case_ids": ["hr05", "hb06", "ho04"],
+    "repeats": 1
+  }
+}

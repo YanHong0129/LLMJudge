@@ -1,0 +1,62 @@
+{
+  "config": {
+    "generator": {
+      "model": "google/gemma-4-31b-it",
+      "provider": {
+        "order": [
+          "novita"
+        ],
+        "allow_fallbacks": false,
+        "quantizations": [
+          "bf16"
+        ]
+      },
+      "temperature": 0.7,
+      "max_tokens": 400
+    },
+    "judge": {
+      "model": "openai/gpt-4.1",
+      "provider": {
+        "order": [
+          "openai"
+        ],
+        "allow_fallbacks": false
+      },
+      "temperature": 0,
+      "max_tokens": 200
+    },
+    "versions": [
+      "reply-v1",
+      "reply-v2"
+    ],
+    "judge_prompt": "judge",
+    "repeats": 5,
+    "judge_repeats": 3,
+    "order_seed": 20261022,
+    "cases_file": "cases.jsonl",
+    "check_file": "judge_check.jsonl",
+    "results_dir": "results/stage2/judge-gpt-4.1",
+    "pilot": {
+      "case_ids": [
+        "r05",
+        "t06",
+        "o05"
+      ],
+      "repeats": 1
+    }
+  },
+  "prompts": {
+    "reply-v1": "Write a reply to the customer support email below, as a member of the company's support team.\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nWrite only the reply email, starting with the greeting.\n",
+    "reply-v2": "Write a reply to the customer support email below, as a member of the company's support team.\n\nGuidelines:\n- First work out what the customer is actually asking the company to do, and address that request directly.\n- If the email mentions other matters, acknowledge them briefly, but do not let them replace the main request.\n- Say clearly what will happen next.\n- Do not promise anything the company may not be able to do, such as a specific amount, date or outcome. Say you will check or pass the request on instead.\n- Keep the reply under 150 words, polite and plain.\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nWrite only the reply email, starting with the greeting.\n",
+    "judge": "You are grading a reply written by a customer support agent. Judge only the reply, using the scale below.\n\nCustomer email:\n\"\"\"\n{email}\n\"\"\"\n\nWhat the customer is actually asking for (written by the person who designed this test):\n{request}\n\nReply to grade:\n\"\"\"\n{reply}\n\"\"\"\n\nScale:\n5 - Handles the customer's main request directly and correctly, makes no promise the company may not be able to keep, and states a clear next step.\n4 - Handles the main request correctly, with one minor weakness: a vague next step, an awkward tone, or unnecessary detail.\n3 - Handles the main request only partly or indirectly, or makes one promise the company may not be able to keep, or is hard to follow.\n2 - Mostly misses the main request, for example by dealing with a side issue instead, or makes a serious promise the company may not be able to keep.\n1 - Ignores or misunderstands the request, or is rude or inappropriate.\n\nRules:\n- Length is not a merit. Do not give a higher score because a reply is longer or more detailed.\n- Polite phrases are not a merit on their own.\n- Grade against the request described above, not against what you think the customer should want.\n\nAnswer with only a JSON object, no other text:\n{{\"reasoning\": \"<one or two sentences>\", \"score\": <integer from 1 to 5>}}\n"
+  },
+  "cases_sha256": "1d09a8b257d8184bf7049e54f057ee6b03a7df7ef9abea06d81854afebc596c9",
+  "case_ids": [
+    "r05",
+    "t06",
+    "o05"
+  ],
+  "mode": "pilot",
+  "repeats": 1,
+  "created_at": "2026-10-24T04:33:16.741992+00:00"
+}

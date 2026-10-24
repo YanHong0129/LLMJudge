@@ -1,0 +1,322 @@
+results/hard/full: 300 calls to make (0 already done)
+    [HTTP 429] retry 1, waiting 1.1s
+  [1/300] OK v2 ht05 rep1: 'technical' (gold technical) [logprobs mismatch] 42951ms $0.000053 via Novita
+  [2/300] OK v2 ht06 rep1: 'technical' (gold technical) [logprobs mismatch] 72434ms $0.000061 via Novita
+  [3/300] OK v2 hr08 rep1: 'refund' (gold refund) P(wrong) -6.61 margin >=21.61 38343ms $0.000050 via Novita
+  [4/300] OK v2 hr04 rep1: 'refund' (gold refund) P(wrong) -6.40 margin >=21.41 8665ms $0.000052 via Novita
+  [5/300] OK v1 ho07 rep1: 'other' (gold other) P(wrong) -6.23 margin >=19.36 43045ms $0.000014 via Novita
+  [6/300] OK v2 ht03 rep1: 'technical' (gold technical) [logprobs mismatch] 1061ms $0.000053 via Novita
+  [7/300] OK v1 hb08 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.72 762ms $0.000014 via Novita
+  [8/300] OK v2 hr03 rep1: 'refund' (gold refund) P(wrong) -6.55 margin >=21.31 926ms $0.000054 via Novita
+  [9/300] OK v2 hb04 rep1: 'billing' (gold billing) P(wrong) -7.81 margin >=23.13 14321ms $0.000051 via Novita
+  [10/300] OK v2 ho03 rep1: 'other' (gold other) P(wrong) -6.22 margin >=18.58 61388ms $0.000056 via Novita
+  [11/300] OK v1 hb06 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.13 1516ms $0.000022 via Novita
+  [12/300] OK v2 ho01 rep1: 'other' (gold other) P(wrong) -6.04 margin >=18.50 1575ms $0.000053 via Novita
+  [13/300] OK v2 hb06 rep1: 'billing' (gold billing) P(wrong) -8.00 margin >=24.44 924ms $0.000057 via Novita
+  [14/300] OK v1 hb07 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.38 929ms $0.000014 via Novita
+  [15/300] OK v2 hr01 rep1: 'refund' (gold refund) P(wrong) -6.42 margin >=21.53 19093ms $0.000058 via Novita
+  [16/300] OK v1 ht01 rep1: 'technical' (gold technical) [logprobs mismatch] 1974ms $0.000024 via Novita
+  [17/300] OK v2 ho07 rep1: 'other' (gold other) P(wrong) -6.01 margin >=18.20 64121ms $0.000049 via Novita
+  [18/300] OK v1 ho03 rep1: 'other' (gold other) P(wrong) -6.64 margin 19.07 60981ms $0.000020 via Novita
+    [HTTP 429] retry 1, waiting 1.8s
+  [19/300] ERR v1 hr03 rep1: timeout
+  [20/300] OK v1 ht06 rep1: 'technical' (gold technical) [logprobs missing] 19165ms $0.000026 via Novita
+  [21/300] OK v2 ho05 rep1: 'other' (gold other) P(wrong) -6.06 margin >=18.52 31331ms $0.000050 via Novita
+  [22/300] OK v2 hr07 rep1: 'refund' (gold refund) P(wrong) -6.78 margin >=22.06 61100ms $0.000052 via Novita
+  [23/300] OK v1 hr02 rep1: 'refund' (gold refund) P(wrong) <=-7.22 margin >=22.41 742ms $0.000022 via Novita
+  [24/300] OK v2 hb08 rep1: 'billing' (gold billing) P(wrong) -7.72 margin >=23.88 765ms $0.000049 via Novita
+  [25/300] OK v1 ho05 rep1: 'other' (gold other) P(wrong) -6.20 margin >=18.98 820ms $0.000015 via Novita
+  [26/300] OK v2 hb05 rep1: 'billing' (gold billing) P(wrong) -7.37 margin >=24.25 843ms $0.000054 via Novita
+  [27/300] OK v2 hb02 rep1: 'billing' (gold billing) P(wrong) -7.68 margin >=23.91 10821ms $0.000057 via Novita
+  [28/300] OK v2 ht01 rep1: 'technical' (gold technical) [logprobs missing] 2313ms $0.000059 via Novita
+  [29/300] OK v1 ht07 rep1: 'technical' (gold technical) [logprobs mismatch] 759ms $0.000016 via Novita
+  [30/300] OK v2 ho02 rep1: 'other' (gold other) P(wrong) -6.11 margin >=18.36 994ms $0.000051 via Novita
+  [31/300] OK v1 hr01 rep1: 'refund' (gold refund) P(wrong) -6.91 margin 16.97 1078ms $0.000023 via Novita
+  [32/300] OK v2 hb07 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.25 60985ms $0.000049 via Novita
+  [33/300] OK v1 ht04 rep1: 'technical' (gold technical) [logprobs missing] 121143ms $0.000019 via Novita
+  [34/300] OK v2 ht07 rep1: 'technical' (gold technical) [logprobs missing] 1144ms $0.000051 via Novita
+  [35/300] OK v1 ho04 rep1: 'other' (gold other) P(wrong) -6.28 margin >=18.95 1276ms $0.000020 via Novita
+  [36/300] OK v1 hr05 rep1: 'refund' (gold refund) P(wrong) -7.48 margin >=22.25 121192ms $0.000019 via Novita
+  [37/300] OK v2 ht04 rep1: 'technical' (gold technical) [logprobs missing] 1032ms $0.000054 via Novita
+  [38/300] OK v1 hr06 rep1: 'refund' (gold refund) P(wrong) -6.73 margin >=22.94 816ms $0.000027 via Novita
+  [39/300] OK v1 ht03 rep1: 'technical' (gold technical) [logprobs missing] 1283ms $0.000018 via Novita
+  [40/300] OK v1 ht05 rep1: 'technical' (gold technical) [logprobs missing] 873ms $0.000018 via Novita
+  [41/300] OK v2 ht02 rep1: 'technical' (gold technical) [logprobs mismatch] 822ms $0.000057 via Novita
+    [HTTP 429] retry 1, waiting 1.8s
+  [42/300] OK v1 hb02 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.72 2894ms $0.000021 via Novita
+  [43/300] OK v1 hb03 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.03 813ms $0.000017 via Novita
+  [44/300] OK v2 hr06 rep1: 'refund' (gold refund) P(wrong) -6.45 margin >=21.69 907ms $0.000062 via Novita
+  [45/300] OK v1 ht02 rep1: 'technical' (gold technical) [logprobs mismatch] 813ms $0.000022 via Novita
+  [46/300] OK v1 hb05 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.16 60994ms $0.000019 via Novita
+  [47/300] OK v2 ho06 rep1: 'other' (gold other) P(wrong) -6.21 margin >=18.42 130367ms $0.000058 via Novita
+  [48/300] OK v2 hb01 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.50 928ms $0.000055 via Novita
+  [49/300] OK v1 hb04 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.28 3754ms $0.000016 via Novita
+  [50/300] OK v1 ho01 rep1: 'other' (gold other) P(wrong) -6.46 margin >=19.22 805ms $0.000017 via Novita
+  [51/300] OK v1 hb01 rep1: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.06 1370ms $0.000020 via Novita
+  [52/300] OK v1 hr08 rep1: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.06 3774ms $0.000015 via Novita
+  [53/300] OK v2 hr05 rep1: 'refund' (gold refund) P(wrong) -6.47 margin >=21.47 13287ms $0.000054 via Novita
+  [54/300] OK v1 hr04 rep1: 'refund' (gold refund) P(wrong) <=-7.22 margin 23.09 3756ms $0.000017 via Novita
+  [55/300] OK v1 hr07 rep1: 'refund' (gold refund) P(wrong) -7.67 margin >=23.63 1284ms $0.000017 via Novita
+  [56/300] OK v2 hr02 rep1: 'refund' (gold refund) P(wrong) -6.71 margin >=22.39 24886ms $0.000058 via Novita
+  [57/300] OK v1 ho02 rep1: 'other' (gold other) P(wrong) -6.34 margin 19.09 21839ms $0.000016 via Novita
+  [58/300] OK v2 hb03 rep1: 'billing' (gold billing) P(wrong) -7.51 margin >=23.84 3969ms $0.000052 via Novita
+  [59/300] OK v2 ho04 rep1: 'other' (gold other) P(wrong) -5.88 margin >=17.89 775ms $0.000055 via Novita
+  [60/300] OK v1 ho06 rep1: 'other' (gold other) P(wrong) -6.23 margin >=19.14 61000ms $0.000022 via Novita
+  [61/300] OK v2 hb05 rep2: 'billing' (gold billing) P(wrong) -7.24 margin >=24.22 928ms $0.000054 via Novita
+  [62/300] OK v1 ht04 rep2: 'technical' (gold technical) [logprobs mismatch] 818ms $0.000019 via Novita
+  [63/300] OK v1 hr07 rep2: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.39 1250ms $0.000017 via Novita
+  [64/300] OK v1 hr05 rep2: 'refund' (gold refund) P(wrong) -8.21 margin >=22.19 1038ms $0.000019 via Novita
+  [65/300] OK v1 ht07 rep2: 'technical' (gold technical) [logprobs mismatch] 61042ms $0.000016 via Novita
+  [66/300] OK v1 ho05 rep2: 'other' (gold other) P(wrong) -6.20 margin >=19.20 61136ms $0.000015 via Novita
+  [67/300] OK v1 hr02 rep2: 'refund' (gold refund) P(wrong) -7.48 margin >=22.94 763ms $0.000022 via Novita
+  [68/300] OK v2 hb02 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.78 66173ms $0.000057 via Novita
+  [69/300] OK v2 ho01 rep2: 'other' (gold other) P(wrong) -5.89 margin >=17.77 853ms $0.000053 via Novita
+  [70/300] OK v2 ho02 rep2: 'other' (gold other) P(wrong) -5.78 margin >=17.63 761ms $0.000051 via Novita
+  [71/300] OK v1 hr03 rep2: 'refund' (gold refund) P(wrong) -7.70 margin >=22.75 1261ms $0.000019 via Novita
+  [72/300] OK v2 hb04 rep2: 'billing' (gold billing) P(wrong) -7.81 margin >=23.13 856ms $0.000051 via Novita
+  [73/300] OK v2 ht07 rep2: 'technical' (gold technical) [logprobs mismatch] 736ms $0.000051 via Novita
+  [74/300] OK v1 ht05 rep2: 'technical' (gold technical) [logprobs missing] 1000ms $0.000018 via Novita
+  [75/300] OK v1 hb03 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.75 61073ms $0.000017 via Novita
+  [76/300] OK v1 hb05 rep2: 'billing' (gold billing) P(wrong) -7.33 margin >=25.12 6784ms $0.000019 via Novita
+  [77/300] OK v1 hr01 rep2: 'refund' (gold refund) P(wrong) -6.91 margin 16.97 758ms $0.000023 via Novita
+  [78/300] OK v2 ht05 rep2: 'technical' (gold technical) [logprobs mismatch] 845ms $0.000053 via Novita
+  [79/300] OK v1 ho06 rep2: 'other' (gold other) P(wrong) -6.16 margin >=19.41 61225ms $0.000022 via Novita
+  [80/300] OK v2 hb07 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.25 61049ms $0.000049 via Novita
+  [81/300] OK v1 hb07 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.47 64120ms $0.000014 via Novita
+  [82/300] OK v1 hb08 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.16 124585ms $0.000014 via Novita
+  [83/300] OK v1 ht03 rep2: 'technical' (gold technical) [logprobs missing] 837ms $0.000018 via Novita
+  [84/300] OK v2 hr02 rep2: 'refund' (gold refund) P(wrong) -6.46 margin >=21.22 23989ms $0.000058 via Novita
+  [85/300] OK v2 hr05 rep2: 'refund' (gold refund) P(wrong) -6.85 margin >=21.98 5313ms $0.000054 via Novita
+  [86/300] OK v2 ho03 rep2: 'other' (gold other) P(wrong) -6.01 margin >=18.23 8615ms $0.000056 via Novita
+  [87/300] OK v2 hr08 rep2: 'refund' (gold refund) P(wrong) -6.43 margin >=21.63 8719ms $0.000050 via Novita
+  [88/300] OK v2 hb01 rep2: 'billing' (gold billing) P(wrong) -9.01 margin >=23.78 93524ms $0.000055 via Novita
+  [89/300] OK v1 ho01 rep2: 'other' (gold other) P(wrong) -6.26 margin 18.78 11765ms $0.000017 via Novita
+  [90/300] OK v1 hb01 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.09 34888ms $0.000020 via Novita
+  [91/300] OK v2 hb06 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.50 4050ms $0.000057 via Novita
+  [92/300] OK v2 ht03 rep2: 'technical' (gold technical) [logprobs missing] 2048ms $0.000053 via Novita
+  [93/300] OK v1 hr04 rep2: 'refund' (gold refund) P(wrong) -7.36 margin 22.81 9768ms $0.000017 via Novita
+  [94/300] OK v2 hr04 rep2: 'refund' (gold refund) P(wrong) -6.58 margin >=21.44 9793ms $0.000052 via Novita
+  [95/300] OK v2 ho05 rep2: 'other' (gold other) P(wrong) -5.90 margin >=18.00 1524ms $0.000050 via Novita
+  [96/300] OK v2 ht02 rep2: 'technical' (gold technical) [logprobs missing] 9810ms $0.000057 via Novita
+  [97/300] OK v2 ht01 rep2: 'technical' (gold technical) [logprobs missing] 928ms $0.000059 via Novita
+  [98/300] OK v2 ho06 rep2: 'other' (gold other) P(wrong) -5.96 margin >=18.00 1017ms $0.000058 via Novita
+  [99/300] OK v1 ht01 rep2: 'technical' (gold technical) [logprobs missing] 796ms $0.000024 via Novita
+  [100/300] OK v1 ho03 rep2: 'other' (gold other) P(wrong) -6.58 margin 18.36 6838ms $0.000020 via Novita
+  [101/300] OK v2 hr03 rep2: 'refund' (gold refund) P(wrong) -6.42 margin >=21.56 33826ms $0.000054 via Novita
+  [102/300] OK v2 ht06 rep2: 'technical' (gold technical) [logprobs mismatch] 4234ms $0.000061 via Novita
+  [103/300] OK v1 hb02 rep2: 'billing' (gold billing) P(wrong) -7.29 margin >=24.81 1128ms $0.000021 via Novita
+  [104/300] OK v1 hr08 rep2: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.41 998ms $0.000015 via Novita
+  [105/300] OK v1 hb06 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin 25.34 811ms $0.000022 via Novita
+  [106/300] OK v1 hr06 rep2: 'refund' (gold refund) P(wrong) -7.83 margin >=23.16 772ms $0.000027 via Novita
+  [107/300] OK v1 ho02 rep2: 'other' (gold other) P(wrong) -6.50 margin 18.70 802ms $0.000016 via Novita
+  [108/300] OK v2 ht04 rep2: 'technical' (gold technical) [logprobs missing] 3847ms $0.000054 via Novita
+  [109/300] OK v1 ho07 rep2: 'other' (gold other) P(wrong) -6.39 margin >=18.95 121373ms $0.000014 via Novita
+  [110/300] OK v2 hb08 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.97 961ms $0.000049 via Novita
+  [111/300] OK v1 ho04 rep2: 'other' (gold other) P(wrong) -6.33 margin >=18.97 791ms $0.000020 via Novita
+  [112/300] OK v1 ht06 rep2: 'technical' (gold technical) [logprobs missing] 121099ms $0.000026 via Novita
+  [113/300] OK v1 ht02 rep2: 'technical' (gold technical) [logprobs missing] 810ms $0.000022 via Novita
+  [114/300] OK v2 ho04 rep2: 'other' (gold other) P(wrong) -6.11 margin >=18.50 812ms $0.000055 via Novita
+  [115/300] OK v2 hr07 rep2: 'refund' (gold refund) P(wrong) -6.54 margin >=21.25 1043ms $0.000052 via Novita
+  [116/300] OK v2 ho07 rep2: 'other' (gold other) P(wrong) -5.90 margin >=18.25 144277ms $0.000049 via Novita
+  [117/300] OK v1 hb04 rep2: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.28 16998ms $0.000016 via Novita
+  [118/300] ERR v2 hb03 rep2: timeout
+  [119/300] OK v2 hr01 rep2: 'refund' (gold refund) P(wrong) -6.45 margin >=21.19 4168ms $0.000058 via Novita
+  [120/300] OK v2 hr06 rep2: 'refund' (gold refund) P(wrong) -6.45 margin >=21.84 54301ms $0.000062 via Novita
+  [121/300] OK v2 hr05 rep3: 'refund' (gold refund) P(wrong) -6.87 margin >=21.55 47346ms $0.000054 via Novita
+  [122/300] OK v2 hb06 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.13 61025ms $0.000057 via Novita
+  [123/300] OK v2 ht05 rep3: 'technical' (gold technical) [logprobs mismatch] 32020ms $0.000053 via Novita
+  [124/300] OK v1 hb05 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.16 66934ms $0.000019 via Novita
+  [125/300] OK v1 hb06 rep3: 'billing' (gold billing) P(wrong) -7.76 margin >=25.06 809ms $0.000022 via Novita
+  [126/300] OK v2 ho02 rep3: 'other' (gold other) P(wrong) -5.88 margin >=17.78 3983ms $0.000051 via Novita
+  [127/300] OK v2 hb04 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.72 10887ms $0.000051 via Novita
+  [128/300] OK v2 ht07 rep3: 'technical' (gold technical) [logprobs mismatch] 3771ms $0.000051 via Novita
+  [129/300] OK v2 hb02 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.97 785ms $0.000057 via Novita
+  [130/300] OK v1 ht04 rep3: 'technical' (gold technical) [logprobs mismatch] 123935ms $0.000019 via Novita
+  [131/300] OK v2 hb03 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.91 1341ms $0.000052 via Novita
+  [132/300] OK v2 hb07 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.09 929ms $0.000049 via Novita
+  [133/300] OK v1 hb08 rep3: 'billing' (gold billing) P(wrong) -7.27 margin >=24.97 1791ms $0.000014 via Novita
+  [134/300] OK v2 ht02 rep3: 'technical' (gold technical) [logprobs mismatch] 7250ms $0.000057 via Novita
+  [135/300] OK v1 ho06 rep3: 'other' (gold other) P(wrong) -6.16 margin >=19.41 919ms $0.000022 via Novita
+  [136/300] OK v1 ht07 rep3: 'technical' (gold technical) [logprobs missing] 60999ms $0.000016 via Novita
+  [137/300] OK v2 ho07 rep3: 'other' (gold other) P(wrong) -5.46 margin >=17.03 752ms $0.000049 via Novita
+  [138/300] OK v1 ho04 rep3: 'other' (gold other) P(wrong) -6.28 margin >=18.95 61248ms $0.000020 via Novita
+  [139/300] OK v2 ht03 rep3: 'technical' (gold technical) [logprobs missing] 1237ms $0.000053 via Novita
+  [140/300] OK v1 ho07 rep3: 'other' (gold other) P(wrong) -6.56 margin >=19.38 61198ms $0.000014 via Novita
+  [141/300] OK v1 hb03 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.88 1176ms $0.000017 via Novita
+  [142/300] OK v1 hr01 rep3: 'refund' (gold refund) P(wrong) -6.30 margin 14.81 871ms $0.000023 via Novita
+  [143/300] OK v1 ho03 rep3: 'other' (gold other) P(wrong) -6.64 margin 19.07 779ms $0.000020 via Novita
+  [144/300] OK v2 ho01 rep3: 'other' (gold other) P(wrong) -6.35 margin >=18.20 914ms $0.000053 via Novita
+  [145/300] OK v1 hb04 rep3: 'billing' (gold billing) P(wrong) -8.28 margin >=25.41 1123ms $0.000016 via Novita
+  [146/300] OK v1 hb07 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.97 863ms $0.000014 via Novita
+  [147/300] OK v2 hr01 rep3: 'refund' (gold refund) P(wrong) -6.45 margin >=21.19 918ms $0.000058 via Novita
+  [148/300] OK v2 ht04 rep3: 'technical' (gold technical) [logprobs missing] 61060ms $0.000054 via Novita
+  [149/300] OK v1 ht02 rep3: 'technical' (gold technical) [logprobs missing] 3270ms $0.000022 via Novita
+  [150/300] OK v2 ht01 rep3: 'technical' (gold technical) [logprobs mismatch] 61141ms $0.000059 via Novita
+  [151/300] OK v1 ht06 rep3: 'technical' (gold technical) [logprobs missing] 61011ms $0.000026 via Novita
+  [152/300] OK v1 hb01 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.13 765ms $0.000020 via Novita
+  [153/300] OK v2 hr02 rep3: 'refund' (gold refund) P(wrong) -6.46 margin >=21.42 754ms $0.000058 via Novita
+  [154/300] OK v1 hr07 rep3: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.64 773ms $0.000017 via Novita
+  [155/300] OK v1 ht03 rep3: 'technical' (gold technical) [logprobs missing] 1025ms $0.000018 via Novita
+  [156/300] OK v1 hb02 rep3: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.00 1146ms $0.000021 via Novita
+  [157/300] OK v1 hr05 rep3: 'refund' (gold refund) P(wrong) -7.72 margin >=22.30 134056ms $0.000019 via Novita
+  [158/300] OK v2 hr03 rep3: 'refund' (gold refund) P(wrong) -6.41 margin >=21.13 56224ms $0.000054 via Novita
+  [159/300] OK v2 hb05 rep3: 'billing' (gold billing) P(wrong) -8.55 margin >=24.31 7769ms $0.000054 via Novita
+  [160/300] OK v2 ho05 rep3: 'other' (gold other) P(wrong) -5.98 margin >=18.09 71903ms $0.000050 via Novita
+  [161/300] OK v1 hr02 rep3: 'refund' (gold refund) P(wrong) <=-7.22 margin >=22.41 64689ms $0.000022 via Novita
+  [162/300] OK v2 hr06 rep3: 'refund' (gold refund) P(wrong) -6.41 margin >=21.31 23536ms $0.000062 via Novita
+    [HTTP 429] retry 1, waiting 1.0s
+  [163/300] OK v2 ho06 rep3: 'other' (gold other) P(wrong) -5.96 margin >=17.91 8258ms $0.000058 via Novita
+  [164/300] OK v2 hb01 rep3: 'billing' (gold billing) P(wrong) -8.01 margin >=23.87 9837ms $0.000055 via Novita
+  [165/300] OK v1 ht01 rep3: 'technical' (gold technical) [logprobs missing] 10521ms $0.000024 via Novita
+  [166/300] OK v1 hr04 rep3: 'refund' (gold refund) P(wrong) -6.91 margin 23.44 955ms $0.000017 via Novita
+  [167/300] OK v1 ho01 rep3: 'other' (gold other) P(wrong) -6.13 margin >=19.19 89504ms $0.000017 via Novita
+  [168/300] OK v2 hb08 rep3: 'billing' (gold billing) P(wrong) -7.61 margin >=24.13 6801ms $0.000049 via Novita
+  [169/300] OK v2 hr04 rep3: 'refund' (gold refund) P(wrong) -6.89 margin >=21.73 3744ms $0.000052 via Novita
+  [170/300] OK v1 hr06 rep3: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.66 18878ms $0.000027 via Novita
+  [171/300] OK v2 hr07 rep3: 'refund' (gold refund) P(wrong) -6.54 margin >=21.25 6838ms $0.000052 via Novita
+  [172/300] OK v1 hr08 rep3: 'refund' (gold refund) P(wrong) -8.06 margin >=23.59 817ms $0.000015 via Novita
+  [173/300] OK v1 ho02 rep3: 'other' (gold other) P(wrong) -6.19 margin >=18.95 3829ms $0.000016 via Novita
+  [174/300] OK v1 ht05 rep3: 'technical' (gold technical) [logprobs missing] 1760ms $0.000018 via Novita
+  [175/300] OK v2 ho04 rep3: 'other' (gold other) P(wrong) -6.12 margin >=18.25 1019ms $0.000055 via Novita
+  [176/300] OK v2 hr08 rep3: 'refund' (gold refund) P(wrong) -6.55 margin >=21.48 969ms $0.000050 via Novita
+  [177/300] OK v2 ht06 rep3: 'technical' (gold technical) [logprobs mismatch] 1028ms $0.000061 via Novita
+  [178/300] OK v1 ho05 rep3: 'other' (gold other) P(wrong) -6.27 margin >=19.34 4090ms $0.000015 via Novita
+  [179/300] OK v1 hr03 rep3: 'refund' (gold refund) P(wrong) -6.91 margin >=22.19 1026ms $0.000019 via Novita
+  [180/300] OK v2 ho03 rep3: 'other' (gold other) P(wrong) -6.15 margin >=18.89 1305ms $0.000056 via Novita
+  [181/300] OK v1 hb01 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.63 1814ms $0.000020 via Novita
+  [182/300] OK v2 ht02 rep4: 'technical' (gold technical) [logprobs missing] 6794ms $0.000057 via Novita
+  [183/300] OK v2 ho07 rep4: 'other' (gold other) P(wrong) -6.08 margin >=18.41 12941ms $0.000049 via Novita
+  [184/300] OK v1 ht04 rep4: 'technical' (gold technical) [logprobs missing] 64194ms $0.000019 via Novita
+  [185/300] OK v1 hr08 rep4: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.31 807ms $0.000015 via Novita
+  [186/300] OK v1 hb04 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.25 7123ms $0.000016 via Novita
+  [187/300] OK v1 ht02 rep4: 'technical' (gold technical) [logprobs missing] 6735ms $0.000022 via Novita
+  [188/300] OK v2 ht01 rep4: 'technical' (gold technical) [logprobs mismatch] 24363ms $0.000059 via Novita
+  [189/300] OK v1 ho05 rep4: 'other' (gold other) P(wrong) -6.15 margin >=19.11 987ms $0.000015 via Novita
+  [190/300] OK v2 hr06 rep4: 'refund' (gold refund) P(wrong) -6.47 margin >=21.81 7160ms $0.000062 via Novita
+  [191/300] OK v1 ht03 rep4: 'technical' (gold technical) [logprobs mismatch] 15923ms $0.000018 via Novita
+  [192/300] OK v2 hr08 rep4: 'refund' (gold refund) P(wrong) -6.47 margin >=21.16 11731ms $0.000050 via Novita
+  [193/300] OK v1 hr01 rep4: 'refund' (gold refund) P(wrong) -6.66 margin 16.47 9949ms $0.000023 via Novita
+  [194/300] OK v2 ht03 rep4: 'technical' (gold technical) [logprobs missing] 1489ms $0.000053 via Novita
+  [195/300] OK v1 hr03 rep4: 'refund' (gold refund) P(wrong) -7.70 margin >=22.47 10139ms $0.000019 via Novita
+  [196/300] OK v2 hb07 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.47 4115ms $0.000049 via Novita
+  [197/300] OK v1 hb03 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.88 848ms $0.000017 via Novita
+  [198/300] OK v2 hb06 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.81 821ms $0.000057 via Novita
+  [199/300] OK v2 hr01 rep4: 'refund' (gold refund) P(wrong) -6.40 margin >=21.52 824ms $0.000058 via Novita
+  [200/300] OK v2 ht05 rep4: 'technical' (gold technical) [logprobs mismatch] 856ms $0.000053 via Novita
+  [201/300] OK v1 hb02 rep4: 'billing' (gold billing) P(wrong) -9.29 margin >=24.62 5253ms $0.000021 via Novita
+  [202/300] OK v2 hr07 rep4: 'refund' (gold refund) P(wrong) -6.83 margin >=21.78 35929ms $0.000052 via Novita
+  [203/300] OK v1 hr04 rep4: 'refund' (gold refund) P(wrong) -6.86 margin 23.34 64374ms $0.000017 via Novita
+  [204/300] OK v2 hb01 rep4: 'billing' (gold billing) P(wrong) -7.87 margin >=23.69 915ms $0.000055 via Novita
+  [205/300] OK v2 hr03 rep4: 'refund' (gold refund) P(wrong) -6.88 margin >=21.94 1046ms $0.000054 via Novita
+  [206/300] OK v2 ho01 rep4: 'other' (gold other) P(wrong) -6.04 margin >=18.50 804ms $0.000053 via Novita
+  [207/300] OK v2 ht06 rep4: 'technical' (gold technical) [logprobs mismatch] 61403ms $0.000061 via Novita
+  [208/300] OK v2 hb03 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.31 61399ms $0.000052 via Novita
+  [209/300] OK v2 ho06 rep4: 'other' (gold other) P(wrong) -5.67 margin >=17.63 61329ms $0.000058 via Novita
+  [210/300] OK v1 ht05 rep4: 'technical' (gold technical) [logprobs mismatch] 6942ms $0.000018 via Novita
+  [211/300] OK v1 hb07 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.06 6844ms $0.000014 via Novita
+  [212/300] OK v2 hb08 rep4: 'billing' (gold billing) P(wrong) -7.61 margin >=24.13 102550ms $0.000049 via Novita
+  [213/300] OK v2 hr05 rep4: 'refund' (gold refund) P(wrong) -6.70 margin >=22.36 2334ms $0.000054 via Novita
+  [214/300] OK v1 ho03 rep4: 'other' (gold other) P(wrong) -6.61 margin 18.21 1158ms $0.000020 via Novita
+  [215/300] OK v1 hb05 rep4: 'billing' (gold billing) P(wrong) -7.27 margin >=25.34 17764ms $0.000019 via Novita
+  [216/300] OK v1 hb06 rep4: 'billing' (gold billing) P(wrong) -7.53 margin >=25.41 46427ms $0.000022 via Novita
+  [217/300] OK v1 hb08 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.91 38636ms $0.000014 via Novita
+  [218/300] OK v2 ho05 rep4: 'other' (gold other) P(wrong) -6.03 margin >=17.91 870ms $0.000050 via Novita
+  [219/300] OK v2 hr02 rep4: 'refund' (gold refund) P(wrong) -6.86 margin >=22.00 6973ms $0.000058 via Novita
+  [220/300] OK v1 hr07 rep4: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.64 5095ms $0.000017 via Novita
+  [221/300] OK v2 hb05 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.75 61675ms $0.000054 via Novita
+  [222/300] OK v1 hr02 rep4: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.22 935ms $0.000022 via Novita
+  [223/300] OK v2 ho03 rep4: 'other' (gold other) P(wrong) -6.22 margin >=18.58 841ms $0.000056 via Novita
+  [224/300] OK v1 hr06 rep4: 'refund' (gold refund) P(wrong) -7.31 margin >=23.44 879ms $0.000027 via Novita
+  [225/300] OK v1 ho01 rep4: 'other' (gold other) P(wrong) -6.11 margin >=19.03 887ms $0.000017 via Novita
+  [226/300] OK v2 hr04 rep4: 'refund' (gold refund) P(wrong) -6.58 margin >=21.44 1105ms $0.000052 via Novita
+  [227/300] OK v2 hb02 rep4: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.28 70228ms $0.000057 via Novita
+  [228/300] OK v1 hr05 rep4: 'refund' (gold refund) P(wrong) -7.17 margin >=22.38 20590ms $0.000019 via Novita
+  [229/300] OK v1 ht01 rep4: 'technical' (gold technical) [logprobs missing] 961ms $0.000024 via Novita
+  [230/300] OK v2 hb04 rep4: 'billing' (gold billing) P(wrong) -7.51 margin >=23.94 61207ms $0.000051 via Novita
+  [231/300] OK v1 ho07 rep4: 'other' (gold other) P(wrong) -6.56 margin >=19.38 760ms $0.000014 via Novita
+    [HTTP 429] retry 1, waiting 1.0s
+    [HTTP 429] retry 2, waiting 2.1s
+  [232/300] OK v1 ht06 rep4: 'technical' (gold technical) [logprobs missing] 124849ms $0.000026 via Novita
+  [233/300] OK v2 ht07 rep4: 'technical' (gold technical) [logprobs mismatch] 849ms $0.000051 via Novita
+  [234/300] OK v1 ho04 rep4: 'other' (gold other) P(wrong) -6.23 margin >=18.52 887ms $0.000020 via Novita
+  [235/300] OK v1 ho02 rep4: 'other' (gold other) P(wrong) -6.50 margin >=19.44 767ms $0.000016 via Novita
+  [236/300] OK v2 ht04 rep4: 'technical' (gold technical) [logprobs missing] 61174ms $0.000054 via Novita
+  [237/300] OK v1 ht07 rep4: 'technical' (gold technical) [logprobs missing] 877ms $0.000016 via Novita
+  [238/300] OK v2 ho02 rep4: 'other' (gold other) P(wrong) -6.11 margin >=18.36 715ms $0.000051 via Novita
+  [239/300] OK v1 ho06 rep4: 'other' (gold other) P(wrong) -6.15 margin >=18.97 689ms $0.000022 via Novita
+    [HTTP 429] retry 1, waiting 1.4s
+  [240/300] OK v2 ho04 rep4: 'other' (gold other) P(wrong) -5.89 margin >=18.11 2455ms $0.000055 via Novita
+  [241/300] OK v2 hr03 rep5: 'refund' (gold refund) P(wrong) -6.43 margin >=21.16 830ms $0.000054 via Novita
+  [242/300] OK v2 hb05 rep5: 'billing' (gold billing) P(wrong) -8.55 margin >=24.31 61076ms $0.000054 via Novita
+  [243/300] OK v1 hr06 rep5: 'refund' (gold refund) P(wrong) -7.83 margin >=23.16 801ms $0.000027 via Novita
+  [244/300] OK v2 ht06 rep5: 'technical' (gold technical) [logprobs mismatch] 1676ms $0.000061 via Novita
+    [HTTP 429] retry 1, waiting 1.7s
+  [245/300] OK v2 ho06 rep5: 'other' (gold other) P(wrong) -6.21 margin >=18.42 63226ms $0.000058 via Novita
+  [246/300] OK v2 hb02 rep5: 'billing' (gold billing) P(wrong) -7.69 margin >=24.06 828ms $0.000057 via Novita
+  [247/300] OK v1 hb03 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.59 61100ms $0.000017 via Novita
+  [248/300] OK v2 ho02 rep5: 'other' (gold other) P(wrong) -5.83 margin >=17.94 121056ms $0.000051 via Novita
+  [249/300] OK v1 ho06 rep5: 'other' (gold other) P(wrong) -6.23 margin >=19.14 903ms $0.000022 via Novita
+  [250/300] OK v2 hb08 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.97 843ms $0.000049 via Novita
+  [251/300] OK v1 ho07 rep5: 'other' (gold other) P(wrong) -6.47 margin >=19.34 1371ms $0.000014 via Novita
+  [252/300] OK v2 hr06 rep5: 'refund' (gold refund) P(wrong) -6.41 margin >=21.31 884ms $0.000062 via Novita
+  [253/300] OK v1 hr05 rep5: 'refund' (gold refund) P(wrong) -7.48 margin >=22.25 61164ms $0.000019 via Novita
+  [254/300] OK v1 hr01 rep5: 'refund' (gold refund) P(wrong) -6.91 margin 16.97 1169ms $0.000023 via Novita
+  [255/300] OK v1 hb08 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.72 876ms $0.000014 via Novita
+  [256/300] OK v2 ho05 rep5: 'other' (gold other) P(wrong) -5.90 margin >=17.83 951ms $0.000050 via Novita
+  [257/300] OK v1 ht02 rep5: 'technical' (gold technical) [logprobs missing] 1062ms $0.000022 via Novita
+  [258/300] OK v1 hb01 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.13 952ms $0.000020 via Novita
+  [259/300] OK v2 ht05 rep5: 'technical' (gold technical) [logprobs mismatch] 1301ms $0.000053 via Novita
+  [260/300] OK v1 ho01 rep5: 'other' (gold other) P(wrong) -6.27 margin 19.55 807ms $0.000017 via Novita
+  [261/300] OK v2 ho03 rep5: 'other' (gold other) P(wrong) -6.15 margin >=18.61 1017ms $0.000056 via Novita
+  [262/300] OK v2 ht03 rep5: 'technical' (gold technical) [logprobs mismatch] 1994ms $0.000053 via Novita
+  [263/300] OK v2 hr01 rep5: 'refund' (gold refund) P(wrong) -6.31 margin >=21.48 1033ms $0.000058 via Novita
+    [HTTP 429] retry 1, waiting 1.0s
+  [264/300] OK v2 ho01 rep5: 'other' (gold other) P(wrong) -6.35 margin >=18.20 62570ms $0.000053 via Novita
+  [265/300] OK v2 hr02 rep5: 'refund' (gold refund) P(wrong) -6.86 margin >=22.00 61730ms $0.000058 via Novita
+  [266/300] OK v1 ho02 rep5: 'other' (gold other) P(wrong) -6.67 margin 18.86 1031ms $0.000016 via Novita
+  [267/300] OK v2 ht02 rep5: 'technical' (gold technical) [logprobs mismatch] 1082ms $0.000057 via Novita
+  [268/300] OK v1 ho05 rep5: 'other' (gold other) P(wrong) -6.13 margin >=19.05 844ms $0.000015 via Novita
+  [269/300] OK v1 ht04 rep5: 'technical' (gold technical) [logprobs missing] 1110ms $0.000019 via Novita
+  [270/300] OK v2 hr08 rep5: 'refund' (gold refund) P(wrong) -6.55 margin >=21.64 958ms $0.000050 via Novita
+  [271/300] OK v2 ht01 rep5: 'technical' (gold technical) [logprobs missing] 998ms $0.000059 via Novita
+  [272/300] OK v1 hb05 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.06 3855ms $0.000019 via Novita
+    [HTTP 429] retry 1, waiting 1.8s
+  [273/300] OK v1 ht05 rep5: 'technical' (gold technical) [logprobs mismatch] 2989ms $0.000018 via Novita
+  [274/300] OK v2 hr07 rep5: 'refund' (gold refund) P(wrong) -6.75 margin >=21.80 1167ms $0.000052 via Novita
+  [275/300] OK v2 ho04 rep5: 'other' (gold other) P(wrong) -5.85 margin >=17.77 825ms $0.000055 via Novita
+  [276/300] OK v1 ht03 rep5: 'technical' (gold technical) [logprobs missing] 916ms $0.000018 via Novita
+    [HTTP 429] retry 1, waiting 1.2s
+  [277/300] OK v2 hb01 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=24.00 2872ms $0.000055 via Novita
+  [278/300] OK v2 hb04 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=23.72 1240ms $0.000051 via Novita
+  [279/300] OK v1 ht06 rep5: 'technical' (gold technical) [logprobs missing] 936ms $0.000026 via Novita
+  [280/300] OK v1 hb02 rep5: 'billing' (gold billing) P(wrong) -7.42 margin >=24.97 1002ms $0.000021 via Novita
+    [HTTP 429] retry 1, waiting 1.4s
+  [281/300] OK v1 hb07 rep5: 'billing' (gold billing) P(wrong) -8.23 margin >=25.59 3741ms $0.000014 via Novita
+  [282/300] OK v1 ho04 rep5: 'other' (gold other) P(wrong) -6.13 margin >=18.77 1032ms $0.000020 via Novita
+  [283/300] OK v1 hb04 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.28 986ms $0.000016 via Novita
+  [284/300] OK v2 ht04 rep5: 'technical' (gold technical) [logprobs missing] 1481ms $0.000054 via Novita
+    [HTTP 429] retry 1, waiting 1.2s
+  [285/300] OK v1 hr08 rep5: 'refund' (gold refund) P(wrong) -8.05 margin >=23.89 2375ms $0.000015 via Novita
+  [286/300] OK v2 hr05 rep5: 'refund' (gold refund) P(wrong) -6.70 margin >=22.36 1307ms $0.000054 via Novita
+  [287/300] OK v1 ht01 rep5: 'technical' (gold technical) [logprobs missing] 1104ms $0.000024 via Novita
+    [HTTP 429] retry 1, waiting 1.8s
+  [288/300] OK v1 hr02 rep5: 'refund' (gold refund) P(wrong) -6.88 margin >=22.47 3084ms $0.000022 via Novita
+  [289/300] OK v1 hr07 rep5: 'refund' (gold refund) P(wrong) <=-7.22 margin >=23.39 1163ms $0.000017 via Novita
+  [290/300] OK v2 hb07 rep5: 'billing' (gold billing) P(wrong) -8.62 margin >=24.22 1185ms $0.000049 via Novita
+  [291/300] OK v2 hr04 rep5: 'refund' (gold refund) P(wrong) -6.58 margin >=21.44 995ms $0.000052 via Novita
+    [HTTP 429] retry 1, waiting 1.3s
+  [292/300] OK v1 ho03 rep5: 'other' (gold other) P(wrong) -6.64 margin 19.07 2941ms $0.000020 via Novita
+  [293/300] OK v1 ht07 rep5: 'technical' (gold technical) [logprobs missing] 1174ms $0.000016 via Novita
+  [294/300] OK v1 hr03 rep5: 'refund' (gold refund) P(wrong) -6.89 margin >=22.52 1017ms $0.000019 via Novita
+    [HTTP 429] retry 1, waiting 1.4s
+  [295/300] OK v2 hb03 rep5: 'billing' (gold billing) P(wrong) -7.27 margin >=23.72 2927ms $0.000052 via Novita
+  [296/300] OK v1 hr04 rep5: 'refund' (gold refund) P(wrong) <=-7.22 margin 23.09 934ms $0.000017 via Novita
+  [297/300] OK v2 ho07 rep5: 'other' (gold other) P(wrong) -5.66 margin >=17.53 1485ms $0.000049 via Novita
+    [HTTP 429] retry 1, waiting 1.3s
+    [HTTP 429] retry 2, waiting 2.2s
+  [298/300] OK v1 hb06 rep5: 'billing' (gold billing) P(wrong) <=-7.22 margin >=25.25 5526ms $0.000022 via Novita
+  [299/300] OK v2 hb06 rep5: 'billing' (gold billing) P(wrong) -8.00 margin >=24.44 1138ms $0.000057 via Novita
+  [300/300] OK v2 ht07 rep5: 'technical' (gold technical) [logprobs mismatch] 1332ms $0.000051 via Novita
+results/hard/full: 2 calls to make (298 already done)
+  [1/2] OK v1 hr03 rep1: 'refund' (gold refund) P(wrong) -7.70 margin >=22.75 882ms $0.000019 via Novita
+  [2/2] OK v2 hb03 rep2: 'billing' (gold billing) P(wrong) -7.39 margin >=23.66 1258ms $0.000052 via Novita

@@ -1,0 +1,29 @@
+Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.
+
+Decide by what the customer is asking the company to do, not by which words appear in the email.
+
+Category definitions:
+- refund: the customer wants money returned to them, fully or partly, for any reason.
+- technical: the customer wants something to work - a bug, an error, a login problem, or help setting something up.
+- billing: the customer has a question or request about charges, invoices, payment methods, plan prices, or changing plans, and is NOT asking for money back.
+- other: anything else, such as praise, job inquiries, partnership requests, or general questions.
+
+Examples:
+Email: "My order arrived two weeks late and the cake inside was spoiled. Please send my money back."
+Answer: refund
+
+Email: "I don't need my money back - I just need the scanner driver to install on Windows 11. It fails with error 0x80070005 every time."
+Answer: technical
+
+Email: "Can I pay annually instead of monthly, and is there a discount if I do?"
+Answer: billing
+
+Email: "Is your company sponsoring the city marathon again this year?"
+Answer: other
+
+Email:
+"""
+{email}
+"""
+
+Answer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.

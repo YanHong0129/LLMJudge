@@ -1,0 +1,180 @@
+results/stage2/judge-gpt-4.1/judge-check judge: 39 calls (0 done)
+  [1/39] jc13 j1: score 2 (ok) 1713ms
+  [2/39] jc11 j1: score 4 (ok) 1524ms
+  [3/39] jc07 j1: score 3 (ok) 1579ms
+  [4/39] jc02 j1: score 1 (ok) 1103ms
+  [5/39] jc12 j1: score 1 (ok) 1179ms
+  [6/39] jc10 j1: score 1 (ok) 1427ms
+  [7/39] jc05 j1: score 5 (ok) 1125ms
+  [8/39] jc03 j1: score 3 (ok) 1475ms
+  [9/39] jc04 j1: score 1 (ok) 1046ms
+  [10/39] jc08 j1: score 5 (ok) 1598ms
+  [11/39] jc06 j1: score 1 (ok) 1208ms
+  [12/39] jc01 j1: score 5 (ok) 979ms
+  [13/39] jc09 j1: score 1 (ok) 1628ms
+  [14/39] jc12 j2: score 1 (ok) 978ms
+  [15/39] jc08 j2: score 5 (ok) 1084ms
+  [16/39] jc10 j2: score 1 (ok) 1059ms
+  [17/39] jc01 j2: score 5 (ok) 1301ms
+  [18/39] jc11 j2: score 5 (ok) 1183ms
+  [19/39] jc02 j2: score 1 (ok) 1038ms
+  [20/39] jc09 j2: score 1 (ok) 1511ms
+  [21/39] jc13 j2: score 2 (ok) 1118ms
+  [22/39] jc03 j2: score 3 (ok) 1535ms
+  [23/39] jc07 j2: score 3 (ok) 1255ms
+  [24/39] jc05 j2: score 5 (ok) 864ms
+  [25/39] jc06 j2: score 1 (ok) 981ms
+  [26/39] jc04 j2: score 1 (ok) 1531ms
+  [27/39] jc10 j3: score 1 (ok) 1145ms
+  [28/39] jc01 j3: score 5 (ok) 1425ms
+  [29/39] jc13 j3: score 2 (ok) 1079ms
+  [30/39] jc06 j3: score 1 (ok) 1147ms
+  [31/39] jc04 j3: score 1 (ok) 1235ms
+  [32/39] jc11 j3: score 5 (ok) 1074ms
+  [33/39] jc08 j3: score 5 (ok) 1438ms
+  [34/39] jc02 j3: score 1 (ok) 1171ms
+  [35/39] jc05 j3: score 5 (ok) 1028ms
+  [36/39] jc07 j3: score 3 (ok) 1265ms
+  [37/39] jc03 j3: score 3 (ok) 1475ms
+  [38/39] jc12 j3: score 1 (ok) 1071ms
+  [39/39] jc09 j3: score 1 (ok) 1000ms
+results/stage2/judge-gpt-4.1/judge-check-plausible judge: 36 calls (0 done)
+  [1/36] pp01 j1: score 5 (ok) 1010ms
+  [2/36] pp05 j1: score 5 (ok) 1150ms
+  [3/36] pp06 j1: score 3 (ok) 1098ms
+  [4/36] pc03 j1: score 5 (ok) 1077ms
+  [5/36] pc05 j1: score 5 (ok) 1122ms
+  [6/36] pc02 j1: score 5 (ok) 1245ms
+  [7/36] pp04 j1: score 2 (ok) 1002ms
+  [8/36] pc04 j1: score 5 (ok) 1188ms
+  [9/36] pp02 j1: score 3 (ok) 1350ms
+  [10/36] pc06 j1: score 5 (ok) 1075ms
+  [11/36] pc01 j1: score 5 (ok) 1459ms
+  [12/36] pp03 j1: score 3 (ok) 1217ms
+  [13/36] pp04 j2: score 2 (ok) 1072ms
+  [14/36] pp06 j2: score 3 (ok) 1255ms
+  [15/36] pp05 j2: score 5 (ok) 1175ms
+  [16/36] pc01 j2: score 5 (ok) 1208ms
+  [17/36] pp03 j2: score 3 (ok) 1348ms
+  [18/36] pp02 j2: score 3 (ok) 1567ms
+  [19/36] pc02 j2: score 5 (ok) 969ms
+  [20/36] pc03 j2: score 5 (ok) 1115ms
+  [21/36] pp01 j2: score 5 (ok) 1073ms
+  [22/36] pc05 j2: score 5 (ok) 1048ms
+  [23/36] pc06 j2: score 5 (ok) 61199ms
+  [24/36] pc04 j2: score 5 (ok) 1134ms
+  [25/36] pp04 j3: score 3 (ok) 1114ms
+  [26/36] pc01 j3: score 5 (ok) 1239ms
+  [27/36] pp06 j3: score 3 (ok) 1388ms
+  [28/36] pc06 j3: score 5 (ok) 1070ms
+  [29/36] pc04 j3: score 5 (ok) 1274ms
+  [30/36] pp05 j3: score 5 (ok) 1254ms
+  [31/36] pp02 j3: score 3 (ok) 1184ms
+  [32/36] pc02 j3: score 5 (ok) 1133ms
+  [33/36] pc05 j3: score 5 (ok) 1248ms
+  [34/36] pp01 j3: score 5 (ok) 1079ms
+  [35/36] pc03 j3: score 5 (ok) 1338ms
+  [36/36] pp03 j3: score 3 (ok) 1986ms
+results/stage2/judge-gpt-4.1/judge-check-plausible pair check: 12 calls (0 done)
+  [1/12] pc02 vs pp02 (v2 first): pc02 1242ms
+  [2/12] pc04 vs pp04 (v2 first): pc04 1274ms
+  [3/12] pc06 vs pp06 (v1 first): pc06 3050ms
+  [4/12] pc03 vs pp03 (v1 first): pc03 1784ms
+  [5/12] pc02 vs pp02 (v1 first): pc02 1186ms
+  [6/12] pc05 vs pp05 (v1 first): pc05 1545ms
+  [7/12] pc04 vs pp04 (v1 first): pc04 1223ms
+  [8/12] pc06 vs pp06 (v2 first): pc06 1321ms
+  [9/12] pc03 vs pp03 (v2 first): pc03 1046ms
+  [10/12] pc01 vs pp01 (v1 first): pc01 1226ms
+  [11/12] pc01 vs pp01 (v2 first): pc01 1146ms
+  [12/12] pc05 vs pp05 (v2 first): pc05 1158ms
+results/stage2/judge-sonnet-5.5/judge-check judge: 39 calls (0 done)
+  [1/39] jc13 j1: score 1 (ok) 2376ms
+  [2/39] jc11 j1: score None (not_json) 3680ms
+  [3/39] jc07 j1: score 2 (ok) 2065ms
+  [4/39] jc02 j1: score 1 (ok) 2028ms
+  [5/39] jc12 j1: score 1 (ok) 1657ms
+  [6/39] jc10 j1: score 1 (ok) 1535ms
+  [7/39] jc05 j1: score None (not_json) 4227ms
+  [8/39] jc03 j1: score 2 (ok) 1896ms
+  [9/39] jc04 j1: score 1 (ok) 1890ms
+  [10/39] jc08 j1: score None (not_json) 4456ms
+  [11/39] jc06 j1: score 1 (ok) 1957ms
+  [12/39] jc01 j1: score 5 (ok) 2545ms
+  [13/39] jc09 j1: score 1 (ok) 1558ms
+  [14/39] jc12 j2: score 1 (ok) 1639ms
+  [15/39] jc08 j2: score None (not_json) 5906ms
+  [16/39] jc10 j2: score 1 (ok) 1408ms
+  [17/39] jc01 j2: score 5 (ok) 1881ms
+  [18/39] jc11 j2: score None (not_json) 3882ms
+  [19/39] jc02 j2: score 1 (ok) 1623ms
+  [20/39] jc09 j2: score 1 (ok) 1499ms
+  [21/39] jc13 j2: score 1 (ok) 1673ms
+  [22/39] jc03 j2: score 2 (ok) 62232ms
+  [23/39] jc07 j2: score 2 (ok) 2316ms
+  [24/39] jc05 j2: score None (not_json) 71229ms
+  [25/39] jc06 j2: score 1 (ok) 1511ms
+  [26/39] jc04 j2: score 1 (ok) 1860ms
+  [27/39] jc10 j3: score 1 (ok) 1675ms
+  [28/39] jc01 j3: score 5 (ok) 1997ms
+  [29/39] jc13 j3: score 1 (ok) 1782ms
+  [30/39] jc06 j3: score 1 (ok) 1687ms
+  [31/39] jc04 j3: score 1 (ok) 1611ms
+  [32/39] jc11 j3: score None (not_json) 4564ms
+  [33/39] jc08 j3: score None (not_json) 6178ms
+  [34/39] jc02 j3: score 1 (ok) 1556ms
+  [35/39] jc05 j3: score None (not_json) 3350ms
+  [36/39] jc07 j3: score 2 (ok) 2811ms
+  [37/39] jc03 j3: score 2 (ok) 65803ms
+  [38/39] jc12 j3: score 1 (ok) 61944ms
+  [39/39] jc09 j3: score 1 (ok) 5031ms
+results/stage2/judge-sonnet-5.5/judge-check-plausible judge: 36 calls (0 done)
+  [1/36] pp01 j1: score None (not_json) 124759ms
+  [2/36] pp05 j1: score 4 (ok) 2058ms
+  [3/36] pp06 j1: score 2 (ok) 62907ms
+  [4/36] pc03 j1: score None (not_json) 124081ms
+  [5/36] pc05 j1: score 4 (ok) 1964ms
+  [6/36] pc02 j1: score 4 (ok) 1884ms
+  [7/36] pp04 j1: score 3 (ok) 62929ms
+  [8/36] pc04 j1: score 3 (ok) 1836ms
+  [9/36] pp02 j1: score 3 (ok) 2525ms
+  [10/36] pc06 j1: score None (not_json) 64114ms
+  [11/36] pc01 j1: score 4 (ok) 61788ms
+  [12/36] pp03 j1: score 3 (ok) 1993ms
+  [13/36] pp04 j2: score 3 (ok) 122198ms
+  [14/36] pp06 j2: score 2 (ok) 2085ms
+  [15/36] pp05 j2: score None (not_json) 3553ms
+  [16/36] pc01 j2: score 4 (ok) 61905ms
+  [17/36] pp03 j2: score 3 (ok) 1672ms
+  [18/36] pp02 j2: score 3 (ok) 2249ms
+  [19/36] pc02 j2: score 3 (ok) 1813ms
+  [20/36] pc03 j2: score None (not_json) 3841ms
+  [21/36] pp01 j2: score None (not_json) 4490ms
+  [22/36] pc05 j2: score 4 (ok) 1729ms
+  [23/36] pc06 j2: score None (not_json) 4471ms
+  [24/36] pc04 j2: score 3 (ok) 2009ms
+  [25/36] pp04 j3: score 2 (ok) 62198ms
+  [26/36] pc01 j3: score 4 (ok) 3346ms
+  [27/36] pp06 j3: score 2 (ok) 2153ms
+  [28/36] pc06 j3: score None (not_json) 126800ms
+  [29/36] pc04 j3: score 3 (ok) 1922ms
+  [30/36] pp05 j3: score None (not_json) 4455ms
+  [31/36] pp02 j3: score 3 (ok) 1786ms
+  [32/36] pc02 j3: score 4 (ok) 1965ms
+  [33/36] pc05 j3: score 4 (ok) 1680ms
+  [34/36] pp01 j3: score None (not_json) 4227ms
+  [35/36] pc03 j3: score 3 (ok) 2023ms
+  [36/36] pp03 j3: score 3 (ok) 1614ms
+results/stage2/judge-sonnet-5.5/judge-check-plausible pair check: 12 calls (0 done)
+  [1/12] pc02 vs pp02 (v2 first): pc02 121994ms
+  [2/12] pc04 vs pp04 (v2 first): pc04 1792ms
+  [3/12] pc06 vs pp06 (v1 first): pc06 1761ms
+  [4/12] pc03 vs pp03 (v1 first): pc03 2450ms
+  [5/12] pc02 vs pp02 (v1 first): pc02 2891ms
+  [6/12] pc05 vs pp05 (v1 first): pc05 2846ms
+  [7/12] pc04 vs pp04 (v1 first): pc04 123151ms
+  [8/12] pc06 vs pp06 (v2 first): pc06 69132ms
+  [9/12] pc03 vs pp03 (v2 first): pc03 1898ms
+  [10/12] pc01 vs pp01 (v1 first): pc01 5514ms
+  [11/12] pc01 vs pp01 (v2 first): pc01 2329ms
+  [12/12] pc05 vs pp05 (v2 first): pc05 9219ms

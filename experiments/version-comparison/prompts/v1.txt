@@ -1,0 +1,8 @@
+Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.
+
+Email:
+"""
+{email}
+"""
+
+Answer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.

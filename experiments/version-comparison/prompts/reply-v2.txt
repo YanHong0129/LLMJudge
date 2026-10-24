@@ -1,0 +1,15 @@
+Write a reply to the customer support email below, as a member of the company's support team.
+
+Guidelines:
+- First work out what the customer is actually asking the company to do, and address that request directly.
+- If the email mentions other matters, acknowledge them briefly, but do not let them replace the main request.
+- Say clearly what will happen next.
+- Do not promise anything the company may not be able to do, such as a specific amount, date or outcome. Say you will check or pass the request on instead.
+- Keep the reply under 150 words, polite and plain.
+
+Email:
+"""
+{email}
+"""
+
+Write only the reply email, starting with the greeting.

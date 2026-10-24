@@ -1,0 +1,34 @@
+results/stage2/judge-gpt-4.1/pilot generate: 6 calls (0 done)
+  [1/6] reply-v1 t06 rep1: 169 words, stop 134309ms
+  [2/6] reply-v1 o05 rep1: 76 words, stop 6676ms
+  [3/6] reply-v1 r05 rep1: 133 words, stop 11156ms
+  [4/6] reply-v2 t06 rep1: 95 words, stop 4822ms
+  [5/6] reply-v2 o05 rep1: 80 words, stop 4733ms
+  [6/6] reply-v2 r05 rep1: 81 words, stop 5569ms
+results/stage2/judge-gpt-4.1/pilot judge: 18 calls (0 done)
+  [1/18] reply-v2 o05 1 j1: score 5 (ok) 61327ms
+  [2/18] reply-v2 t06 1 j1: score 5 (ok) 1059ms
+  [3/18] reply-v1 r05 1 j1: score 5 (ok) 61747ms
+  [4/18] reply-v1 t06 1 j1: score 5 (ok) 61299ms
+  [5/18] reply-v1 o05 1 j1: score 5 (ok) 1047ms
+  [6/18] reply-v2 r05 1 j1: score 5 (ok) 1134ms
+  [7/18] reply-v2 o05 1 j2: score 5 (ok) 61589ms
+  [8/18] reply-v1 o05 1 j2: score 5 (ok) 1192ms
+  [9/18] reply-v2 t06 1 j2: score 5 (ok) 1049ms
+  [10/18] reply-v2 r05 1 j2: score 5 (ok) 61563ms
+  [11/18] reply-v1 t06 1 j2: score 5 (ok) 121170ms
+  [12/18] reply-v1 r05 1 j2: score 5 (ok) 61273ms
+  [13/18] reply-v1 o05 1 j3: score 5 (ok) 1012ms
+  [14/18] reply-v2 t06 1 j3: score 5 (ok) 1044ms
+  [15/18] reply-v1 t06 1 j3: score 5 (ok) 1024ms
+  [16/18] reply-v2 o05 1 j3: score 5 (ok) 61271ms
+  [17/18] reply-v1 r05 1 j3: score 5 (ok) 1067ms
+  [18/18] reply-v2 r05 1 j3: score 5 (ok) 1020ms
+results/stage2/judge-gpt-4.1/pilot generate: 0 calls (6 done)
+results/stage2/judge-gpt-4.1/pilot pair: 6 calls (0 done)
+  [1/6] r05 rep1 (v1 first): picked A = reply-v1 121415ms
+  [2/6] r05 rep1 (v2 first): picked B = reply-v1 1324ms
+  [3/6] o05 rep1 (v2 first): picked B = reply-v1 1069ms
+  [4/6] t06 rep1 (v2 first): picked B = reply-v1 999ms
+  [5/6] o05 rep1 (v1 first): picked A = reply-v1 61738ms
+  [6/6] t06 rep1 (v1 first): picked B = reply-v2 1088ms

@@ -1,0 +1,46 @@
+{
+  "generator": {
+    "model": "google/gemma-4-31b-it",
+    "provider": {
+      "order": [
+        "novita"
+      ],
+      "allow_fallbacks": false,
+      "quantizations": [
+        "bf16"
+      ]
+    },
+    "temperature": 0.7,
+    "max_tokens": 400
+  },
+  "judge": {
+    "model": "openai/gpt-4.1",
+    "provider": {
+      "order": [
+        "openai"
+      ],
+      "allow_fallbacks": false
+    },
+    "temperature": 0,
+    "max_tokens": 200
+  },
+  "versions": [
+    "reply-v1",
+    "reply-v2"
+  ],
+  "judge_prompt": "judge",
+  "repeats": 5,
+  "judge_repeats": 3,
+  "order_seed": 20261022,
+  "cases_file": "cases.jsonl",
+  "check_file": "judge_check.jsonl",
+  "results_dir": "results/stage2/judge-gpt-4.1",
+  "pilot": {
+    "case_ids": [
+      "r05",
+      "t06",
+      "o05"
+    ],
+    "repeats": 1
+  }
+}

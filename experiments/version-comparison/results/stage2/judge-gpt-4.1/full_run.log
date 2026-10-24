@@ -1,0 +1,1518 @@
+results/stage2/judge-gpt-4.1/full generate: 300 calls (0 done)
+  [1/300] reply-v2 t05 rep1: 103 words, stop 2000ms
+  [2/300] reply-v2 t06 rep1: 97 words, stop 62137ms
+  [3/300] reply-v2 r08 rep1: 75 words, stop 1501ms
+  [4/300] reply-v2 r04 rep1: 89 words, stop 1624ms
+  [5/300] reply-v1 o07 rep1: 56 words, stop 1542ms
+  [6/300] reply-v2 t03 rep1: 79 words, stop 61865ms
+  [7/300] reply-v1 b07 rep1: 107 words, stop 1898ms
+  [8/300] reply-v2 r03 rep1: 61 words, stop 1792ms
+  [9/300] reply-v2 b03 rep1: 73 words, stop 1584ms
+  [10/300] reply-v2 o03 rep1: 76 words, stop 1401ms
+  [11/300] reply-v1 b05 rep1: 67 words, stop 63592ms
+  [12/300] reply-v2 o01 rep1: 48 words, stop 144644ms
+  [13/300] reply-v2 b05 rep1: 83 words, stop 80681ms
+  [14/300] reply-v1 b06 rep1: 92 words, stop 62108ms
+    [HTTP 429] retry 1, waiting 1.9s
+  [15/300] reply-v2 r01 rep1: 79 words, stop 184585ms
+  [16/300] reply-v1 t01 rep1: 143 words, stop 2650ms
+  [17/300] reply-v2 o07 rep1: 70 words, stop 2147ms
+  [18/300] reply-v1 o03 rep1: 102 words, stop 2932ms
+  [19/300] reply-v1 r03 rep1: 76 words, stop 5735ms
+  [20/300] reply-v1 t06 rep1: 116 words, stop 62651ms
+  [21/300] reply-v2 o05 rep1: 76 words, stop 1840ms
+  [22/300] reply-v2 r07 rep1: 81 words, stop 1739ms
+  [23/300] reply-v1 r02 rep1: 107 words, stop 2434ms
+  [24/300] reply-v2 b07 rep1: 91 words, stop 1715ms
+  [25/300] reply-v1 o05 rep1: 83 words, stop 1846ms
+  [26/300] reply-v2 b04 rep1: 86 words, stop 62286ms
+  [27/300] reply-v2 b01 rep1: 69 words, stop 99469ms
+  [28/300] reply-v2 t01 rep1: 79 words, stop 7154ms
+  [29/300] reply-v1 t07 rep1: 215 words, stop 27480ms
+    [HTTP 429] retry 1, waiting 1.8s
+  [30/300] reply-v2 o02 rep1: 64 words, stop 10246ms
+    [HTTP 429] retry 1, waiting 1.9s
+    [HTTP 429] retry 2, waiting 2.2s
+  [31/300] reply-v1 r01 rep1: 78 words, stop 25285ms
+  [32/300] reply-v2 b06 rep1: 82 words, stop 8651ms
+    [HTTP 429] retry 1, waiting 1.7s
+  [33/300] reply-v1 t04 rep1: 195 words, stop 48033ms
+  [34/300] reply-v2 t07 rep1: 108 words, stop 25703ms
+    [HTTP 429] retry 1, waiting 1.9s
+  [35/300] reply-v1 o04 rep1: 60 words, stop 10476ms
+  [36/300] reply-v1 r05 rep1: 161 words, stop 29295ms
+  [37/300] reply-v2 t04 rep1: 96 words, stop 63295ms
+    [HTTP 429] retry 1, waiting 1.4s
+  [38/300] reply-v1 r06 rep1: 91 words, stop 6739ms
+    [HTTP 429] retry 1, waiting 1.8s
+  [39/300] reply-v1 t03 rep1: 82 words, stop 69519ms
+  [40/300] reply-v1 t05 rep1: 151 words, stop 3218ms
+  [41/300] reply-v2 t02 rep1: 78 words, stop 94697ms
+  [42/300] reply-v1 b01 rep1: 49 words, stop 15598ms
+  [43/300] reply-v1 b02 rep1: 87 words, stop 11539ms
+  [44/300] reply-v2 r06 rep1: 96 words, stop 3171ms
+  [45/300] reply-v1 t02 rep1: 82 words, stop 2248ms
+  [46/300] reply-v1 b04 rep1: 117 words, stop 2222ms
+  [47/300] reply-v2 o06 rep1: 81 words, stop 1730ms
+  [48/300] reply-v2 t08 rep1: 83 words, stop 2404ms
+  [49/300] reply-v1 b03 rep1: 97 words, stop 62885ms
+  [50/300] reply-v1 o01 rep1: 69 words, stop 2355ms
+  [51/300] reply-v1 t08 rep1: 162 words, stop 4610ms
+  [52/300] reply-v1 r08 rep1: 109 words, stop 4246ms
+  [53/300] reply-v2 r05 rep1: 83 words, stop 1609ms
+  [54/300] reply-v1 r04 rep1: 84 words, stop 2520ms
+  [55/300] reply-v1 r07 rep1: 96 words, stop 121924ms
+  [56/300] reply-v2 r02 rep1: 74 words, stop 1437ms
+  [57/300] reply-v1 o02 rep1: 70 words, stop 2005ms
+  [58/300] reply-v2 b02 rep1: 63 words, stop 61776ms
+  [59/300] reply-v2 o04 rep1: 46 words, stop 1239ms
+  [60/300] reply-v1 o06 rep1: 76 words, stop 2428ms
+  [61/300] reply-v2 b04 rep2: 75 words, stop 122352ms
+  [62/300] reply-v1 t04 rep2: 205 words, stop 3657ms
+  [63/300] reply-v1 r07 rep2: 91 words, stop 2166ms
+  [64/300] reply-v1 r05 rep2: 149 words, stop 2425ms
+  [65/300] reply-v1 t07 rep2: 209 words, stop 3027ms
+  [66/300] reply-v1 o05 rep2: 77 words, stop 1505ms
+  [67/300] reply-v1 r02 rep2: 106 words, stop 62074ms
+  [68/300] reply-v2 b01 rep2: 72 words, stop 1630ms
+  [69/300] reply-v2 o01 rep2: 44 words, stop 1270ms
+  [70/300] reply-v2 o02 rep2: 71 words, stop 11576ms
+  [71/300] reply-v1 r03 rep2: 72 words, stop 62138ms
+  [72/300] reply-v2 b03 rep2: 82 words, stop 62274ms
+  [73/300] reply-v2 t07 rep2: 100 words, stop 62151ms
+  [74/300] reply-v1 t05 rep2: 158 words, stop 2430ms
+  [75/300] reply-v1 b02 rep2: 93 words, stop 1916ms
+  [76/300] reply-v1 b04 rep2: 124 words, stop 71286ms
+  [77/300] reply-v1 r01 rep2: 78 words, stop 11646ms
+  [78/300] reply-v2 t05 rep2: 97 words, stop 7707ms
+  [79/300] reply-v1 o06 rep2: 61 words, stop 121941ms
+  [80/300] reply-v2 b06 rep2: 91 words, stop 2244ms
+  [81/300] reply-v1 b06 rep2: 94 words, stop 2192ms
+  [82/300] reply-v1 b07 rep2: 115 words, stop 2473ms
+  [83/300] reply-v1 t03 rep2: 84 words, stop 1729ms
+  [84/300] reply-v2 r02 rep2: 74 words, stop 1456ms
+  [85/300] reply-v2 r05 rep2: 85 words, stop 1895ms
+  [86/300] reply-v2 o03 rep2: 83 words, stop 1570ms
+  [87/300] reply-v2 r08 rep2: 79 words, stop 122114ms
+  [88/300] reply-v2 t08 rep2: 86 words, stop 1538ms
+  [89/300] reply-v1 o01 rep2: 73 words, stop 1373ms
+  [90/300] reply-v1 t08 rep2: 203 words, stop 3091ms
+  [91/300] reply-v2 b05 rep2: 87 words, stop 1906ms
+  [92/300] reply-v2 t03 rep2: 79 words, stop 1606ms
+  [93/300] reply-v1 r04 rep2: 102 words, stop 62503ms
+  [94/300] reply-v2 r04 rep2: 84 words, stop 1930ms
+  [95/300] reply-v2 o05 rep2: 79 words, stop 2342ms
+  [96/300] reply-v2 t02 rep2: 79 words, stop 1624ms
+  [97/300] reply-v2 t01 rep2: 79 words, stop 3792ms
+  [98/300] reply-v2 o06 rep2: 73 words, stop 66318ms
+  [99/300] reply-v1 t01 rep2: 167 words, stop 13230ms
+  [100/300] reply-v1 o03 rep2: 117 words, stop 8644ms
+  [101/300] reply-v2 r03 rep2: 60 words, stop 7962ms
+  [102/300] reply-v2 t06 rep2: 76 words, stop 64284ms
+  [103/300] reply-v1 b01 rep2: 42 words, stop 11243ms
+  [104/300] reply-v1 r08 rep2: 96 words, stop 11704ms
+  [105/300] reply-v1 b05 rep2: 92 words, stop 27024ms
+  [106/300] reply-v1 r06 rep2: 102 words, stop 16696ms
+  [107/300] reply-v1 o02 rep2: 70 words, stop 6620ms
+  [108/300] reply-v2 t04 rep2: 106 words, stop 8166ms
+  [109/300] reply-v1 o07 rep2: 54 words, stop 3778ms
+  [110/300] reply-v2 b07 rep2: 92 words, stop 1986ms
+  [111/300] reply-v1 o04 rep2: 61 words, stop 1545ms
+  [112/300] reply-v1 t06 rep2: 147 words, stop 62654ms
+  [113/300] reply-v1 t02 rep2: 157 words, stop 2969ms
+  [114/300] reply-v2 o04 rep2: 46 words, stop 1890ms
+  [115/300] reply-v2 r07 rep2: 85 words, stop 1803ms
+  [116/300] reply-v2 o07 rep2: 71 words, stop 1552ms
+  [117/300] reply-v1 b03 rep2: 107 words, stop 1969ms
+  [118/300] reply-v2 b02 rep2: 62 words, stop 1361ms
+  [119/300] reply-v2 r01 rep2: 73 words, stop 1427ms
+  [120/300] reply-v2 r06 rep2: 89 words, stop 1861ms
+  [121/300] reply-v2 r05 rep3: 88 words, stop 3509ms
+  [122/300] reply-v2 b05 rep3: 82 words, stop 1827ms
+  [123/300] reply-v2 t05 rep3: 85 words, stop 1706ms
+  [124/300] reply-v1 b04 rep3: 133 words, stop 62429ms
+  [125/300] reply-v1 b05 rep3: 80 words, stop 1550ms
+  [126/300] reply-v2 o02 rep3: 68 words, stop 1333ms
+  [127/300] reply-v2 b03 rep3: 77 words, stop 1539ms
+  [128/300] reply-v2 t07 rep3: 104 words, stop 11396ms
+  [129/300] reply-v2 b01 rep3: 68 words, stop 66240ms
+  [130/300] reply-v1 t04 rep3: 184 words, stop 17715ms
+  [131/300] reply-v2 b02 rep3: 63 words, stop 6189ms
+  [132/300] reply-v2 b06 rep3: 86 words, stop 124302ms
+  [133/300] reply-v1 b07 rep3: 103 words, stop 2838ms
+  [134/300] reply-v2 t02 rep3: 76 words, stop 2776ms
+  [135/300] reply-v1 o06 rep3: 64 words, stop 62906ms
+  [136/300] reply-v1 t07 rep3: 215 words, stop 5562ms
+  [137/300] reply-v2 o07 rep3: 69 words, stop 62089ms
+  [138/300] reply-v1 o04 rep3: 63 words, stop 1979ms
+  [139/300] reply-v2 t03 rep3: 72 words, stop 4607ms
+  [140/300] reply-v1 o07 rep3: 54 words, stop 2214ms
+  [141/300] reply-v1 b02 rep3: 102 words, stop 4509ms
+  [142/300] reply-v1 r01 rep3: 78 words, stop 5376ms
+  [143/300] reply-v1 o03 rep3: 112 words, stop 3055ms
+  [144/300] reply-v2 o01 rep3: 52 words, stop 2142ms
+  [145/300] reply-v1 b03 rep3: 99 words, stop 4451ms
+  [146/300] reply-v1 b06 rep3: 89 words, stop 63904ms
+  [147/300] reply-v2 r01 rep3: 66 words, stop 3821ms
+  [148/300] reply-v2 t04 rep3: 76 words, stop 125253ms
+  [149/300] reply-v1 t02 rep3: 78 words, stop 65895ms
+  [150/300] reply-v2 t01 rep3: 78 words, stop 3005ms
+  [151/300] reply-v1 t06 rep3: 127 words, stop 5314ms
+  [152/300] reply-v1 t08 rep3: 155 words, stop 6685ms
+  [153/300] reply-v2 r02 rep3: 75 words, stop 2688ms
+  [154/300] reply-v1 r07 rep3: 97 words, stop 68610ms
+  [155/300] reply-v1 t03 rep3: 73 words, stop 4248ms
+  [156/300] reply-v1 b01 rep3: 42 words, stop 64371ms
+  [157/300] reply-v1 r05 rep3: 131 words, stop 127461ms
+  [158/300] reply-v2 r03 rep3: 59 words, stop 3914ms
+  [159/300] reply-v2 b04 rep3: 76 words, stop 5679ms
+  [160/300] reply-v2 o05 rep3: 67 words, stop 61700ms
+  [161/300] reply-v1 r02 rep3: 100 words, stop 2470ms
+  [162/300] reply-v2 r06 rep3: 81 words, stop 2360ms
+  [163/300] reply-v2 o06 rep3: 55 words, stop 61540ms
+  [164/300] reply-v2 t08 rep3: 86 words, stop 1491ms
+  [165/300] reply-v1 t01 rep3: 144 words, stop 62714ms
+  [166/300] reply-v1 r04 rep3: 109 words, stop 2278ms
+  [167/300] reply-v1 o01 rep3: timeout 60060ms
+  [168/300] reply-v2 b07 rep3: 81 words, stop 7032ms
+  [169/300] reply-v2 r04 rep3: 94 words, stop 10356ms
+  [170/300] reply-v1 r06 rep3: 95 words, stop 71832ms
+  [171/300] reply-v2 r07 rep3: 77 words, stop 67195ms
+  [172/300] reply-v1 r08 rep3: 111 words, stop 68060ms
+  [173/300] reply-v1 o02 rep3: 70 words, stop 37994ms
+  [174/300] reply-v1 t05 rep3: 158 words, stop 68368ms
+  [175/300] reply-v2 o04 rep3: 46 words, stop 1710ms
+  [176/300] reply-v2 r08 rep3: 77 words, stop 3307ms
+  [177/300] reply-v2 t06 rep3: 95 words, stop 130639ms
+  [178/300] reply-v1 o05 rep3: 108 words, stop 78830ms
+  [179/300] reply-v1 r03 rep3: 76 words, stop 1808ms
+    [HTTP 429] retry 1, waiting 1.3s
+  [180/300] reply-v2 o03 rep3: 81 words, stop 63512ms
+  [181/300] reply-v1 t08 rep4: 131 words, stop 2396ms
+  [182/300] reply-v2 t02 rep4: 76 words, stop 1533ms
+    [HTTP 429] retry 1, waiting 1.9s
+  [183/300] reply-v2 o07 rep4: 71 words, stop 3555ms
+  [184/300] reply-v1 t04 rep4: 194 words, stop 3066ms
+  [185/300] reply-v1 r08 rep4: 99 words, stop 124486ms
+  [186/300] reply-v1 b03 rep4: 89 words, stop 1712ms
+  [187/300] reply-v1 t02 rep4: 122 words, stop 2354ms
+  [188/300] reply-v2 t01 rep4: 72 words, stop 3050ms
+  [189/300] reply-v1 o05 rep4: 78 words, stop 2169ms
+  [190/300] reply-v2 r06 rep4: 78 words, stop 65735ms
+  [191/300] reply-v1 t03 rep4: 71 words, stop 76238ms
+  [192/300] reply-v2 r08 rep4: 78 words, stop 1683ms
+  [193/300] reply-v1 r01 rep4: 79 words, stop 1818ms
+  [194/300] reply-v2 t03 rep4: 78 words, stop 1858ms
+  [195/300] reply-v1 r03 rep4: 76 words, stop 2107ms
+  [196/300] reply-v2 b06 rep4: 84 words, stop 1855ms
+  [197/300] reply-v1 b02 rep4: 107 words, stop 2336ms
+  [198/300] reply-v2 b05 rep4: 91 words, stop 62281ms
+  [199/300] reply-v2 r01 rep4: 85 words, stop 5793ms
+  [200/300] reply-v2 t05 rep4: 94 words, stop 66592ms
+  [201/300] reply-v1 b01 rep4: 49 words, stop 1680ms
+  [202/300] reply-v2 r07 rep4: 82 words, stop 122840ms
+  [203/300] reply-v1 r04 rep4: 106 words, stop 2420ms
+  [204/300] reply-v2 t08 rep4: 95 words, stop 2205ms
+  [205/300] reply-v2 r03 rep4: 63 words, stop 1816ms
+  [206/300] reply-v2 o01 rep4: 75 words, stop 2241ms
+  [207/300] reply-v2 t06 rep4: 75 words, stop 1766ms
+  [208/300] reply-v2 b02 rep4: 62 words, stop 1798ms
+  [209/300] reply-v2 o06 rep4: 56 words, stop 1539ms
+  [210/300] reply-v1 t05 rep4: 169 words, stop 3257ms
+  [211/300] reply-v1 b06 rep4: 95 words, stop 63645ms
+  [212/300] reply-v2 b07 rep4: 86 words, stop 61946ms
+  [213/300] reply-v2 r05 rep4: 80 words, stop 65598ms
+  [214/300] reply-v1 o03 rep4: 116 words, stop 10919ms
+  [215/300] reply-v1 b04 rep4: 121 words, stop 3622ms
+  [216/300] reply-v1 b05 rep4: 84 words, stop 122958ms
+  [217/300] reply-v1 b07 rep4: 105 words, stop 5041ms
+  [218/300] reply-v2 o05 rep4: 98 words, stop 71416ms
+  [219/300] reply-v2 r02 rep4: 74 words, stop 8131ms
+  [220/300] reply-v1 r07 rep4: 93 words, stop 8779ms
+  [221/300] reply-v2 b04 rep4: 91 words, stop 9015ms
+  [222/300] reply-v1 r02 rep4: 106 words, stop 12281ms
+  [223/300] reply-v2 o03 rep4: 72 words, stop 17382ms
+  [224/300] reply-v1 r06 rep4: 107 words, stop 49283ms
+  [225/300] reply-v1 o01 rep4: 66 words, stop 5628ms
+  [226/300] reply-v2 r04 rep4: 90 words, stop 10927ms
+  [227/300] reply-v2 b01 rep4: 63 words, stop 7480ms
+  [228/300] reply-v1 r05 rep4: 144 words, stop 3517ms
+  [229/300] reply-v1 t01 rep4: 142 words, stop 4294ms
+  [230/300] reply-v2 b03 rep4: 73 words, stop 2067ms
+    [HTTP 429] retry 1, waiting 1.1s
+  [231/300] reply-v1 o07 rep4: 44 words, stop 64113ms
+    [HTTP 429] retry 1, waiting 1.3s
+    [HTTP 429] retry 2, waiting 2.6s
+  [232/300] reply-v1 t06 rep4: 123 words, stop 8655ms
+    [HTTP 429] retry 1, waiting 1.3s
+  [233/300] reply-v2 t07 rep4: 88 words, stop 67504ms
+  [234/300] reply-v1 o04 rep4: 62 words, stop 37766ms
+  [235/300] reply-v1 o02 rep4: 68 words, stop 62246ms
+  [236/300] reply-v2 t04 rep4: 110 words, stop 2330ms
+  [237/300] reply-v1 t07 rep4: 214 words, stop 11195ms
+  [238/300] reply-v2 o02 rep4: 57 words, stop 2460ms
+  [239/300] reply-v1 o06 rep4: 61 words, stop 1957ms
+  [240/300] reply-v2 o04 rep4: 46 words, stop 2182ms
+  [241/300] reply-v2 r03 rep5: 64 words, stop 1564ms
+  [242/300] reply-v2 b04 rep5: 89 words, stop 2290ms
+  [243/300] reply-v1 r06 rep5: 94 words, stop 2238ms
+  [244/300] reply-v2 t06 rep5: 96 words, stop 2699ms
+  [245/300] reply-v2 o06 rep5: 69 words, stop 62262ms
+  [246/300] reply-v2 b01 rep5: 66 words, stop 1840ms
+  [247/300] reply-v1 b02 rep5: 109 words, stop 62627ms
+  [248/300] reply-v2 o02 rep5: 66 words, stop 62129ms
+  [249/300] reply-v1 o06 rep5: 62 words, stop 2609ms
+  [250/300] reply-v2 b07 rep5: 81 words, stop 76219ms
+  [251/300] reply-v1 o07 rep5: 44 words, stop 3714ms
+  [252/300] reply-v2 r06 rep5: 84 words, stop 2061ms
+  [253/300] reply-v1 r05 rep5: 140 words, stop 2932ms
+  [254/300] reply-v1 r01 rep5: 79 words, stop 2783ms
+  [255/300] reply-v1 b07 rep5: 115 words, stop 3011ms
+  [256/300] reply-v2 o05 rep5: 86 words, stop 2469ms
+  [257/300] reply-v1 t02 rep5: 145 words, stop 4867ms
+  [258/300] reply-v1 t08 rep5: 145 words, stop 3824ms
+  [259/300] reply-v2 t05 rep5: 86 words, stop 2267ms
+  [260/300] reply-v1 o01 rep5: 66 words, stop 2044ms
+  [261/300] reply-v2 o03 rep5: 77 words, stop 5246ms
+  [262/300] reply-v2 t03 rep5: 69 words, stop 1942ms
+    [HTTP 429] retry 1, waiting 1.9s
+  [263/300] reply-v2 r01 rep5: 66 words, stop 64419ms
+    [HTTP 429] retry 1, waiting 1.4s
+    [HTTP 429] retry 2, waiting 2.9s
+  [264/300] reply-v2 o01 rep5: 46 words, stop 7136ms
+  [265/300] reply-v2 r02 rep5: 71 words, stop 2351ms
+  [266/300] reply-v1 o02 rep5: 70 words, stop 2628ms
+  [267/300] reply-v2 t02 rep5: 72 words, stop 62493ms
+  [268/300] reply-v1 o05 rep5: timeout 60882ms
+    [HTTP 429] retry 1, waiting 1.6s
+  [269/300] reply-v1 t04 rep5: 201 words, stop 8223ms
+  [270/300] reply-v2 r08 rep5: 80 words, stop 2470ms
+  [271/300] reply-v2 t01 rep5: 80 words, stop 3190ms
+  [272/300] reply-v1 b04 rep5: 136 words, stop 9368ms
+  [273/300] reply-v1 t05 rep5: 125 words, stop 3831ms
+  [274/300] reply-v2 r07 rep5: 85 words, stop 3442ms
+  [275/300] reply-v2 o04 rep5: 46 words, stop 1492ms
+  [276/300] reply-v1 t03 rep5: 76 words, stop 2872ms
+  [277/300] reply-v2 t08 rep5: 85 words, stop 3561ms
+  [278/300] reply-v2 b03 rep5: 75 words, stop 82168ms
+  [279/300] reply-v1 t06 rep5: 113 words, stop 5687ms
+  [280/300] reply-v1 b01 rep5: 42 words, stop 62748ms
+  [281/300] reply-v1 b06 rep5: 92 words, stop 3125ms
+  [282/300] reply-v1 o04 rep5: 61 words, stop 4853ms
+  [283/300] reply-v1 b03 rep5: 100 words, stop 2987ms
+  [284/300] reply-v2 t04 rep5: 104 words, stop 3488ms
+  [285/300] reply-v1 r08 rep5: 93 words, stop 4767ms
+  [286/300] reply-v2 r05 rep5: 74 words, stop 2958ms
+  [287/300] reply-v1 t01 rep5: 135 words, stop 64327ms
+  [288/300] reply-v1 r02 rep5: 106 words, stop 6597ms
+  [289/300] reply-v1 r07 rep5: 95 words, stop 5628ms
+  [290/300] reply-v2 b06 rep5: 84 words, stop 3630ms
+  [291/300] reply-v2 r04 rep5: 97 words, stop 6659ms
+  [292/300] reply-v1 o03 rep5: 120 words, stop 10532ms
+  [293/300] reply-v1 t07 rep5: 210 words, stop 67735ms
+  [294/300] reply-v1 r03 rep5: 77 words, stop 2875ms
+  [295/300] reply-v2 b02 rep5: 69 words, stop 3690ms
+  [296/300] reply-v1 r04 rep5: 108 words, stop 127155ms
+  [297/300] reply-v2 o07 rep5: 69 words, stop 72458ms
+  [298/300] reply-v1 b05 rep5: 80 words, stop 65185ms
+  [299/300] reply-v2 b05 rep5: 86 words, stop 2815ms
+  [300/300] reply-v2 t07 rep5: 105 words, stop 3277ms
+results/stage2/judge-gpt-4.1/full judge: 894 calls (0 done)
+  [1/894] reply-v1 b03 4 j1: score 5 (ok) 1196ms
+  [2/894] reply-v2 b04 4 j1: score 3 (ok) 1109ms
+  [3/894] reply-v2 b01 1 j1: score 5 (ok) 1034ms
+  [4/894] reply-v2 r04 3 j1: score 5 (ok) 2021ms
+  [5/894] reply-v1 t06 3 j1: score 5 (ok) 62053ms
+  [6/894] reply-v2 b05 4 j1: score 5 (ok) 1345ms
+  [7/894] reply-v2 t07 5 j1: score 4 (ok) 61577ms
+  [8/894] reply-v2 o01 1 j1: score 5 (ok) 61334ms
+  [9/894] reply-v1 t08 2 j1: score 5 (ok) 61323ms
+  [10/894] reply-v2 r08 5 j1: score 5 (ok) 1393ms
+  [11/894] reply-v2 o07 4 j1: score 5 (ok) 978ms
+  [12/894] reply-v1 t02 2 j1: score 5 (ok) 1211ms
+  [13/894] reply-v1 t03 1 j1: score 5 (ok) 1337ms
+  [14/894] reply-v1 t05 2 j1: score 5 (ok) 1123ms
+  [15/894] reply-v2 o07 2 j1: score 5 (ok) 1147ms
+  [16/894] reply-v2 r04 4 j1: score 5 (ok) 1102ms
+  [17/894] reply-v1 t03 3 j1: score 5 (ok) 1313ms
+  [18/894] reply-v1 b02 4 j1: score 5 (ok) 952ms
+  [19/894] reply-v2 t01 4 j1: score 5 (ok) 1198ms
+  [20/894] reply-v2 r02 4 j1: score 4 (ok) 1169ms
+  [21/894] reply-v2 o02 4 j1: score 3 (ok) 1258ms
+  [22/894] reply-v2 r06 5 j1: score 5 (ok) 1204ms
+  [23/894] reply-v2 r03 2 j1: score 5 (ok) 1234ms
+  [24/894] reply-v1 o05 4 j1: score 5 (ok) 2728ms
+  [25/894] reply-v2 r04 5 j1: score 5 (ok) 1010ms
+  [26/894] reply-v1 b01 2 j1: score 5 (ok) 61431ms
+  [27/894] reply-v1 o07 1 j1: score 5 (ok) 1213ms
+  [28/894] reply-v1 r07 5 j1: score 5 (ok) 1029ms
+  [29/894] reply-v1 b06 4 j1: score 3 (ok) 1264ms
+  [30/894] reply-v2 r01 2 j1: score 5 (ok) 1004ms
+  [31/894] reply-v1 r02 1 j1: score 5 (ok) 61855ms
+  [32/894] reply-v1 b03 5 j1: score 5 (ok) 1161ms
+  [33/894] reply-v2 o03 1 j1: score 5 (ok) 61686ms
+  [34/894] reply-v2 o05 5 j1: score 5 (ok) 1271ms
+  [35/894] reply-v1 b02 5 j1: score 5 (ok) 61246ms
+  [36/894] reply-v2 b06 5 j1: score 4 (ok) 1250ms
+  [37/894] reply-v2 t06 5 j1: score 5 (ok) 121388ms
+  [38/894] reply-v2 t08 4 j1: score 4 (ok) 985ms
+  [39/894] reply-v2 r07 2 j1: score 5 (ok) 1179ms
+  [40/894] reply-v2 b03 2 j1: score 5 (ok) 126327ms
+  [41/894] reply-v1 o03 5 j1: score 5 (ok) 1049ms
+  [42/894] reply-v1 b02 3 j1: score 5 (ok) 1043ms
+  [43/894] reply-v1 b06 5 j1: score 3 (ok) 61441ms
+  [44/894] reply-v2 o06 4 j1: score 5 (ok) 61523ms
+  [45/894] reply-v2 r06 2 j1: score 5 (ok) 1125ms
+  [46/894] reply-v2 o02 2 j1: score 4 (ok) 1127ms
+  [47/894] reply-v1 r05 3 j1: score 5 (ok) 1207ms
+  [48/894] reply-v2 b06 4 j1: score 3 (ok) 61452ms
+  [49/894] reply-v2 t03 3 j1: score 4 (ok) 1666ms
+  [50/894] reply-v2 r07 5 j1: score 5 (ok) 1345ms
+  [51/894] reply-v2 o04 1 j1: score 5 (ok) 121316ms
+  [52/894] reply-v2 o06 5 j1: score 4 (ok) 61530ms
+  [53/894] reply-v2 t08 1 j1: score 4 (ok) 1189ms
+  [54/894] reply-v1 r03 5 j1: score 5 (ok) 1104ms
+  [55/894] reply-v2 r02 1 j1: score 4 (ok) 61699ms
+  [56/894] reply-v1 o02 1 j1: score 5 (ok) 939ms
+  [57/894] reply-v2 o07 3 j1: score 5 (ok) 1154ms
+  [58/894] reply-v2 t04 4 j1: score 5 (ok) 61595ms
+  [59/894] reply-v1 o04 3 j1: score 5 (ok) 121837ms
+  [60/894] reply-v1 b06 3 j1: score 5 (ok) 61521ms
+  [61/894] reply-v2 r05 2 j1: score 5 (ok) 1080ms
+  [62/894] reply-v1 t02 3 j1: score 5 (ok) 121217ms
+  [63/894] reply-v2 o05 3 j1: score 5 (ok) 1050ms
+  [64/894] reply-v2 r02 2 j1: score 4 (ok) 1324ms
+  [65/894] reply-v2 r01 4 j1: score 5 (ok) 1073ms
+  [66/894] reply-v1 b03 3 j1: score 5 (ok) 990ms
+  [67/894] reply-v2 t06 2 j1: score 5 (ok) 989ms
+  [68/894] reply-v2 o03 4 j1: score 5 (ok) 1247ms
+  [69/894] reply-v1 t06 2 j1: score 5 (ok) 1121ms
+  [70/894] reply-v2 b02 5 j1: score 5 (ok) 1164ms
+  [71/894] reply-v2 r07 3 j1: score 4 (ok) 1154ms
+  [72/894] reply-v2 b05 3 j1: score 5 (ok) 121473ms
+  [73/894] reply-v1 t03 4 j1: score 5 (ok) 989ms
+  [74/894] reply-v1 o07 3 j1: score 5 (ok) 61264ms
+  [75/894] reply-v1 b01 3 j1: score 5 (ok) 1120ms
+  [76/894] reply-v2 b07 2 j1: score 5 (ok) 1286ms
+  [77/894] reply-v1 o06 3 j1: score 5 (ok) 61406ms
+  [78/894] reply-v1 o04 1 j1: score 5 (ok) 1082ms
+  [79/894] reply-v2 t01 1 j1: score 4 (ok) 1474ms
+  [80/894] reply-v1 t02 1 j1: score 5 (ok) 61235ms
+  [81/894] reply-v1 b07 1 j1: score 5 (ok) 953ms
+  [82/894] reply-v2 b03 4 j1: score 5 (ok) 1214ms
+  [83/894] reply-v2 t06 3 j1: score 5 (ok) 121419ms
+  [84/894] reply-v1 b04 3 j1: score 5 (ok) 1275ms
+  [85/894] reply-v1 t07 2 j1: score 5 (ok) 1332ms
+  [86/894] reply-v1 o02 3 j1: score 5 (ok) 1003ms
+  [87/894] reply-v2 b04 2 j1: score 5 (ok) 61644ms
+  [88/894] reply-v2 b02 2 j1: score 5 (ok) 61550ms
+  [89/894] reply-v1 b06 2 j1: score 5 (ok) 1239ms
+  [90/894] reply-v1 r05 4 j1: score 5 (ok) 1030ms
+  [91/894] reply-v1 o02 2 j1: score 5 (ok) 922ms
+  [92/894] reply-v1 t01 1 j1: score 4 (ok) 1124ms
+  [93/894] reply-v2 o01 5 j1: score 5 (ok) 61265ms
+  [94/894] reply-v2 t03 4 j1: score 5 (ok) 1223ms
+  [95/894] reply-v1 b04 5 j1: score 5 (ok) 61420ms
+  [96/894] reply-v1 o04 4 j1: score 5 (ok) 1196ms
+  [97/894] reply-v1 o01 4 j1: score 5 (ok) 1033ms
+  [98/894] reply-v1 t07 4 j1: score 5 (ok) 1249ms
+  [99/894] reply-v1 o05 3 j1: score 5 (ok) 2687ms
+  [100/894] reply-v2 t02 2 j1: score 5 (ok) 969ms
+  [101/894] reply-v2 o04 3 j1: score 5 (ok) 61301ms
+  [102/894] reply-v2 t03 1 j1: score 5 (ok) 61485ms
+  [103/894] reply-v2 b07 5 j1: score 5 (ok) 1153ms
+  [104/894] reply-v2 o02 5 j1: score 5 (ok) 1220ms
+  [105/894] reply-v2 r06 1 j1: score 5 (ok) 1049ms
+  [106/894] reply-v1 t07 1 j1: score 5 (ok) 1155ms
+  [107/894] reply-v2 t07 1 j1: score 4 (ok) 1189ms
+  [108/894] reply-v1 b05 1 j1: score 5 (ok) 1038ms
+  [109/894] reply-v2 o03 5 j1: score 5 (ok) 61419ms
+  [110/894] reply-v1 r07 2 j1: score 5 (ok) 1248ms
+  [111/894] reply-v1 o03 2 j1: score 5 (ok) 121365ms
+  [112/894] reply-v2 r03 4 j1: score 5 (ok) 1401ms
+  [113/894] reply-v2 r05 4 j1: score 5 (ok) 1081ms
+  [114/894] reply-v2 b05 1 j1: score 5 (ok) 1239ms
+  [115/894] reply-v2 o05 4 j1: score 5 (ok) 1110ms
+  [116/894] reply-v2 b02 4 j1: score 5 (ok) 1326ms
+  [117/894] reply-v2 r05 5 j1: score 5 (ok) 1271ms
+  [118/894] reply-v1 t08 4 j1: score 5 (ok) 1090ms
+  [119/894] reply-v1 b04 4 j1: score 5 (ok) 2239ms
+  [120/894] reply-v2 b02 1 j1: score 5 (ok) 1014ms
+  [121/894] reply-v2 t08 3 j1: score 4 (ok) 1327ms
+  [122/894] reply-v1 t08 5 j1: score 5 (ok) 1270ms
+  [123/894] reply-v1 r08 2 j1: score 5 (ok) 1085ms
+  [124/894] reply-v1 r01 1 j1: score 5 (ok) 1066ms
+  [125/894] reply-v1 t04 1 j1: score 5 (ok) 61233ms
+  [126/894] reply-v1 t08 3 j1: score 5 (ok) 1142ms
+  [127/894] reply-v1 r02 3 j1: score 5 (ok) 1091ms
+  [128/894] reply-v1 t06 5 j1: score 5 (ok) 995ms
+  [129/894] reply-v1 b04 2 j1: score 5 (ok) 2166ms
+  [130/894] reply-v1 o07 2 j1: score 5 (ok) 1098ms
+  [131/894] reply-v2 b01 2 j1: score 5 (ok) 1595ms
+  [132/894] reply-v1 r02 4 j1: score 5 (ok) 1036ms
+  [133/894] reply-v1 r04 5 j1: score 5 (ok) 1087ms
+  [134/894] reply-v1 r04 2 j1: score 5 (ok) 1240ms
+  [135/894] reply-v2 t06 4 j1: score 5 (ok) 1115ms
+  [136/894] reply-v1 r08 4 j1: score 5 (ok) 2031ms
+  [137/894] reply-v1 r06 3 j1: score 5 (ok) 1093ms
+  [138/894] reply-v2 b05 5 j1: score 5 (ok) 1777ms
+  [139/894] reply-v1 r05 5 j1: score 5 (ok) 1635ms
+  [140/894] reply-v1 b04 1 j1: score 5 (ok) 1179ms
+  [141/894] reply-v2 o06 3 j1: score 4 (ok) 992ms
+  [142/894] reply-v1 r07 1 j1: score 5 (ok) 61589ms
+  [143/894] reply-v1 o02 4 j1: score 5 (ok) 1076ms
+  [144/894] reply-v1 b03 1 j1: score 5 (ok) 1128ms
+  [145/894] reply-v2 o04 4 j1: score 5 (ok) 1523ms
+  [146/894] reply-v1 t03 2 j1: score 5 (ok) 1132ms
+  [147/894] reply-v1 b07 5 j1: score 5 (ok) 1134ms
+  [148/894] reply-v2 o07 1 j1: score 5 (ok) 1124ms
+  [149/894] reply-v1 b02 2 j1: score 5 (ok) 61432ms
+  [150/894] reply-v1 t04 2 j1: score 5 (ok) 1753ms
+  [151/894] reply-v1 r08 5 j1: score 5 (ok) 1881ms
+  [152/894] reply-v1 r01 3 j1: score 5 (ok) 1152ms
+  [153/894] reply-v2 o03 3 j1: score 5 (ok) 1489ms
+  [154/894] reply-v2 o04 2 j1: score 5 (ok) 1509ms
+  [155/894] reply-v1 t06 4 j1: score 5 (ok) 1119ms
+  [156/894] reply-v2 o06 2 j1: score 4 (ok) 1328ms
+  [157/894] reply-v1 t05 4 j1: score 5 (ok) 1053ms
+  [158/894] reply-v2 b03 1 j1: score 5 (ok) 1250ms
+  [159/894] reply-v2 t04 1 j1: score 5 (ok) 1148ms
+  [160/894] reply-v1 b01 1 j1: score 5 (ok) 1056ms
+  [161/894] reply-v2 t05 1 j1: score 4 (ok) 1230ms
+  [162/894] reply-v1 b07 4 j1: score 5 (ok) 1201ms
+  [163/894] reply-v1 t07 5 j1: score 5 (ok) 1249ms
+  [164/894] reply-v1 r02 2 j1: score 5 (ok) 1892ms
+  [165/894] reply-v2 b03 3 j1: score 5 (ok) 1043ms
+  [166/894] reply-v2 t08 5 j1: score 4 (ok) 121459ms
+  [167/894] reply-v1 r03 2 j1: score 5 (ok) 1004ms
+  [168/894] reply-v2 t05 5 j1: score 4 (ok) 1129ms
+  [169/894] reply-v2 r08 1 j1: score 5 (ok) 121309ms
+  [170/894] reply-v1 o01 2 j1: score 5 (ok) 61286ms
+  [171/894] reply-v2 r06 4 j1: score 5 (ok) 62295ms
+  [172/894] reply-v2 o01 3 j1: score 5 (ok) 121703ms
+  [173/894] reply-v2 r05 3 j1: score 5 (ok) 61652ms
+  [174/894] reply-v1 o01 1 j1: score 5 (ok) 1107ms
+  [175/894] reply-v2 b07 3 j1: score 5 (ok) 984ms
+  [176/894] reply-v1 o01 5 j1: score 5 (ok) 61383ms
+  [177/894] reply-v1 b03 2 j1: score 5 (ok) 1060ms
+  [178/894] reply-v2 b02 3 j1: score 5 (ok) 1112ms
+  [179/894] reply-v2 t05 2 j1: score 4 (ok) 1008ms
+  [180/894] reply-v1 r05 2 j1: score 5 (ok) 1510ms
+  [181/894] reply-v2 t01 3 j1: score 5 (ok) 121498ms
+  [182/894] reply-v2 t08 2 j1: score 4 (ok) 1181ms
+  [183/894] reply-v1 r05 1 j1: score 5 (ok) 1481ms
+  [184/894] reply-v1 t02 4 j1: score 5 (ok) 1072ms
+  [185/894] reply-v1 b05 5 j1: score 5 (ok) 1021ms
+  [186/894] reply-v2 o05 1 j1: score 5 (ok) 1302ms
+  [187/894] reply-v2 b03 5 j1: score 5 (ok) 1098ms
+  [188/894] reply-v2 t07 3 j1: score 4 (ok) 1202ms
+  [189/894] reply-v2 r07 4 j1: score 5 (ok) 1192ms
+  [190/894] reply-v2 o02 3 j1: score 4 (ok) 1224ms
+  [191/894] reply-v2 r03 1 j1: score 5 (ok) 61247ms
+  [192/894] reply-v2 r08 4 j1: score 5 (ok) 1211ms
+  [193/894] reply-v1 r03 1 j1: score 5 (ok) 1478ms
+  [194/894] reply-v2 o05 2 j1: score 5 (ok) 1654ms
+  [195/894] reply-v1 t08 1 j1: score 5 (ok) 1421ms
+  [196/894] reply-v2 b04 3 j1: score 4 (ok) 1633ms
+  [197/894] reply-v2 t04 3 j1: score 4 (ok) 121644ms
+  [198/894] reply-v2 t07 4 j1: score 4 (ok) 1544ms
+  [199/894] reply-v1 t05 3 j1: score 5 (ok) 1139ms
+  [200/894] reply-v2 r01 5 j1: score 5 (ok) 1034ms
+  [201/894] reply-v1 o05 2 j1: score 5 (ok) 1112ms
+  [202/894] reply-v1 o06 5 j1: score 5 (ok) 1120ms
+  [203/894] reply-v2 o01 4 j1: score 4 (ok) 1112ms
+  [204/894] reply-v1 b01 4 j1: score 5 (ok) 944ms
+  [205/894] reply-v2 r02 5 j1: score 4 (ok) 61314ms
+  [206/894] reply-v2 t03 2 j1: score 5 (ok) 1190ms
+  [207/894] reply-v1 r02 5 j1: score 5 (ok) 1571ms
+  [208/894] reply-v2 r08 2 j1: score 5 (ok) 1531ms
+  [209/894] reply-v1 o02 5 j1: score 5 (ok) 1475ms
+  [210/894] reply-v2 r03 5 j1: score 5 (ok) 1140ms
+  [211/894] reply-v1 r06 5 j1: score 5 (ok) 1116ms
+  [212/894] reply-v1 r08 3 j1: score 5 (ok) 1062ms
+  [213/894] reply-v1 o04 2 j1: score 5 (ok) 61350ms
+  [214/894] reply-v2 b07 1 j1: score 4 (ok) 1569ms
+  [215/894] reply-v2 b05 2 j1: score 5 (ok) 1366ms
+  [216/894] reply-v1 r03 3 j1: score 5 (ok) 1132ms
+  [217/894] reply-v1 b02 1 j1: score 5 (ok) 1067ms
+  [218/894] reply-v2 r01 1 j1: score 5 (ok) 1238ms
+  [219/894] reply-v1 t05 1 j1: score 5 (ok) 1380ms
+  [220/894] reply-v2 r03 3 j1: score 4 (ok) 1112ms
+  [221/894] reply-v2 b04 5 j1: score 4 (ok) 121667ms
+  [222/894] reply-v1 b05 2 j1: score 5 (ok) 1428ms
+  [223/894] reply-v2 b06 3 j1: score 4 (ok) 1242ms
+  [224/894] reply-v2 r04 1 j1: score 5 (ok) 1146ms
+  [225/894] reply-v1 o07 4 j1: score 5 (ok) 1089ms
+  [226/894] reply-v2 o06 1 j1: score 5 (ok) 1282ms
+  [227/894] reply-v2 r08 3 j1: score 5 (ok) 61547ms
+  [228/894] reply-v1 r04 4 j1: score 5 (ok) 1293ms
+  [229/894] reply-v2 b06 1 j1: score 3 (ok) 1200ms
+  [230/894] reply-v1 o03 4 j1: score 5 (ok) 1452ms
+  [231/894] reply-v1 r03 4 j1: score 5 (ok) 1181ms
+  [232/894] reply-v2 t04 5 j1: score 5 (ok) 61299ms
+  [233/894] reply-v1 b07 2 j1: score 5 (ok) 1047ms
+  [234/894] reply-v1 r07 3 j1: score 5 (ok) 1010ms
+  [235/894] reply-v2 t02 4 j1: score 5 (ok) 61527ms
+  [236/894] reply-v1 b05 4 j1: score 5 (ok) 1130ms
+  [237/894] reply-v1 t01 3 j1: score 5 (ok) 1061ms
+  [238/894] reply-v1 r04 3 j1: score 5 (ok) 1028ms
+  [239/894] reply-v2 b07 4 j1: score 5 (ok) 61288ms
+  [240/894] reply-v2 r06 3 j1: score 5 (ok) 1095ms
+  [241/894] reply-v2 b01 3 j1: score 5 (ok) 1120ms
+  [242/894] reply-v2 t05 4 j1: score 4 (ok) 1072ms
+  [243/894] reply-v1 t07 3 j1: score 5 (ok) 1080ms
+  [244/894] reply-v1 b07 3 j1: score 5 (ok) 1085ms
+  [245/894] reply-v2 b04 1 j1: score 4 (ok) 121252ms
+  [246/894] reply-v1 r01 2 j1: score 5 (ok) 1276ms
+  [247/894] reply-v2 t01 2 j1: score 4 (ok) 1329ms
+  [248/894] reply-v1 t04 5 j1: score 5 (ok) 61354ms
+  [249/894] reply-v2 o04 5 j1: score 5 (ok) 1141ms
+  [250/894] reply-v1 o06 1 j1: score 5 (ok) 1058ms
+  [251/894] reply-v1 t04 4 j1: score 5 (ok) 1083ms
+  [252/894] reply-v1 t06 1 j1: score 4 (ok) 1369ms
+  [253/894] reply-v1 t01 5 j1: score 5 (ok) 1468ms
+  [254/894] reply-v1 r06 2 j1: score 5 (ok) 121364ms
+  [255/894] reply-v2 t03 5 j1: score 5 (ok) 1365ms
+  [256/894] reply-v2 r07 1 j1: score 4 (ok) 1062ms
+  [257/894] reply-v2 o03 2 j1: score 5 (ok) 61407ms
+  [258/894] reply-v1 o04 5 j1: score 5 (ok) 121285ms
+  [259/894] reply-v1 r01 5 j1: score 5 (ok) 1143ms
+  [260/894] reply-v2 o07 5 j1: score 5 (ok) 1256ms
+  [261/894] reply-v2 t05 3 j1: score 4 (ok) 61288ms
+  [262/894] reply-v1 b01 5 j1: score 5 (ok) 61564ms
+  [263/894] reply-v2 t02 1 j1: score 4 (ok) 121396ms
+  [264/894] reply-v1 r08 1 j1: score 5 (ok) 121668ms
+  [265/894] reply-v1 r06 4 j1: score 5 (ok) 1293ms
+  [266/894] reply-v2 r04 2 j1: score 5 (ok) 1641ms
+  [267/894] reply-v2 o01 2 j1: score 5 (ok) 1445ms
+  [268/894] reply-v1 r06 1 j1: score 5 (ok) 1731ms
+  [269/894] reply-v2 r02 3 j1: score 4 (ok) 1617ms
+  [270/894] reply-v1 o06 2 j1: score 5 (ok) 61591ms
+  [271/894] reply-v1 o03 1 j1: score 5 (ok) 1093ms
+  [272/894] reply-v1 t04 3 j1: score 5 (ok) 1272ms
+  [273/894] reply-v2 t06 1 j1: score 5 (ok) 1112ms
+  [274/894] reply-v2 t02 5 j1: score 4 (ok) 1057ms
+  [275/894] reply-v2 r01 3 j1: score 5 (ok) 1667ms
+  [276/894] reply-v1 t02 5 j1: score 5 (ok) 1539ms
+  [277/894] reply-v1 t03 5 j1: score 5 (ok) 1271ms
+  [278/894] reply-v2 t04 2 j1: score 5 (ok) 61438ms
+  [279/894] reply-v1 o06 4 j1: score 5 (ok) 1019ms
+  [280/894] reply-v1 r01 4 j1: score 5 (ok) 61311ms
+  [281/894] reply-v2 b01 4 j1: score 5 (ok) 1856ms
+  [282/894] reply-v1 t01 4 j1: score 5 (ok) 940ms
+  [283/894] reply-v2 b01 5 j1: score 5 (ok) 1063ms
+  [284/894] reply-v2 t01 5 j1: score 5 (ok) 1026ms
+  [285/894] reply-v1 t05 5 j1: score 5 (ok) 978ms
+  [286/894] reply-v1 r07 4 j1: score 5 (ok) 61542ms
+  [287/894] reply-v1 o03 3 j1: score 5 (ok) 1128ms
+  [288/894] reply-v1 b05 3 j1: score 5 (ok) 1367ms
+  [289/894] reply-v1 o07 5 j1: score 5 (ok) 1036ms
+  [290/894] reply-v1 o05 1 j1: score 5 (ok) 1100ms
+  [291/894] reply-v2 b06 2 j1: score 3 (ok) 1731ms
+  [292/894] reply-v2 t07 2 j1: score 4 (ok) 121337ms
+  [293/894] reply-v1 r04 1 j1: score 5 (ok) 1576ms
+  [294/894] reply-v1 t01 2 j1: score 4 (ok) 1491ms
+  [295/894] reply-v2 r05 1 j1: score 5 (ok) 1093ms
+  [296/894] reply-v2 o02 1 j1: score 3 (ok) 1286ms
+  [297/894] reply-v1 b06 1 j1: score 5 (ok) 61314ms
+  [298/894] reply-v2 t02 3 j1: score 4 (ok) 1621ms
+  [299/894] reply-v1 o03 2 j2: score 5 (ok) 61467ms
+  [300/894] reply-v2 b02 2 j2: score 5 (ok) 1010ms
+  [301/894] reply-v1 t02 3 j2: score 5 (ok) 1456ms
+  [302/894] reply-v1 r07 1 j2: score 5 (ok) 61243ms
+  [303/894] reply-v2 o04 5 j2: score 5 (ok) 1091ms
+  [304/894] reply-v1 o04 1 j2: score 5 (ok) 1432ms
+  [305/894] reply-v2 o01 1 j2: score 5 (ok) 1081ms
+  [306/894] reply-v2 b05 2 j2: score 5 (ok) 61518ms
+  [307/894] reply-v2 r02 3 j2: score 4 (ok) 121523ms
+  [308/894] reply-v1 o02 3 j2: score 5 (ok) 981ms
+  [309/894] reply-v2 b01 5 j2: score 5 (ok) 974ms
+  [310/894] reply-v2 o02 2 j2: score 4 (ok) 1075ms
+  [311/894] reply-v1 r08 4 j2: score 5 (ok) 1137ms
+  [312/894] reply-v2 r03 2 j2: score 5 (ok) 1049ms
+  [313/894] reply-v1 b01 3 j2: score 5 (ok) 1516ms
+  [314/894] reply-v2 r08 2 j2: score 5 (ok) 1562ms
+  [315/894] reply-v2 b03 3 j2: score 5 (ok) 61326ms
+  [316/894] reply-v2 o01 3 j2: score 5 (ok) 1122ms
+  [317/894] reply-v2 b01 1 j2: score 5 (ok) 1137ms
+  [318/894] reply-v2 r06 3 j2: score 5 (ok) 1054ms
+  [319/894] reply-v2 o02 3 j2: score 4 (ok) 61212ms
+  [320/894] reply-v2 t03 3 j2: score 4 (ok) 61486ms
+  [321/894] reply-v2 o02 5 j2: score 4 (ok) 1281ms
+  [322/894] reply-v1 t03 4 j2: score 5 (ok) 121437ms
+  [323/894] reply-v2 t03 2 j2: score 5 (ok) 1089ms
+  [324/894] reply-v2 b06 2 j2: score 3 (ok) 61650ms
+  [325/894] reply-v1 o03 4 j2: score 5 (ok) 1068ms
+  [326/894] reply-v1 b04 3 j2: score 5 (ok) 1256ms
+  [327/894] reply-v2 b04 4 j2: score 4 (ok) 1146ms
+  [328/894] reply-v2 b03 5 j2: score 5 (ok) 1182ms
+  [329/894] reply-v1 o06 1 j2: score 5 (ok) 1005ms
+  [330/894] reply-v1 o02 1 j2: score 5 (ok) 1073ms
+  [331/894] reply-v1 r07 4 j2: score 5 (ok) 61301ms
+  [332/894] reply-v2 t04 5 j2: score 5 (ok) 1081ms
+  [333/894] reply-v1 o06 5 j2: score 5 (ok) 936ms
+  [334/894] reply-v1 t08 3 j2: score 5 (ok) 1204ms
+  [335/894] reply-v1 r04 3 j2: score 5 (ok) 61340ms
+  [336/894] reply-v2 b02 5 j2: score 5 (ok) 121318ms
+  [337/894] reply-v2 o04 1 j2: score 5 (ok) 1105ms
+  [338/894] reply-v2 o05 2 j2: score 5 (ok) 2027ms
+  [339/894] reply-v2 r08 3 j2: score 5 (ok) 1048ms
+  [340/894] reply-v2 t04 2 j2: score 5 (ok) 1063ms
+  [341/894] reply-v2 t02 3 j2: score 4 (ok) 122656ms
+  [342/894] reply-v2 b03 4 j2: score 5 (ok) 2047ms
+  [343/894] reply-v2 o03 3 j2: score 5 (ok) 1312ms
+  [344/894] reply-v2 t05 3 j2: score 4 (ok) 1084ms
+  [345/894] reply-v1 r02 3 j2: score 5 (ok) 1265ms
+  [346/894] reply-v1 b05 3 j2: score 5 (ok) 976ms
+  [347/894] reply-v2 o04 4 j2: score 5 (ok) 1369ms
+  [348/894] reply-v1 t06 1 j2: score 5 (ok) 62143ms
+  [349/894] reply-v2 r05 1 j2: score 5 (ok) 1385ms
+  [350/894] reply-v2 b04 3 j2: score 4 (ok) 1488ms
+  [351/894] reply-v2 t08 4 j2: score 4 (ok) 1824ms
+  [352/894] reply-v2 t04 1 j2: score 5 (ok) 1274ms
+  [353/894] reply-v2 r08 4 j2: score 5 (ok) 2043ms
+  [354/894] reply-v2 r01 5 j2: score 5 (ok) 1335ms
+  [355/894] reply-v2 t06 1 j2: score 5 (ok) 1333ms
+  [356/894] reply-v1 o02 2 j2: score 5 (ok) 1079ms
+  [357/894] reply-v2 t04 3 j2: score 4 (ok) 1328ms
+  [358/894] reply-v2 o05 5 j2: score 5 (ok) 1245ms
+  [359/894] reply-v1 r01 4 j2: score 5 (ok) 1288ms
+  [360/894] reply-v1 t02 4 j2: score 5 (ok) 1255ms
+  [361/894] reply-v2 t01 4 j2: score 5 (ok) 1342ms
+  [362/894] reply-v2 o01 2 j2: score 5 (ok) 61262ms
+  [363/894] reply-v1 b01 4 j2: score 5 (ok) 61294ms
+  [364/894] reply-v1 o04 5 j2: score 5 (ok) 1437ms
+  [365/894] reply-v2 r07 4 j2: score 5 (ok) 1482ms
+  [366/894] reply-v1 t03 1 j2: score 5 (ok) 61502ms
+  [367/894] reply-v1 b07 1 j2: score 5 (ok) 61439ms
+  [368/894] reply-v2 b01 3 j2: score 5 (ok) 121432ms
+  [369/894] reply-v2 t02 4 j2: score 5 (ok) 1045ms
+  [370/894] reply-v1 b07 5 j2: score 5 (ok) 951ms
+  [371/894] reply-v1 o05 1 j2: score 5 (ok) 1072ms
+  [372/894] reply-v2 b05 5 j2: score 5 (ok) 61585ms
+  [373/894] reply-v2 b07 5 j2: score 5 (ok) 121355ms
+  [374/894] reply-v2 t07 4 j2: score 4 (ok) 61303ms
+  [375/894] reply-v2 r03 3 j2: score 4 (ok) 1230ms
+  [376/894] reply-v2 r06 1 j2: score 5 (ok) 1415ms
+  [377/894] reply-v1 b07 2 j2: score 5 (ok) 1264ms
+  [378/894] reply-v1 t06 2 j2: score 5 (ok) 61272ms
+  [379/894] reply-v2 o07 3 j2: score 5 (ok) 61276ms
+  [380/894] reply-v1 b01 1 j2: score 5 (ok) 1225ms
+  [381/894] reply-v2 o02 4 j2: score 3 (ok) 1117ms
+  [382/894] reply-v1 b06 4 j2: score 3 (ok) 1049ms
+  [383/894] reply-v1 t07 5 j2: score 5 (ok) 121247ms
+  [384/894] reply-v1 t01 5 j2: score 5 (ok) 1047ms
+  [385/894] reply-v2 r08 1 j2: score 5 (ok) 1100ms
+  [386/894] reply-v1 r05 3 j2: score 5 (ok) 1107ms
+  [387/894] reply-v2 b06 4 j2: score 3 (ok) 1216ms
+  [388/894] reply-v1 r04 2 j2: score 5 (ok) 1113ms
+  [389/894] reply-v1 b06 5 j2: score 3 (ok) 1053ms
+  [390/894] reply-v1 r08 3 j2: score 5 (ok) 1056ms
+  [391/894] reply-v2 o06 4 j2: score 5 (ok) 1405ms
+  [392/894] reply-v2 t02 1 j2: score 4 (ok) 61383ms
+  [393/894] reply-v2 b04 1 j2: score 4 (ok) 1138ms
+  [394/894] reply-v2 o06 2 j2: score 4 (ok) 121774ms
+  [395/894] reply-v1 t01 3 j2: score 5 (ok) 2082ms
+  [396/894] reply-v2 r05 5 j2: score 5 (ok) 1673ms
+  [397/894] reply-v1 r06 4 j2: score 5 (ok) 1821ms
+  [398/894] reply-v1 t05 1 j2: score 5 (ok) 61786ms
+  [399/894] reply-v2 r04 5 j2: score 5 (ok) 61854ms
+  [400/894] reply-v1 t05 3 j2: score 5 (ok) 1058ms
+  [401/894] reply-v1 b03 4 j2: score 5 (ok) 1186ms
+  [402/894] reply-v1 r07 2 j2: score 5 (ok) 1086ms
+  [403/894] reply-v2 r03 4 j2: score 5 (ok) 2034ms
+  [404/894] reply-v2 o03 1 j2: score 5 (ok) 1290ms
+  [405/894] reply-v2 r05 3 j2: score 5 (ok) 61318ms
+  [406/894] reply-v2 o07 2 j2: score 5 (ok) 61759ms
+  [407/894] reply-v1 r05 1 j2: score 5 (ok) 121710ms
+  [408/894] reply-v2 o06 1 j2: score 5 (ok) 1123ms
+  [409/894] reply-v1 t01 4 j2: score 5 (ok) 1579ms
+  [410/894] reply-v1 r02 5 j2: score 5 (ok) 1123ms
+  [411/894] reply-v2 t01 3 j2: score 5 (ok) 1170ms
+  [412/894] reply-v1 r06 3 j2: score 5 (ok) 1176ms
+  [413/894] reply-v2 r06 4 j2: score 5 (ok) 1128ms
+  [414/894] reply-v2 b04 5 j2: score 4 (ok) 1173ms
+  [415/894] reply-v2 b02 1 j2: score 5 (ok) 121444ms
+  [416/894] reply-v1 t06 4 j2: score 5 (ok) 61254ms
+  [417/894] reply-v1 o03 1 j2: score 5 (ok) 1015ms
+  [418/894] reply-v1 r05 5 j2: score 5 (ok) 121361ms
+  [419/894] reply-v1 o06 2 j2: score 5 (ok) 61385ms
+  [420/894] reply-v2 r04 3 j2: score 5 (ok) 1473ms
+  [421/894] reply-v2 t04 4 j2: score 5 (ok) 1137ms
+  [422/894] reply-v1 t08 2 j2: score 5 (ok) 1023ms
+  [423/894] reply-v1 r06 2 j2: score 5 (ok) 61293ms
+  [424/894] reply-v2 b05 1 j2: score 5 (ok) 1164ms
+  [425/894] reply-v2 t08 5 j2: score 4 (ok) 61554ms
+  [426/894] reply-v2 o05 4 j2: score 5 (ok) 61409ms
+  [427/894] reply-v1 b04 2 j2: score 5 (ok) 1254ms
+  [428/894] reply-v2 b07 1 j2: score 4 (ok) 1200ms
+  [429/894] reply-v1 b03 3 j2: score 5 (ok) 61332ms
+  [430/894] reply-v2 r07 5 j2: score 5 (ok) 1617ms
+  [431/894] reply-v2 t07 2 j2: score 4 (ok) 1030ms
+  [432/894] reply-v2 t05 1 j2: score 4 (ok) 1205ms
+  [433/894] reply-v2 t07 1 j2: score 4 (ok) 1028ms
+  [434/894] reply-v1 o01 1 j2: score 5 (ok) 1045ms
+  [435/894] reply-v2 b07 3 j2: score 5 (ok) 1045ms
+  [436/894] reply-v1 t07 3 j2: score 5 (ok) 1113ms
+  [437/894] reply-v2 b03 2 j2: score 5 (ok) 1150ms
+  [438/894] reply-v2 r01 2 j2: score 5 (ok) 1224ms
+  [439/894] reply-v1 r07 3 j2: score 5 (ok) 1147ms
+  [440/894] reply-v1 o02 5 j2: score 5 (ok) 1064ms
+  [441/894] reply-v1 t03 5 j2: score 5 (ok) 121510ms
+  [442/894] reply-v1 b05 5 j2: score 5 (ok) 61287ms
+  [443/894] reply-v1 r04 5 j2: score 5 (ok) 1020ms
+  [444/894] reply-v2 r04 2 j2: score 5 (ok) 1546ms
+  [445/894] reply-v2 r08 5 j2: score 5 (ok) 1107ms
+  [446/894] reply-v1 r02 4 j2: score 5 (ok) 1687ms
+  [447/894] reply-v1 r02 2 j2: score 5 (ok) 954ms
+  [448/894] reply-v1 t07 4 j2: score 5 (ok) 1175ms
+  [449/894] reply-v1 r07 5 j2: score 5 (ok) 942ms
+  [450/894] reply-v1 t04 5 j2: score 5 (ok) 1139ms
+  [451/894] reply-v1 o04 4 j2: score 5 (ok) 1941ms
+  [452/894] reply-v2 o01 4 j2: score 4 (ok) 1251ms
+  [453/894] reply-v2 o06 3 j2: score 4 (ok) 1173ms
+  [454/894] reply-v1 t03 2 j2: score 5 (ok) 1366ms
+  [455/894] reply-v1 b04 4 j2: score 5 (ok) 7539ms
+  [456/894] reply-v1 o05 4 j2: score 5 (ok) 1087ms
+  [457/894] reply-v2 t06 2 j2: score 5 (ok) 1041ms
+  [458/894] reply-v1 t05 2 j2: score 5 (ok) 61227ms
+  [459/894] reply-v2 b05 3 j2: score 5 (ok) 1188ms
+  [460/894] reply-v2 t06 3 j2: score 5 (ok) 1348ms
+  [461/894] reply-v2 r07 2 j2: score 5 (ok) 61238ms
+  [462/894] reply-v1 b03 1 j2: score 5 (ok) 1053ms
+  [463/894] reply-v2 r04 1 j2: score 5 (ok) 1077ms
+  [464/894] reply-v1 b02 3 j2: score 5 (ok) 121328ms
+  [465/894] reply-v1 r05 4 j2: score 5 (ok) 1082ms
+  [466/894] reply-v1 t06 3 j2: score 5 (ok) 61490ms
+  [467/894] reply-v1 o04 3 j2: score 5 (ok) 1076ms
+  [468/894] reply-v2 t02 5 j2: score 4 (ok) 1126ms
+  [469/894] reply-v2 b06 5 j2: score 4 (ok) 1080ms
+  [470/894] reply-v1 o03 3 j2: score 5 (ok) 1196ms
+  [471/894] reply-v2 r04 4 j2: score 5 (ok) 1129ms
+  [472/894] reply-v1 t02 2 j2: score 5 (ok) 1585ms
+  [473/894] reply-v2 r01 4 j2: score 5 (ok) 1488ms
+  [474/894] reply-v2 o05 1 j2: score 5 (ok) 1485ms
+  [475/894] reply-v2 t06 5 j2: score 5 (ok) 976ms
+  [476/894] reply-v1 o01 5 j2: score 5 (ok) 1213ms
+  [477/894] reply-v1 r03 1 j2: score 5 (ok) 61501ms
+  [478/894] reply-v2 r05 4 j2: score 5 (ok) 61231ms
+  [479/894] reply-v2 b02 4 j2: score 5 (ok) 61204ms
+  [480/894] reply-v2 r01 1 j2: score 5 (ok) 1117ms
+  [481/894] reply-v1 b02 5 j2: score 5 (ok) 1018ms
+  [482/894] reply-v2 r06 2 j2: score 5 (ok) 1029ms
+  [483/894] reply-v2 b06 3 j2: score 3 (ok) 1030ms
+  [484/894] reply-v2 b04 2 j2: score 5 (ok) 121232ms
+  [485/894] reply-v2 b06 1 j2: score 3 (ok) 1367ms
+  [486/894] reply-v1 r05 2 j2: score 5 (ok) 61380ms
+  [487/894] reply-v1 o06 3 j2: score 5 (ok) 1213ms
+  [488/894] reply-v1 r06 5 j2: score 5 (ok) 1271ms
+  [489/894] reply-v1 b01 5 j2: score 5 (ok) 61770ms
+  [490/894] reply-v1 b07 3 j2: score 5 (ok) 61289ms
+  [491/894] reply-v2 t05 2 j2: score 4 (ok) 1080ms
+  [492/894] reply-v1 t01 1 j2: score 4 (ok) 2244ms
+  [493/894] reply-v2 t05 5 j2: score 4 (ok) 121353ms
+  [494/894] reply-v1 r01 1 j2: score 5 (ok) 1441ms
+  [495/894] reply-v1 o04 2 j2: score 5 (ok) 61284ms
+  [496/894] reply-v2 r05 2 j2: score 5 (ok) 1142ms
+  [497/894] reply-v1 b06 3 j2: score 5 (ok) 1296ms
+  [498/894] reply-v1 b02 4 j2: score 5 (ok) 1130ms
+  [499/894] reply-v2 r02 4 j2: score 4 (ok) 1120ms
+  [500/894] reply-v2 b05 4 j2: score 5 (ok) 1133ms
+  [501/894] reply-v1 r01 2 j2: score 5 (ok) 989ms
+  [502/894] reply-v2 b03 1 j2: score 5 (ok) 61540ms
+  [503/894] reply-v1 t01 2 j2: score 4 (ok) 63099ms
+  [504/894] reply-v1 r08 5 j2: score 5 (ok) 1087ms
+  [505/894] reply-v2 t07 5 j2: score 4 (ok) 1265ms
+  [506/894] reply-v1 o01 4 j2: score 5 (ok) 121876ms
+  [507/894] reply-v1 b02 1 j2: score 5 (ok) 1514ms
+  [508/894] reply-v2 o03 4 j2: score 5 (ok) 1560ms
+  [509/894] reply-v2 b07 4 j2: score 5 (ok) 1061ms
+  [510/894] reply-v1 b03 5 j2: score 5 (ok) 1220ms
+  [511/894] reply-v1 r04 4 j2: score 5 (ok) 1042ms
+  [512/894] reply-v1 r03 3 j2: score 5 (ok) 1182ms
+  [513/894] reply-v2 t03 5 j2: score 5 (ok) 61331ms
+  [514/894] reply-v1 t04 3 j2: score 5 (ok) 61291ms
+  [515/894] reply-v2 t02 2 j2: score 5 (ok) 61710ms
+  [516/894] reply-v2 o05 3 j2: score 5 (ok) 1672ms
+  [517/894] reply-v2 o03 2 j2: score 5 (ok) 1041ms
+  [518/894] reply-v2 r02 5 j2: score 4 (ok) 1646ms
+  [519/894] reply-v1 t04 1 j2: score 5 (ok) 1118ms
+  [520/894] reply-v1 t08 5 j2: score 5 (ok) 1311ms
+  [521/894] reply-v2 r06 5 j2: score 5 (ok) 1226ms
+  [522/894] reply-v1 b06 1 j2: score 5 (ok) 61333ms
+  [523/894] reply-v1 r08 2 j2: score 5 (ok) 1120ms
+  [524/894] reply-v2 o04 2 j2: score 5 (ok) 61521ms
+  [525/894] reply-v2 r03 1 j2: score 5 (ok) 1039ms
+  [526/894] reply-v1 o05 3 j2: score 5 (ok) 121802ms
+  [527/894] reply-v2 r01 3 j2: score 5 (ok) 1074ms
+  [528/894] reply-v1 r03 2 j2: score 5 (ok) 949ms
+  [529/894] reply-v1 r01 5 j2: score 5 (ok) 61317ms
+  [530/894] reply-v1 b06 2 j2: score 5 (ok) 1286ms
+  [531/894] reply-v1 t08 4 j2: score 5 (ok) 121364ms
+  [532/894] reply-v1 r03 4 j2: score 5 (ok) 61661ms
+  [533/894] reply-v1 o02 4 j2: score 5 (ok) 1188ms
+  [534/894] reply-v1 b07 4 j2: score 5 (ok) 1023ms
+  [535/894] reply-v1 r08 1 j2: score 5 (ok) 963ms
+  [536/894] reply-v2 o07 4 j2: score 5 (ok) 1028ms
+  [537/894] reply-v2 r07 1 j2: score 4 (ok) 1223ms
+  [538/894] reply-v1 b01 2 j2: score 5 (ok) 1534ms
+  [539/894] reply-v2 t05 4 j2: score 4 (ok) 1291ms
+  [540/894] reply-v1 b05 4 j2: score 5 (ok) 1410ms
+  [541/894] reply-v1 t05 5 j2: score 5 (ok) 1297ms
+  [542/894] reply-v1 t05 4 j2: score 5 (ok) 959ms
+  [543/894] reply-v2 r07 3 j2: score 4 (ok) 2781ms
+  [544/894] reply-v1 b02 2 j2: score 5 (ok) 1128ms
+  [545/894] reply-v2 t01 2 j2: score 4 (ok) 1516ms
+  [546/894] reply-v1 r04 1 j2: score 5 (ok) 1251ms
+  [547/894] reply-v1 t07 1 j2: score 5 (ok) 1016ms
+  [548/894] reply-v1 r03 5 j2: score 5 (ok) 61362ms
+  [549/894] reply-v1 t07 2 j2: score 5 (ok) 61500ms
+  [550/894] reply-v2 t08 1 j2: score 4 (ok) 1190ms
+  [551/894] reply-v2 t06 4 j2: score 5 (ok) 2203ms
+  [552/894] reply-v1 o07 4 j2: score 5 (ok) 1508ms
+  [553/894] reply-v2 t03 1 j2: score 5 (ok) 61638ms
+  [554/894] reply-v2 o07 1 j2: score 5 (ok) 1123ms
+  [555/894] reply-v2 o04 3 j2: score 5 (ok) 1373ms
+  [556/894] reply-v2 o06 5 j2: score 4 (ok) 2896ms
+  [557/894] reply-v2 t08 3 j2: score 4 (ok) 121206ms
+  [558/894] reply-v1 b03 2 j2: score 5 (ok) 1895ms
+  [559/894] reply-v1 o05 2 j2: score 5 (ok) 1326ms
+  [560/894] reply-v1 t04 2 j2: score 5 (ok) 1466ms
+  [561/894] reply-v1 r01 3 j2: score 5 (ok) 2731ms
+  [562/894] reply-v2 b07 2 j2: score 5 (ok) 121352ms
+  [563/894] reply-v2 t08 2 j2: score 4 (ok) 1027ms
+  [564/894] reply-v2 r03 5 j2: score 5 (ok) 61441ms
+  [565/894] reply-v2 t03 4 j2: score 5 (ok) 1322ms
+  [566/894] reply-v1 o07 5 j2: score 5 (ok) 1253ms
+  [567/894] reply-v1 b04 1 j2: score 5 (ok) 1864ms
+  [568/894] reply-v2 r02 1 j2: score 4 (ok) 1252ms
+  [569/894] reply-v1 o07 2 j2: score 5 (ok) 1067ms
+  [570/894] reply-v2 t01 1 j2: score 4 (ok) 1252ms
+  [571/894] reply-v2 o07 5 j2: score 5 (ok) 1374ms
+  [572/894] reply-v1 o06 4 j2: score 5 (ok) 61254ms
+  [573/894] reply-v1 b05 2 j2: score 5 (ok) 61269ms
+  [574/894] reply-v1 r06 1 j2: score 5 (ok) 1444ms
+  [575/894] reply-v2 b01 2 j2: score 5 (ok) 1374ms
+  [576/894] reply-v1 b04 5 j2: score 5 (ok) 61563ms
+  [577/894] reply-v1 t02 1 j2: score 5 (ok) 1067ms
+  [578/894] reply-v1 t06 5 j2: score 5 (ok) 1051ms
+  [579/894] reply-v1 o07 1 j2: score 5 (ok) 1102ms
+  [580/894] reply-v2 b01 4 j2: score 5 (ok) 942ms
+  [581/894] reply-v1 t03 3 j2: score 5 (ok) 1108ms
+  [582/894] reply-v1 o01 2 j2: score 5 (ok) 61084ms
+  [583/894] reply-v2 r02 2 j2: score 4 (ok) 1370ms
+  [584/894] reply-v2 o02 1 j2: score 3 (ok) 1121ms
+  [585/894] reply-v1 b05 1 j2: score 5 (ok) 1320ms
+  [586/894] reply-v2 t07 3 j2: score 4 (ok) 61370ms
+  [587/894] reply-v1 o03 5 j2: score 5 (ok) 1174ms
+  [588/894] reply-v2 t01 5 j2: score 5 (ok) 1004ms
+  [589/894] reply-v1 r02 1 j2: score 5 (ok) 1062ms
+  [590/894] reply-v2 b02 3 j2: score 5 (ok) 1128ms
+  [591/894] reply-v1 t02 5 j2: score 5 (ok) 1573ms
+  [592/894] reply-v1 o07 3 j2: score 5 (ok) 121406ms
+  [593/894] reply-v2 o03 5 j2: score 5 (ok) 1277ms
+  [594/894] reply-v1 t08 1 j2: score 5 (ok) 984ms
+  [595/894] reply-v2 o01 5 j2: score 5 (ok) 1853ms
+  [596/894] reply-v1 t04 4 j2: score 5 (ok) 1116ms
+  [597/894] reply-v2 r06 4 j3: score 5 (ok) 61245ms
+  [598/894] reply-v1 t05 5 j3: score 5 (ok) 967ms
+  [599/894] reply-v2 r01 1 j3: score 5 (ok) 1089ms
+  [600/894] reply-v1 b02 3 j3: score 5 (ok) 1329ms
+  [601/894] reply-v2 r08 2 j3: score 5 (ok) 1004ms
+  [602/894] reply-v2 r05 3 j3: score 5 (ok) 1075ms
+  [603/894] reply-v1 t03 5 j3: score 5 (ok) 1189ms
+  [604/894] reply-v1 b06 5 j3: score 3 (ok) 61581ms
+  [605/894] reply-v2 o02 3 j3: score 4 (ok) 1126ms
+  [606/894] reply-v2 t04 5 j3: score 5 (ok) 1010ms
+  [607/894] reply-v1 t07 5 j3: score 5 (ok) 1190ms
+  [608/894] reply-v2 t01 4 j3: score 5 (ok) 1429ms
+  [609/894] reply-v1 o04 2 j3: score 5 (ok) 1187ms
+  [610/894] reply-v2 b06 4 j3: score 3 (ok) 1092ms
+  [611/894] reply-v1 t08 4 j3: score 5 (ok) 121340ms
+  [612/894] reply-v2 t04 3 j3: score 4 (ok) 61539ms
+  [613/894] reply-v1 b04 2 j3: score 5 (ok) 1318ms
+  [614/894] reply-v1 t05 1 j3: score 5 (ok) 1116ms
+  [615/894] reply-v2 t04 1 j3: score 5 (ok) 1245ms
+  [616/894] reply-v1 t02 5 j3: score 5 (ok) 1976ms
+  [617/894] reply-v2 b03 4 j3: score 5 (ok) 1556ms
+  [618/894] reply-v2 b03 1 j3: score 5 (ok) 61461ms
+  [619/894] reply-v1 r04 3 j3: score 5 (ok) 1188ms
+  [620/894] reply-v1 t02 1 j3: score 5 (ok) 61748ms
+  [621/894] reply-v2 t06 5 j3: score 5 (ok) 61562ms
+  [622/894] reply-v1 t04 4 j3: score 5 (ok) 61522ms
+  [623/894] reply-v1 b02 1 j3: score 5 (ok) 2034ms
+  [624/894] reply-v1 b07 1 j3: score 5 (ok) 967ms
+  [625/894] reply-v2 b07 2 j3: score 5 (ok) 1385ms
+  [626/894] reply-v2 t08 3 j3: score 4 (ok) 61280ms
+  [627/894] reply-v1 r06 4 j3: score 5 (ok) 61327ms
+  [628/894] reply-v1 o04 4 j3: score 5 (ok) 1079ms
+  [629/894] reply-v1 o06 2 j3: score 5 (ok) 1014ms
+  [630/894] reply-v2 b05 2 j3: score 5 (ok) 1639ms
+  [631/894] reply-v2 t02 2 j3: score 5 (ok) 946ms
+  [632/894] reply-v1 o01 1 j3: score 5 (ok) 61931ms
+  [633/894] reply-v1 t01 1 j3: score 4 (ok) 121356ms
+  [634/894] reply-v1 o06 1 j3: score 5 (ok) 978ms
+  [635/894] reply-v2 o04 2 j3: score 5 (ok) 61904ms
+  [636/894] reply-v2 o01 4 j3: score 4 (ok) 1740ms
+  [637/894] reply-v1 b04 4 j3: score 5 (ok) 62171ms
+  [638/894] reply-v1 t07 2 j3: score 5 (ok) 61329ms
+  [639/894] reply-v1 r01 3 j3: score 5 (ok) 2119ms
+  [640/894] reply-v2 b07 1 j3: score 4 (ok) 1323ms
+  [641/894] reply-v1 r03 1 j3: score 5 (ok) 61946ms
+  [642/894] reply-v1 r03 4 j3: score 5 (ok) 1814ms
+  [643/894] reply-v1 r01 5 j3: score 5 (ok) 1110ms
+  [644/894] reply-v1 t06 3 j3: score 5 (ok) 61267ms
+  [645/894] reply-v2 t03 3 j3: score 4 (ok) 1037ms
+  [646/894] reply-v2 r05 5 j3: score 5 (ok) 1242ms
+  [647/894] reply-v2 o06 3 j3: score 4 (ok) 1997ms
+  [648/894] reply-v1 r03 5 j3: score 5 (ok) 1063ms
+  [649/894] reply-v2 t02 1 j3: score 4 (ok) 1136ms
+  [650/894] reply-v2 b02 3 j3: score 5 (ok) 1081ms
+  [651/894] reply-v2 o01 5 j3: score 5 (ok) 61277ms
+  [652/894] reply-v2 b01 5 j3: score 5 (ok) 989ms
+  [653/894] reply-v2 r02 5 j3: score 4 (ok) 1201ms
+  [654/894] reply-v2 r08 3 j3: score 5 (ok) 1274ms
+  [655/894] reply-v2 b02 2 j3: score 5 (ok) 61191ms
+  [656/894] reply-v1 b03 1 j3: score 5 (ok) 1002ms
+  [657/894] reply-v2 t03 4 j3: score 5 (ok) 61387ms
+  [658/894] reply-v2 r02 3 j3: score 4 (ok) 1259ms
+  [659/894] reply-v2 t03 5 j3: score 5 (ok) 1369ms
+  [660/894] reply-v1 r05 4 j3: score 5 (ok) 1150ms
+  [661/894] reply-v2 t08 1 j3: score 4 (ok) 1013ms
+  [662/894] reply-v1 o01 4 j3: score 5 (ok) 1495ms
+  [663/894] reply-v2 t02 5 j3: score 4 (ok) 1048ms
+  [664/894] reply-v1 b02 2 j3: score 5 (ok) 1101ms
+  [665/894] reply-v1 b07 2 j3: score 5 (ok) 61197ms
+  [666/894] reply-v2 b04 5 j3: score 4 (ok) 1365ms
+  [667/894] reply-v1 t02 2 j3: score 5 (ok) 1242ms
+  [668/894] reply-v2 t05 1 j3: score 4 (ok) 1273ms
+  [669/894] reply-v2 r05 1 j3: score 5 (ok) 1146ms
+  [670/894] reply-v1 r02 2 j3: score 5 (ok) 1126ms
+  [671/894] reply-v2 b03 3 j3: score 5 (ok) 1081ms
+  [672/894] reply-v2 o01 1 j3: score 5 (ok) 1201ms
+  [673/894] reply-v1 r07 3 j3: score 5 (ok) 1112ms
+  [674/894] reply-v2 t03 2 j3: score 5 (ok) 62932ms
+  [675/894] reply-v1 r01 2 j3: score 5 (ok) 1385ms
+  [676/894] reply-v2 t07 4 j3: score 4 (ok) 1234ms
+  [677/894] reply-v1 r07 1 j3: score 5 (ok) 1075ms
+  [678/894] reply-v2 o03 1 j3: score 5 (ok) 62245ms
+  [679/894] reply-v1 b01 5 j3: score 5 (ok) 1451ms
+  [680/894] reply-v2 t08 5 j3: score 4 (ok) 61470ms
+  [681/894] reply-v1 o06 5 j3: score 5 (ok) 61664ms
+  [682/894] reply-v2 r08 4 j3: score 5 (ok) 61252ms
+  [683/894] reply-v2 t01 2 j3: score 4 (ok) 1409ms
+  [684/894] reply-v2 t02 4 j3: score 5 (ok) 1082ms
+  [685/894] reply-v1 t03 4 j3: score 5 (ok) 2075ms
+  [686/894] reply-v1 b05 3 j3: score 5 (ok) 121504ms
+  [687/894] reply-v2 b01 1 j3: score 5 (ok) 61474ms
+  [688/894] reply-v2 t07 1 j3: score 4 (ok) 61358ms
+  [689/894] reply-v1 r04 4 j3: score 5 (ok) 1130ms
+  [690/894] reply-v1 b04 1 j3: score 5 (ok) 1124ms
+  [691/894] reply-v2 r04 5 j3: score 5 (ok) 1362ms
+  [692/894] reply-v1 r02 3 j3: score 5 (ok) 1410ms
+  [693/894] reply-v2 b02 1 j3: score 5 (ok) 956ms
+  [694/894] reply-v1 t03 1 j3: score 5 (ok) 1121ms
+  [695/894] reply-v2 b02 4 j3: score 5 (ok) 1112ms
+  [696/894] reply-v2 r01 4 j3: score 5 (ok) 61403ms
+  [697/894] reply-v2 r05 4 j3: score 5 (ok) 1017ms
+  [698/894] reply-v1 t05 3 j3: score 5 (ok) 1412ms
+  [699/894] reply-v1 b02 5 j3: score 5 (ok) 1006ms
+  [700/894] reply-v2 r03 2 j3: score 5 (ok) 1281ms
+  [701/894] reply-v1 o02 2 j3: score 5 (ok) 61231ms
+  [702/894] reply-v2 r01 3 j3: score 5 (ok) 1816ms
+  [703/894] reply-v2 o03 3 j3: score 5 (ok) 1117ms
+  [704/894] reply-v2 o07 2 j3: score 5 (ok) 61563ms
+  [705/894] reply-v1 o07 1 j3: score 5 (ok) 61267ms
+  [706/894] reply-v2 b02 5 j3: score 5 (ok) 61230ms
+  [707/894] reply-v1 b02 4 j3: score 5 (ok) 121338ms
+  [708/894] reply-v2 o02 2 j3: score 4 (ok) 1094ms
+  [709/894] reply-v2 o04 1 j3: score 5 (ok) 61282ms
+  [710/894] reply-v1 r04 2 j3: score 5 (ok) 61373ms
+  [711/894] reply-v1 o05 2 j3: score 5 (ok) 61278ms
+  [712/894] reply-v1 r08 2 j3: score 5 (ok) 1045ms
+  [713/894] reply-v1 t06 5 j3: score 5 (ok) 1080ms
+  [714/894] reply-v1 o03 1 j3: score 5 (ok) 1162ms
+  [715/894] reply-v1 o07 4 j3: score 5 (ok) 1043ms
+  [716/894] reply-v2 b05 4 j3: score 5 (ok) 1241ms
+  [717/894] reply-v1 o02 5 j3: score 5 (ok) 1209ms
+  [718/894] reply-v1 t07 1 j3: score 5 (ok) 1384ms
+  [719/894] reply-v1 o06 3 j3: score 5 (ok) 1104ms
+  [720/894] reply-v1 r08 4 j3: score 5 (ok) 1102ms
+  [721/894] reply-v1 b01 1 j3: score 5 (ok) 979ms
+  [722/894] reply-v1 r05 3 j3: score 5 (ok) 1483ms
+  [723/894] reply-v1 o02 1 j3: score 5 (ok) 1114ms
+  [724/894] reply-v2 r08 5 j3: score 5 (ok) 1004ms
+  [725/894] reply-v2 r07 4 j3: score 5 (ok) 1064ms
+  [726/894] reply-v1 b07 4 j3: score 5 (ok) 1176ms
+  [727/894] reply-v1 o07 3 j3: score 5 (ok) 1423ms
+  [728/894] reply-v1 t04 3 j3: score 5 (ok) 1056ms
+  [729/894] reply-v2 o07 4 j3: score 5 (ok) 919ms
+  [730/894] reply-v2 r04 4 j3: score 5 (ok) 1179ms
+  [731/894] reply-v2 o06 4 j3: score 5 (ok) 1159ms
+  [732/894] reply-v1 b07 5 j3: score 5 (ok) 1621ms
+  [733/894] reply-v2 o04 3 j3: score 5 (ok) 1231ms
+  [734/894] reply-v2 b01 2 j3: score 5 (ok) 1047ms
+  [735/894] reply-v1 b06 4 j3: score 3 (ok) 1226ms
+  [736/894] reply-v2 r06 2 j3: score 5 (ok) 1173ms
+  [737/894] reply-v2 r03 3 j3: score 4 (ok) 1206ms
+  [738/894] reply-v2 t08 2 j3: score 4 (ok) 1177ms
+  [739/894] reply-v1 t01 5 j3: score 5 (ok) 1023ms
+  [740/894] reply-v1 r08 5 j3: score 5 (ok) 1017ms
+  [741/894] reply-v1 r03 2 j3: score 5 (ok) 1402ms
+  [742/894] reply-v1 o03 2 j3: score 5 (ok) 1726ms
+  [743/894] reply-v1 t06 1 j3: score 5 (ok) 1221ms
+  [744/894] reply-v2 o05 3 j3: score 5 (ok) 1073ms
+  [745/894] reply-v1 t07 4 j3: score 5 (ok) 1252ms
+  [746/894] reply-v2 t01 3 j3: score 5 (ok) 1551ms
+  [747/894] reply-v2 t06 4 j3: score 5 (ok) 1113ms
+  [748/894] reply-v1 t06 2 j3: score 5 (ok) 997ms
+  [749/894] reply-v1 r05 1 j3: score 5 (ok) 1157ms
+  [750/894] reply-v2 t04 2 j3: score 5 (ok) 1026ms
+  [751/894] reply-v1 t08 5 j3: score 5 (ok) 1085ms
+  [752/894] reply-v2 t06 2 j3: score 5 (ok) 977ms
+  [753/894] reply-v2 t03 1 j3: score 5 (ok) 1225ms
+  [754/894] reply-v2 o05 2 j3: score 5 (ok) 1152ms
+  [755/894] reply-v2 r03 1 j3: score 5 (ok) 1028ms
+  [756/894] reply-v1 b04 5 j3: score 5 (ok) 1310ms
+  [757/894] reply-v2 t02 3 j3: score 4 (ok) 1129ms
+  [758/894] reply-v2 r06 1 j3: score 5 (ok) 1118ms
+  [759/894] reply-v1 o05 1 j3: score 5 (ok) 1098ms
+  [760/894] reply-v1 t08 1 j3: score 5 (ok) 1432ms
+  [761/894] reply-v2 r03 4 j3: score 5 (ok) 1186ms
+  [762/894] reply-v2 t08 4 j3: score 4 (ok) 1172ms
+  [763/894] reply-v2 b05 1 j3: score 5 (ok) 2278ms
+  [764/894] reply-v2 r02 1 j3: score 4 (ok) 1246ms
+  [765/894] reply-v1 b04 3 j3: score 5 (ok) 1371ms
+  [766/894] reply-v2 r08 1 j3: score 5 (ok) 1215ms
+  [767/894] reply-v1 r06 2 j3: score 5 (ok) 1181ms
+  [768/894] reply-v2 o02 5 j3: score 4 (ok) 1296ms
+  [769/894] reply-v2 o06 2 j3: score 4 (ok) 1225ms
+  [770/894] reply-v2 t01 1 j3: score 4 (ok) 1288ms
+  [771/894] reply-v1 o02 3 j3: score 5 (ok) 1318ms
+  [772/894] reply-v2 r01 5 j3: score 5 (ok) 2462ms
+  [773/894] reply-v1 r07 5 j3: score 5 (ok) 1709ms
+  [774/894] reply-v2 t07 5 j3: score 4 (ok) 1271ms
+  [775/894] reply-v1 b07 3 j3: score 5 (ok) 1144ms
+  [776/894] reply-v1 r04 1 j3: score 5 (ok) 1126ms
+  [777/894] reply-v2 t07 3 j3: score 4 (ok) 9809ms
+  [778/894] reply-v2 t05 3 j3: score 4 (ok) 1129ms
+  [779/894] reply-v2 o02 4 j3: score 3 (ok) 1262ms
+  [780/894] reply-v1 o01 5 j3: score 5 (ok) 1641ms
+  [781/894] reply-v1 o06 4 j3: score 5 (ok) 2187ms
+  [782/894] reply-v2 o01 2 j3: score 5 (ok) 1113ms
+  [783/894] reply-v1 b05 4 j3: score 5 (ok) 1159ms
+  [784/894] reply-v2 t05 4 j3: score 4 (ok) 1578ms
+  [785/894] reply-v1 r08 3 j3: score 5 (ok) 1195ms
+  [786/894] reply-v2 r05 2 j3: score 5 (ok) 1132ms
+  [787/894] reply-v1 t01 2 j3: score 4 (ok) 1159ms
+  [788/894] reply-v2 b04 2 j3: score 5 (ok) 1700ms
+  [789/894] reply-v2 b07 4 j3: score 5 (ok) 1157ms
+  [790/894] reply-v1 t06 4 j3: score 5 (ok) 61399ms
+  [791/894] reply-v1 t02 3 j3: score 5 (ok) 1230ms
+  [792/894] reply-v2 b06 3 j3: score 3 (ok) 1261ms
+  [793/894] reply-v1 o03 5 j3: score 5 (ok) 1216ms
+  [794/894] reply-v2 o06 5 j3: score 4 (ok) 1061ms
+  [795/894] reply-v2 o07 1 j3: score 5 (ok) 1223ms
+  [796/894] reply-v2 r04 3 j3: score 5 (ok) 1633ms
+  [797/894] reply-v1 r06 5 j3: score 5 (ok) 1197ms
+  [798/894] reply-v2 b05 3 j3: score 5 (ok) 1092ms
+  [799/894] reply-v1 b01 2 j3: score 5 (ok) 61405ms
+  [800/894] reply-v1 o05 3 j3: score 5 (ok) 62083ms
+  [801/894] reply-v1 r05 5 j3: score 5 (ok) 121622ms
+  [802/894] reply-v1 r07 2 j3: score 5 (ok) 982ms
+  [803/894] reply-v2 o03 4 j3: score 5 (ok) 1106ms
+  [804/894] reply-v1 t07 3 j3: score 5 (ok) 1063ms
+  [805/894] reply-v1 b01 4 j3: score 5 (ok) 1092ms
+  [806/894] reply-v2 b01 3 j3: score 5 (ok) 1255ms
+  [807/894] reply-v2 r02 2 j3: score 4 (ok) 61599ms
+  [808/894] reply-v2 r04 1 j3: score 5 (ok) 1185ms
+  [809/894] reply-v2 r02 4 j3: score 4 (ok) 2135ms
+  [810/894] reply-v1 o02 4 j3: score 5 (ok) 1100ms
+  [811/894] reply-v1 o04 3 j3: score 5 (ok) 61335ms
+  [812/894] reply-v2 b07 3 j3: score 5 (ok) 1062ms
+  [813/894] reply-v1 o07 5 j3: score 5 (ok) 1054ms
+  [814/894] reply-v1 r02 4 j3: score 5 (ok) 1002ms
+  [815/894] reply-v1 b03 2 j3: score 5 (ok) 1285ms
+  [816/894] reply-v2 r06 3 j3: score 5 (ok) 61481ms
+  [817/894] reply-v2 o06 1 j3: score 5 (ok) 61513ms
+  [818/894] reply-v1 b05 5 j3: score 5 (ok) 939ms
+  [819/894] reply-v2 o07 5 j3: score 5 (ok) 1029ms
+  [820/894] reply-v1 r05 2 j3: score 5 (ok) 121336ms
+  [821/894] reply-v2 t04 4 j3: score 5 (ok) 1070ms
+  [822/894] reply-v2 o04 4 j3: score 5 (ok) 1180ms
+  [823/894] reply-v1 b05 1 j3: score 5 (ok) 1231ms
+  [824/894] reply-v2 r06 5 j3: score 5 (ok) 1212ms
+  [825/894] reply-v2 b06 2 j3: score 3 (ok) 1123ms
+  [826/894] reply-v1 o04 1 j3: score 5 (ok) 1201ms
+  [827/894] reply-v2 r07 2 j3: score 5 (ok) 61570ms
+  [828/894] reply-v2 b06 5 j3: score 3 (ok) 1220ms
+  [829/894] reply-v1 r07 4 j3: score 5 (ok) 1148ms
+  [830/894] reply-v1 b01 3 j3: score 5 (ok) 1328ms
+  [831/894] reply-v2 b07 5 j3: score 5 (ok) 1141ms
+  [832/894] reply-v2 b04 1 j3: score 4 (ok) 1064ms
+  [833/894] reply-v2 b05 5 j3: score 5 (ok) 1134ms
+  [834/894] reply-v1 r04 5 j3: score 5 (ok) 1165ms
+  [835/894] reply-v1 t01 3 j3: score 5 (ok) 61854ms
+  [836/894] reply-v2 o05 1 j3: score 5 (ok) 1498ms
+  [837/894] reply-v1 r08 1 j3: score 5 (ok) 1173ms
+  [838/894] reply-v2 b04 3 j3: score 4 (ok) 1208ms
+  [839/894] reply-v2 o01 3 j3: score 5 (ok) 1996ms
+  [840/894] reply-v2 b03 5 j3: score 5 (ok) 1382ms
+  [841/894] reply-v1 t04 1 j3: score 5 (ok) 984ms
+  [842/894] reply-v1 b06 2 j3: score 5 (ok) 1129ms
+  [843/894] reply-v1 t04 2 j3: score 5 (ok) 61182ms
+  [844/894] reply-v1 b06 1 j3: score 5 (ok) 1496ms
+  [845/894] reply-v1 r01 4 j3: score 5 (ok) 986ms
+  [846/894] reply-v1 b03 5 j3: score 5 (ok) 121828ms
+  [847/894] reply-v1 t08 2 j3: score 5 (ok) 1046ms
+  [848/894] reply-v2 o03 2 j3: score 5 (ok) 121284ms
+  [849/894] reply-v1 t03 3 j3: score 5 (ok) 1489ms
+  [850/894] reply-v2 o03 5 j3: score 5 (ok) 1235ms
+  [851/894] reply-v1 b03 3 j3: score 5 (ok) 1123ms
+  [852/894] reply-v1 b06 3 j3: score 5 (ok) 1012ms
+  [853/894] reply-v2 r04 2 j3: score 5 (ok) 1246ms
+  [854/894] reply-v2 r07 3 j3: score 4 (ok) 1261ms
+  [855/894] reply-v1 o03 4 j3: score 5 (ok) 61402ms
+  [856/894] reply-v2 t07 2 j3: score 4 (ok) 1240ms
+  [857/894] reply-v2 t06 1 j3: score 5 (ok) 121467ms
+  [858/894] reply-v2 t01 5 j3: score 5 (ok) 1155ms
+  [859/894] reply-v1 b05 2 j3: score 5 (ok) 1153ms
+  [860/894] reply-v2 o05 4 j3: score 5 (ok) 62099ms
+  [861/894] reply-v1 t03 2 j3: score 5 (ok) 1205ms
+  [862/894] reply-v1 o03 3 j3: score 5 (ok) 1456ms
+  [863/894] reply-v2 o05 5 j3: score 5 (ok) 61581ms
+  [864/894] reply-v1 t02 4 j3: score 5 (ok) 1293ms
+  [865/894] reply-v2 t05 2 j3: score 4 (ok) 1385ms
+  [866/894] reply-v1 r06 1 j3: score 5 (ok) 61586ms
+  [867/894] reply-v2 b04 4 j3: score 4 (ok) 61691ms
+  [868/894] reply-v1 r03 3 j3: score 5 (ok) 1212ms
+  [869/894] reply-v2 o04 5 j3: score 5 (ok) 1192ms
+  [870/894] reply-v1 t08 3 j3: score 5 (ok) 1779ms
+  [871/894] reply-v2 o02 1 j3: score 3 (ok) 1061ms
+  [872/894] reply-v2 r07 5 j3: score 5 (ok) 1782ms
+  [873/894] reply-v1 r02 1 j3: score 5 (ok) 1199ms
+  [874/894] reply-v1 o01 2 j3: score 5 (ok) 1172ms
+  [875/894] reply-v2 o07 3 j3: score 5 (ok) 1045ms
+  [876/894] reply-v1 t04 5 j3: score 5 (ok) 1254ms
+  [877/894] reply-v1 o04 5 j3: score 5 (ok) 2525ms
+  [878/894] reply-v2 r03 5 j3: score 5 (ok) 1009ms
+  [879/894] reply-v1 o07 2 j3: score 5 (ok) 1140ms
+  [880/894] reply-v1 r02 5 j3: score 5 (ok) 1203ms
+  [881/894] reply-v1 r01 1 j3: score 5 (ok) 2378ms
+  [882/894] reply-v1 t05 2 j3: score 5 (ok) 1243ms
+  [883/894] reply-v2 b06 1 j3: score 3 (ok) 1060ms
+  [884/894] reply-v1 b03 4 j3: score 5 (ok) 61359ms
+  [885/894] reply-v2 b03 2 j3: score 5 (ok) 1181ms
+  [886/894] reply-v2 t06 3 j3: score 5 (ok) 61365ms
+  [887/894] reply-v2 r07 1 j3: score 5 (ok) 1327ms
+  [888/894] reply-v1 t05 4 j3: score 5 (ok) 1138ms
+  [889/894] reply-v1 t01 4 j3: score 5 (ok) 61494ms
+  [890/894] reply-v1 o05 4 j3: score 5 (ok) 1018ms
+  [891/894] reply-v2 b01 4 j3: score 5 (ok) 61203ms
+  [892/894] reply-v2 r01 2 j3: score 5 (ok) 1246ms
+  [893/894] reply-v1 r06 3 j3: score 5 (ok) 61346ms
+  [894/894] reply-v2 t05 5 j3: score 5 (ok) 1552ms
+results/stage2/judge-gpt-4.1/full generate: 2 calls (298 done)
+  [1/2] reply-v1 o01 rep3: 57 words, stop 17084ms
+  [2/2] reply-v1 o05 rep5: 118 words, stop 11555ms
+results/stage2/judge-gpt-4.1/full pair: 300 calls (0 done)
+  [1/300] r07 rep4 (v1 first): picked A = reply-v1 1256ms
+  [2/300] r07 rep1 (v1 first): picked A = reply-v1 61315ms
+  [3/300] o02 rep4 (v1 first): picked A = reply-v1 1118ms
+  [4/300] t02 rep2 (v2 first): picked B = reply-v1 1354ms
+  [5/300] r01 rep5 (v1 first): picked A = reply-v1 1598ms
+  [6/300] t05 rep1 (v2 first): picked B = reply-v1 61324ms
+  [7/300] o01 rep1 (v1 first): picked A = reply-v1 61596ms
+  [8/300] r07 rep3 (v2 first): picked A = reply-v2 122184ms
+  [9/300] b01 rep5 (v1 first): picked A = reply-v1 1343ms
+  [10/300] t06 rep1 (v1 first): picked B = reply-v2 1474ms
+  [11/300] o07 rep2 (v2 first): picked A = reply-v2 1366ms
+  [12/300] t03 rep1 (v2 first): picked B = reply-v1 1445ms
+  [13/300] o06 rep4 (v2 first): picked B = reply-v1 1247ms
+  [14/300] b02 rep3 (v2 first): picked B = reply-v1 1159ms
+  [15/300] r06 rep5 (v2 first): picked B = reply-v1 61702ms
+  [16/300] o06 rep5 (v2 first): picked B = reply-v1 1129ms
+  [17/300] r08 rep5 (v1 first): picked B = reply-v2 1227ms
+  [18/300] r02 rep1 (v2 first): picked B = reply-v1 61727ms
+  [19/300] r07 rep2 (v1 first): picked A = reply-v1 61519ms
+  [20/300] t04 rep2 (v1 first): picked A = reply-v1 1355ms
+  [21/300] r08 rep2 (v2 first): picked A = reply-v2 61618ms
+  [22/300] o02 rep2 (v1 first): picked B = reply-v2 1135ms
+  [23/300] o04 rep5 (v1 first): picked A = reply-v1 1444ms
+  [24/300] t01 rep2 (v2 first): picked B = reply-v1 61288ms
+  [25/300] r06 rep1 (v1 first): picked A = reply-v1 61560ms
+  [26/300] b06 rep2 (v1 first): picked B = reply-v2 1304ms
+  [27/300] t08 rep4 (v2 first): picked B = reply-v1 1275ms
+  [28/300] t03 rep2 (v2 first): picked B = reply-v1 1367ms
+  [29/300] t01 rep3 (v1 first): picked B = reply-v2 1475ms
+  [30/300] r05 rep4 (v1 first): picked A = reply-v1 1436ms
+  [31/300] b01 rep3 (v2 first): picked B = reply-v1 1001ms
+  [32/300] r05 rep5 (v2 first): picked A = reply-v2 1237ms
+  [33/300] o05 rep4 (v1 first): picked B = reply-v2 62106ms
+  [34/300] o04 rep5 (v2 first): picked B = reply-v1 1263ms
+  [35/300] b05 rep5 (v2 first): picked B = reply-v1 1246ms
+  [36/300] b05 rep2 (v2 first): picked B = reply-v1 1339ms
+  [37/300] o07 rep4 (v2 first): picked A = reply-v2 1156ms
+  [38/300] t01 rep4 (v2 first): picked B = reply-v1 2168ms
+  [39/300] b07 rep4 (v2 first): picked B = reply-v1 61429ms
+  [40/300] b03 rep3 (v1 first): picked A = reply-v1 1339ms
+  [41/300] o02 rep3 (v1 first): picked B = reply-v2 1189ms
+  [42/300] o02 rep2 (v2 first): picked B = reply-v1 1039ms
+  [43/300] r02 rep4 (v2 first): picked B = reply-v1 1262ms
+  [44/300] t04 rep2 (v2 first): picked B = reply-v1 1539ms
+  [45/300] b02 rep2 (v1 first): picked A = reply-v1 1247ms
+  [46/300] b05 rep4 (v1 first): picked A = reply-v1 1605ms
+  [47/300] r03 rep5 (v1 first): picked A = reply-v1 1546ms
+  [48/300] r06 rep4 (v2 first): picked B = reply-v1 1603ms
+  [49/300] t05 rep5 (v1 first): picked A = reply-v1 1119ms
+  [50/300] t04 rep1 (v1 first): picked A = reply-v1 1510ms
+  [51/300] t08 rep1 (v1 first): picked A = reply-v1 1712ms
+  [52/300] b04 rep4 (v1 first): picked A = reply-v1 1379ms
+  [53/300] o05 rep5 (v2 first): picked B = reply-v1 61367ms
+  [54/300] t03 rep2 (v1 first): picked A = reply-v1 3500ms
+  [55/300] r03 rep2 (v2 first): picked B = reply-v1 1254ms
+  [56/300] r07 rep1 (v2 first): picked B = reply-v1 1207ms
+  [57/300] b01 rep1 (v2 first): picked B = reply-v1 1341ms
+  [58/300] t08 rep1 (v2 first): picked B = reply-v1 61585ms
+  [59/300] t03 rep5 (v1 first): picked A = reply-v1 1140ms
+  [60/300] r01 rep2 (v1 first): picked A = reply-v1 1239ms
+  [61/300] o04 rep4 (v2 first): picked B = reply-v1 1592ms
+  [62/300] b07 rep5 (v1 first): picked A = reply-v1 61417ms
+  [63/300] r06 rep3 (v1 first): picked A = reply-v1 1597ms
+  [64/300] o06 rep4 (v1 first): picked A = reply-v1 61771ms
+  [65/300] t03 rep4 (v1 first): picked A = reply-v1 1278ms
+  [66/300] o04 rep4 (v1 first): picked A = reply-v1 1122ms
+  [67/300] b05 rep1 (v1 first): picked A = reply-v1 1346ms
+  [68/300] o04 rep2 (v1 first): picked B = reply-v2 61616ms
+  [69/300] t03 rep3 (v1 first): picked A = reply-v1 2136ms
+  [70/300] b03 rep3 (v2 first): picked B = reply-v1 62243ms
+  [71/300] r07 rep5 (v1 first): picked A = reply-v1 1211ms
+  [72/300] o07 rep4 (v1 first): picked B = reply-v2 1017ms
+  [73/300] t08 rep5 (v1 first): picked A = reply-v1 1267ms
+  [74/300] t01 rep5 (v1 first): picked B = reply-v2 1325ms
+  [75/300] b07 rep1 (v2 first): picked B = reply-v1 1322ms
+  [76/300] b06 rep1 (v2 first): picked B = reply-v1 1172ms
+  [77/300] o03 rep3 (v2 first): picked B = reply-v1 1356ms
+  [78/300] t05 rep3 (v2 first): picked B = reply-v1 62041ms
+  [79/300] b03 rep4 (v2 first): picked B = reply-v1 1761ms
+  [80/300] r02 rep5 (v1 first): picked A = reply-v1 1024ms
+  [81/300] b06 rep4 (v1 first): picked B = reply-v2 61541ms
+  [82/300] r04 rep1 (v1 first): picked A = reply-v1 1601ms
+  [83/300] t02 rep3 (v2 first): picked B = reply-v1 1652ms
+  [84/300] r05 rep1 (v1 first): picked A = reply-v1 1272ms
+  [85/300] o02 rep1 (v2 first): picked B = reply-v1 1368ms
+  [86/300] b05 rep2 (v1 first): picked A = reply-v1 61376ms
+  [87/300] t01 rep1 (v1 first): picked B = reply-v2 1277ms
+  [88/300] r05 rep2 (v1 first): picked B = reply-v2 61946ms
+  [89/300] t02 rep1 (v2 first): picked B = reply-v1 62102ms
+  [90/300] b01 rep1 (v1 first): picked A = reply-v1 1269ms
+  [91/300] t02 rep4 (v2 first): picked B = reply-v1 61578ms
+  [92/300] t06 rep3 (v2 first): picked B = reply-v1 1125ms
+  [93/300] t06 rep3 (v1 first): picked B = reply-v2 1176ms
+  [94/300] r02 rep2 (v1 first): picked A = reply-v1 61423ms
+  [95/300] r07 rep2 (v2 first): picked A = reply-v2 121739ms
+  [96/300] r06 rep2 (v1 first): picked A = reply-v1 61612ms
+  [97/300] r03 rep5 (v2 first): picked B = reply-v1 1236ms
+  [98/300] o01 rep5 (v2 first): picked B = reply-v1 1170ms
+  [99/300] r01 rep1 (v1 first): picked A = reply-v1 1101ms
+  [100/300] o01 rep4 (v2 first): picked B = reply-v1 61474ms
+  [101/300] t07 rep4 (v1 first): picked A = reply-v1 1567ms
+  [102/300] b02 rep2 (v2 first): picked B = reply-v1 61690ms
+  [103/300] t06 rep1 (v2 first): picked B = reply-v1 1239ms
+  [104/300] t06 rep2 (v2 first): picked B = reply-v1 1070ms
+  [105/300] o05 rep1 (v2 first): picked B = reply-v1 1193ms
+  [106/300] r05 rep2 (v2 first): picked B = reply-v1 1176ms
+  [107/300] b03 rep1 (v2 first): picked B = reply-v1 1237ms
+  [108/300] t04 rep5 (v1 first): picked A = reply-v1 1261ms
+  [109/300] t01 rep2 (v1 first): picked A = reply-v1 1063ms
+  [110/300] r08 rep1 (v2 first): picked A = reply-v2 1428ms
+  [111/300] b05 rep1 (v2 first): picked B = reply-v1 62276ms
+  [112/300] r04 rep3 (v1 first): picked B = reply-v2 1308ms
+  [113/300] r01 rep4 (v1 first): picked B = reply-v2 61482ms
+  [114/300] b04 rep3 (v1 first): picked A = reply-v1 2341ms
+  [115/300] b07 rep4 (v1 first): picked A = reply-v1 1113ms
+  [116/300] t03 rep3 (v2 first): picked B = reply-v1 121674ms
+  [117/300] b02 rep1 (v2 first): picked B = reply-v1 1328ms
+  [118/300] r06 rep5 (v1 first): picked A = reply-v1 1170ms
+  [119/300] t02 rep2 (v1 first): picked A = reply-v1 1250ms
+  [120/300] o05 rep5 (v1 first): picked A = reply-v1 1437ms
+  [121/300] t01 rep1 (v2 first): picked B = reply-v1 1680ms
+  [122/300] o06 rep3 (v2 first): picked B = reply-v1 61972ms
+  [123/300] r02 rep3 (v1 first): picked A = reply-v1 1246ms
+  [124/300] o03 rep2 (v1 first): picked A = reply-v1 1561ms
+  [125/300] r07 rep5 (v2 first): picked B = reply-v1 1168ms
+  [126/300] o03 rep1 (v1 first): picked A = reply-v1 1331ms
+  [127/300] r04 rep5 (v1 first): picked B = reply-v2 61554ms
+  [128/300] r08 rep1 (v1 first): picked B = reply-v2 1705ms
+  [129/300] r04 rep4 (v2 first): picked B = reply-v1 1749ms
+  [130/300] r04 rep3 (v2 first): picked B = reply-v1 1153ms
+  [131/300] o02 rep5 (v1 first): picked A = reply-v1 1433ms
+  [132/300] b06 rep5 (v1 first): picked B = reply-v2 1517ms
+  [133/300] t06 rep2 (v1 first): picked B = reply-v2 61459ms
+  [134/300] o06 rep3 (v1 first): picked B = reply-v2 1455ms
+  [135/300] o04 rep2 (v2 first): picked B = reply-v1 61448ms
+  [136/300] b01 rep2 (v2 first): picked B = reply-v1 1293ms
+  [137/300] o07 rep5 (v2 first): picked B = reply-v1 121378ms
+  [138/300] r08 rep4 (v1 first): picked B = reply-v2 1457ms
+  [139/300] t02 rep4 (v1 first): picked A = reply-v1 1216ms
+  [140/300] r07 rep4 (v2 first): picked B = reply-v1 61777ms
+  [141/300] o05 rep3 (v1 first): picked A = reply-v1 1564ms
+  [142/300] t01 rep5 (v2 first): picked B = reply-v1 1644ms
+  [143/300] r01 rep3 (v2 first): picked B = reply-v1 1734ms
+  [144/300] t07 rep4 (v2 first): picked B = reply-v1 2552ms
+  [145/300] r08 rep5 (v2 first): picked A = reply-v2 1470ms
+  [146/300] o03 rep4 (v1 first): picked A = reply-v1 62305ms
+  [147/300] t08 rep4 (v1 first): picked A = reply-v1 1562ms
+  [148/300] b02 rep4 (v1 first): picked A = reply-v1 1314ms
+  [149/300] o01 rep2 (v2 first): picked B = reply-v1 1075ms
+  [150/300] b01 rep4 (v2 first): picked B = reply-v1 62309ms
+  [151/300] b06 rep5 (v2 first): picked B = reply-v1 1283ms
+  [152/300] b04 rep5 (v2 first): picked B = reply-v1 1441ms
+  [153/300] o04 rep1 (v2 first): picked B = reply-v1 1535ms
+  [154/300] o03 rep5 (v1 first): picked A = reply-v1 61836ms
+  [155/300] r05 rep3 (v2 first): picked B = reply-v1 1261ms
+  [156/300] b02 rep3 (v1 first): picked A = reply-v1 1587ms
+  [157/300] t05 rep4 (v1 first): picked A = reply-v1 1233ms
+  [158/300] r01 rep5 (v2 first): picked B = reply-v1 1251ms
+  [159/300] b03 rep1 (v1 first): picked A = reply-v1 1381ms
+  [160/300] t05 rep4 (v2 first): picked B = reply-v1 2059ms
+  [161/300] b02 rep4 (v2 first): picked B = reply-v1 1236ms
+  [162/300] b05 rep5 (v1 first): picked A = reply-v1 1540ms
+  [163/300] o05 rep2 (v1 first): picked A = reply-v1 61712ms
+  [164/300] r03 rep4 (v1 first): picked A = reply-v1 1594ms
+  [165/300] r05 rep5 (v1 first): picked A = reply-v1 61680ms
+  [166/300] r03 rep3 (v1 first): picked A = reply-v1 61585ms
+  [167/300] o02 rep3 (v2 first): picked B = reply-v1 61432ms
+  [168/300] r06 rep3 (v2 first): picked B = reply-v1 1311ms
+  [169/300] b06 rep4 (v2 first): picked B = reply-v1 1238ms
+  [170/300] r08 rep3 (v2 first): picked A = reply-v2 1909ms
+  [171/300] b04 rep5 (v1 first): picked A = reply-v1 1421ms
+  [172/300] r06 rep2 (v2 first): picked B = reply-v1 1440ms
+  [173/300] r07 rep3 (v1 first): picked A = reply-v1 1227ms
+  [174/300] t02 rep1 (v1 first): picked A = reply-v1 1436ms
+  [175/300] b01 rep2 (v1 first): picked A = reply-v1 1370ms
+  [176/300] b07 rep1 (v1 first): picked A = reply-v1 1085ms
+  [177/300] o07 rep1 (v1 first): picked B = reply-v2 1183ms
+  [178/300] r05 rep4 (v2 first): picked B = reply-v1 1790ms
+  [179/300] o05 rep2 (v2 first): picked B = reply-v1 1133ms
+  [180/300] b02 rep5 (v1 first): picked A = reply-v1 1285ms
+  [181/300] b03 rep5 (v1 first): picked A = reply-v1 1256ms
+  [182/300] r08 rep4 (v2 first): picked A = reply-v2 1347ms
+  [183/300] o06 rep1 (v1 first): picked B = reply-v2 1593ms
+  [184/300] t08 rep2 (v1 first): picked A = reply-v1 61823ms
+  [185/300] r04 rep2 (v1 first): picked A = reply-v1 3636ms
+  [186/300] o07 rep3 (v1 first): picked B = reply-v2 1143ms
+  [187/300] b04 rep2 (v1 first): picked A = reply-v1 1320ms
+  [188/300] r08 rep2 (v1 first): picked B = reply-v2 1422ms
+  [189/300] t04 rep5 (v2 first): picked B = reply-v1 122207ms
+  [190/300] o03 rep3 (v1 first): picked A = reply-v1 1288ms
+  [191/300] o06 rep2 (v2 first): picked B = reply-v1 1095ms
+  [192/300] r03 rep3 (v2 first): picked B = reply-v1 61583ms
+  [193/300] t05 rep5 (v2 first): picked B = reply-v1 1242ms
+  [194/300] b01 rep5 (v2 first): picked B = reply-v1 1141ms
+  [195/300] r01 rep3 (v1 first): picked A = reply-v1 61644ms
+  [196/300] b07 rep3 (v2 first): picked B = reply-v1 1282ms
+  [197/300] b03 rep2 (v1 first): picked A = reply-v1 1214ms
+  [198/300] t04 rep4 (v1 first): picked A = reply-v1 61566ms
+  [199/300] o03 rep2 (v2 first): picked B = reply-v1 1385ms
+  [200/300] o06 rep2 (v1 first): picked A = reply-v1 61828ms
+  [201/300] b03 rep5 (v2 first): picked B = reply-v1 1145ms
+  [202/300] t08 rep3 (v2 first): picked B = reply-v1 62082ms
+  [203/300] o03 rep1 (v2 first): picked B = reply-v1 1405ms
+  [204/300] o02 rep5 (v2 first): picked B = reply-v1 1577ms
+  [205/300] r02 rep4 (v1 first): picked A = reply-v1 1463ms
+  [206/300] o01 rep3 (v2 first): picked B = reply-v1 1167ms
+  [207/300] r03 rep4 (v2 first): picked B = reply-v1 121515ms
+  [208/300] o01 rep3 (v1 first): picked A = reply-v1 1280ms
+  [209/300] o02 rep4 (v2 first): picked B = reply-v1 1306ms
+  [210/300] o04 rep1 (v1 first): picked B = reply-v2 1131ms
+  [211/300] r08 rep3 (v1 first): picked B = reply-v2 1228ms
+  [212/300] b06 rep2 (v2 first): picked B = reply-v1 1248ms
+  [213/300] b06 rep3 (v1 first): picked B = reply-v2 1809ms
+  [214/300] b07 rep5 (v2 first): picked B = reply-v1 1303ms
+  [215/300] t07 rep5 (v1 first): picked A = reply-v1 1298ms
+  [216/300] r01 rep2 (v2 first): picked B = reply-v1 1353ms
+  [217/300] t05 rep3 (v1 first): picked A = reply-v1 1345ms
+  [218/300] t08 rep5 (v2 first): picked B = reply-v1 122937ms
+  [219/300] t02 rep5 (v2 first): picked B = reply-v1 1597ms
+  [220/300] o01 rep2 (v1 first): picked A = reply-v1 1168ms
+  [221/300] o07 rep5 (v1 first): picked B = reply-v2 1130ms
+  [222/300] o01 rep5 (v1 first): picked A = reply-v1 1282ms
+  [223/300] t01 rep4 (v1 first): picked B = reply-v2 1276ms
+  [224/300] b02 rep5 (v2 first): picked B = reply-v1 61266ms
+  [225/300] t07 rep2 (v1 first): picked A = reply-v1 1458ms
+  [226/300] t05 rep2 (v2 first): picked B = reply-v1 1171ms
+  [227/300] o05 rep3 (v2 first): picked B = reply-v1 1163ms
+  [228/300] r04 rep1 (v2 first): picked B = reply-v1 63440ms
+  [229/300] r04 rep5 (v2 first): picked A = reply-v2 61647ms
+  [230/300] r02 rep1 (v1 first): picked A = reply-v1 2359ms
+  [231/300] r05 rep3 (v1 first): picked A = reply-v1 61588ms
+  [232/300] b06 rep3 (v2 first): picked B = reply-v1 121478ms
+  [233/300] t03 rep4 (v2 first): picked B = reply-v1 1414ms
+  [234/300] o04 rep3 (v2 first): picked B = reply-v1 1250ms
+  [235/300] r01 rep4 (v2 first): picked B = reply-v1 1169ms
+  [236/300] b05 rep3 (v1 first): picked A = reply-v1 1337ms
+  [237/300] t07 rep3 (v1 first): picked A = reply-v1 1321ms
+  [238/300] t07 rep1 (v1 first): picked A = reply-v1 61911ms
+  [239/300] t07 rep5 (v2 first): picked B = reply-v1 1535ms
+  [240/300] r06 rep4 (v1 first): picked A = reply-v1 1073ms
+  [241/300] o07 rep1 (v2 first): picked A = reply-v2 1190ms
+  [242/300] b04 rep3 (v2 first): picked B = reply-v1 1037ms
+  [243/300] r03 rep1 (v2 first): picked B = reply-v1 1434ms
+  [244/300] b02 rep1 (v1 first): picked A = reply-v1 1477ms
+  [245/300] b01 rep3 (v1 first): picked A = reply-v1 1234ms
+  [246/300] b05 rep3 (v2 first): picked B = reply-v1 1283ms
+  [247/300] t04 rep4 (v2 first): picked B = reply-v1 121396ms
+  [248/300] b04 rep1 (v2 first): picked B = reply-v1 2012ms
+  [249/300] t03 rep5 (v2 first): picked B = reply-v1 1537ms
+  [250/300] b04 rep4 (v2 first): picked B = reply-v1 1070ms
+  [251/300] o03 rep4 (v2 first): picked B = reply-v1 1908ms
+  [252/300] t05 rep1 (v1 first): picked A = reply-v1 1199ms
+  [253/300] t06 rep5 (v1 first): picked B = reply-v2 1336ms
+  [254/300] t02 rep3 (v1 first): picked A = reply-v1 62315ms
+  [255/300] r06 rep1 (v2 first): picked B = reply-v1 1575ms
+  [256/300] t06 rep4 (v1 first): picked B = reply-v2 1096ms
+  [257/300] t06 rep5 (v2 first): picked B = reply-v1 1022ms
+  [258/300] o04 rep3 (v1 first): picked B = reply-v2 61834ms
+  [259/300] b05 rep4 (v2 first): picked B = reply-v1 121611ms
+  [260/300] o06 rep5 (v1 first): picked A = reply-v1 1738ms
+  [261/300] t04 rep3 (v1 first): picked A = reply-v1 1221ms
+  [262/300] b07 rep2 (v2 first): picked B = reply-v1 61780ms
+  [263/300] o01 rep1 (v2 first): picked B = reply-v1 1920ms
+  [264/300] t03 rep1 (v1 first): picked A = reply-v1 61366ms
+  [265/300] r02 rep5 (v2 first): picked B = reply-v1 1322ms
+  [266/300] o06 rep1 (v2 first): picked B = reply-v1 1082ms
+  [267/300] o02 rep1 (v1 first): picked B = reply-v2 61625ms
+  [268/300] t01 rep3 (v2 first): picked B = reply-v1 61553ms
+  [269/300] t04 rep1 (v2 first): picked B = reply-v1 1351ms
+  [270/300] t02 rep5 (v1 first): picked A = reply-v1 61971ms
+  [271/300] o05 rep1 (v1 first): picked A = reply-v1 1647ms
+  [272/300] t07 rep2 (v2 first): picked B = reply-v1 1393ms
+  [273/300] b07 rep2 (v1 first): picked A = reply-v1 1264ms
+  [274/300] b04 rep1 (v1 first): picked A = reply-v1 1607ms
+  [275/300] t07 rep1 (v2 first): picked B = reply-v1 1470ms
+  [276/300] o03 rep5 (v2 first): picked B = reply-v1 1415ms
+  [277/300] o05 rep4 (v2 first): picked B = reply-v1 121441ms
+  [278/300] r03 rep1 (v1 first): picked A = reply-v1 61455ms
+  [279/300] r05 rep1 (v2 first): picked B = reply-v1 1531ms
+  [280/300] b03 rep4 (v1 first): picked A = reply-v1 1521ms
+  [281/300] t08 rep3 (v1 first): picked A = reply-v1 1641ms
+  [282/300] b06 rep1 (v1 first): picked B = reply-v2 61548ms
+  [283/300] t06 rep4 (v2 first): picked B = reply-v1 1164ms
+  [284/300] r02 rep2 (v2 first): picked B = reply-v1 1052ms
+  [285/300] o01 rep4 (v1 first): picked A = reply-v1 62339ms
+  [286/300] t04 rep3 (v2 first): picked B = reply-v1 1249ms
+  [287/300] t05 rep2 (v1 first): picked A = reply-v1 61522ms
+  [288/300] o07 rep3 (v2 first): picked A = reply-v2 1631ms
+  [289/300] o07 rep2 (v1 first): picked B = reply-v2 61455ms
+  [290/300] r01 rep1 (v2 first): picked B = reply-v1 1189ms
+  [291/300] b07 rep3 (v1 first): picked A = reply-v1 1926ms
+  [292/300] r04 rep4 (v1 first): picked A = reply-v1 1029ms
+  [293/300] r02 rep3 (v2 first): picked B = reply-v1 1303ms
+  [294/300] r04 rep2 (v2 first): picked B = reply-v1 121558ms
+  [295/300] b03 rep2 (v2 first): picked B = reply-v1 61395ms
+  [296/300] t07 rep3 (v2 first): picked B = reply-v1 1497ms
+  [297/300] r03 rep2 (v1 first): picked A = reply-v1 1297ms
+  [298/300] b01 rep4 (v1 first): picked A = reply-v1 1332ms
+  [299/300] b04 rep2 (v2 first): picked B = reply-v1 1461ms
+  [300/300] t08 rep2 (v2 first): picked B = reply-v1 1023ms

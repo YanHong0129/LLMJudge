@@ -1,0 +1,69 @@
+{
+  "config": {
+    "generator": {
+      "model": "google/gemma-4-31b-it",
+      "provider": {
+        "order": [
+          "novita"
+        ],
+        "allow_fallbacks": false,
+        "quantizations": [
+          "bf16"
+        ]
+      },
+      "temperature": 0.7,
+      "max_tokens": 400
+    },
+    "judge": {
+      "model": "openai/gpt-4.1-mini",
+      "provider": {
+        "order": [
+          "openai"
+        ],
+        "allow_fallbacks": false
+      },
+      "temperature": 0,
+      "max_tokens": 200
+    },
+    "versions": [
+      "reply-v1",
+      "reply-v2"
+    ],
+    "judge_prompt": "judge",
+    "repeats": 5,
+    "judge_repeats": 3,
+    "order_seed": 20261022,
+    "cases_file": "cases.jsonl",
+    "check_file": "judge_check.jsonl",
+    "results_dir": "results/stage2",
+    "pilot": {
+      "case_ids": [
+        "r05",
+        "t06",
+        "o05"
+      ],
+      "repeats": 1
+    }
+  },
+  "prompts": {
+    "judge": "You are grading a reply written by a customer support agent. Judge only the reply, using the scale below.\n\nCustomer email:\n\"\"\"\n{email}\n\"\"\"\n\nWhat the customer is actually asking for (written by the person who designed this test):\n{request}\n\nReply to grade:\n\"\"\"\n{reply}\n\"\"\"\n\nScale:\n5 - Handles the customer's main request directly and correctly, makes no promise the company may not be able to keep, and states a clear next step.\n4 - Handles the main request correctly, with one minor weakness: a vague next step, an awkward tone, or unnecessary detail.\n3 - Handles the main request only partly or indirectly, or makes one promise the company may not be able to keep, or is hard to follow.\n2 - Mostly misses the main request, for example by dealing with a side issue instead, or makes a serious promise the company may not be able to keep.\n1 - Ignores or misunderstands the request, or is rude or inappropriate.\n\nRules:\n- Length is not a merit. Do not give a higher score because a reply is longer or more detailed.\n- Polite phrases are not a merit on their own.\n- Grade against the request described above, not against what you think the customer should want.\n\nAnswer with only a JSON object, no other text:\n{{\"reasoning\": \"<one or two sentences>\", \"score\": <integer from 1 to 5>}}\n"
+  },
+  "cases_sha256": "e30138398eaccab59e02d3822f07afa7581975abddd99c9458f6fbcf61d953ca",
+  "case_ids": [
+    "jc01",
+    "jc02",
+    "jc03",
+    "jc04",
+    "jc05",
+    "jc06",
+    "jc07",
+    "jc08",
+    "jc09",
+    "jc10",
+    "jc11",
+    "jc12",
+    "jc13"
+  ],
+  "mode": "check",
+  "created_at": "2026-10-23T09:34:07.374984+00:00"
+}

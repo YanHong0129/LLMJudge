@@ -1,0 +1,8 @@
+Write a reply to the customer support email below, as a member of the company's support team.
+
+Email:
+"""
+{email}
+"""
+
+Write only the reply email, starting with the greeting.

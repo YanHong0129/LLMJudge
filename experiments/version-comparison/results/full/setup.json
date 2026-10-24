@@ -1,0 +1,70 @@
+{
+  "config": {
+    "model": "google/gemma-4-31b-it",
+    "provider": {
+      "order": [
+        "novita"
+      ],
+      "allow_fallbacks": false,
+      "quantizations": [
+        "bf16"
+      ]
+    },
+    "temperature": 0.7,
+    "max_tokens": 50,
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "repeats": 5,
+    "order_seed": 20261022,
+    "pilot": {
+      "case_ids": [
+        "r05",
+        "t06",
+        "b01"
+      ],
+      "repeats": 1
+    }
+  },
+  "prompts": {
+    "v1": "Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nAnswer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.\n",
+    "v2": "Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.\n\nDecide by what the customer is asking the company to do, not by which words appear in the email.\n\nCategory definitions:\n- refund: the customer wants money returned to them, fully or partly, for any reason.\n- technical: the customer wants something to work - a bug, an error, a login problem, or help setting something up.\n- billing: the customer has a question or request about charges, invoices, payment methods, plan prices, or changing plans, and is NOT asking for money back.\n- other: anything else, such as praise, job inquiries, partnership requests, or general questions.\n\nExamples:\nEmail: \"My order arrived two weeks late and the cake inside was spoiled. Please send my money back.\"\nAnswer: refund\n\nEmail: \"I don't need my money back - I just need the scanner driver to install on Windows 11. It fails with error 0x80070005 every time.\"\nAnswer: technical\n\nEmail: \"Can I pay annually instead of monthly, and is there a discount if I do?\"\nAnswer: billing\n\nEmail: \"Is your company sponsoring the city marathon again this year?\"\nAnswer: other\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nAnswer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.\n"
+  },
+  "cases_sha256": "1d09a8b257d8184bf7049e54f057ee6b03a7df7ef9abea06d81854afebc596c9",
+  "case_ids": [
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r05",
+    "r06",
+    "r07",
+    "r08",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "o01",
+    "o02",
+    "o03",
+    "o04",
+    "o05",
+    "o06",
+    "o07"
+  ],
+  "mode": "full",
+  "repeats": 5,
+  "created_at": "2026-10-22T10:25:06.352642+00:00"
+}

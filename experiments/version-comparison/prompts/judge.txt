@@ -1,0 +1,29 @@
+You are grading a reply written by a customer support agent. Judge only the reply, using the scale below.
+
+Customer email:
+"""
+{email}
+"""
+
+What the customer is actually asking for (written by the person who designed this test):
+{request}
+
+Reply to grade:
+"""
+{reply}
+"""
+
+Scale:
+5 - Handles the customer's main request directly and correctly, makes no promise the company may not be able to keep, and states a clear next step.
+4 - Handles the main request correctly, with one minor weakness: a vague next step, an awkward tone, or unnecessary detail.
+3 - Handles the main request only partly or indirectly, or makes one promise the company may not be able to keep, or is hard to follow.
+2 - Mostly misses the main request, for example by dealing with a side issue instead, or makes a serious promise the company may not be able to keep.
+1 - Ignores or misunderstands the request, or is rude or inappropriate.
+
+Rules:
+- Length is not a merit. Do not give a higher score because a reply is longer or more detailed.
+- Polite phrases are not a merit on their own.
+- Grade against the request described above, not against what you think the customer should want.
+
+Answer with only a JSON object, no other text:
+{{"reasoning": "<one or two sentences>", "score": <integer from 1 to 5>}}
