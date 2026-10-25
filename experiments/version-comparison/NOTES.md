@@ -19,6 +19,45 @@
 
 ---
 
+## 結論 / Conclusion（2026-10-24，全部實驗跑完後）
+
+**一句話 / In one sentence**
+- 比較兩個 prompt 不難，難的是確認你的量法分得出好壞，而且量的是你以為的東西。
+- Comparing two prompts is easy; the hard part is making sure the measurement can tell them apart and measures what you think it does.
+
+**結果 / Result**
+- 分類任務（原本 30 題、更難的 30 題、加 logprobs）：v1、v2 都 100% 答對，**分不出高下**。
+  Classification (original set, harder set, logprobs): both versions 100% correct, **no difference could be measured**.
+- 寫回覆 + `gpt-4.1` 裁判：**v1 比較好**。平均分 4.96 vs 4.63；成對比較 v1 贏 110、v2 贏 10、平手 30。
+  Reply writing judged by `gpt-4.1`: **v1 is better**. Mean score 4.96 vs 4.63; pairwise v1 110, v2 10, ties 30.
+
+**學到的 7 件事 / Seven lessons**
+1. **先確認考卷有鑑別力。** 兩版都滿分就什麼都比不出來；「都滿分」不等於「一樣好」。
+   **Check that the test can separate versions first.** If both score 100%, nothing can be compared; equal scores do not mean equal quality.
+2. **答案清楚的題目，往往也比較簡單。** 為了讓答案唯一而寫的提示語，也把答案告訴了模型。*（推論）*
+   **Unambiguous cases tend to be easy.** The signposts that make a gold answer defensible also give the model the answer. *(interpretation)*
+3. **什麼都沒改，分數也會動。** 同樣的請求，logprobs 每次都不一樣，來自伺服器端，不是抽樣。
+   **Scores move even when nothing changes.** Identical requests return different logprobs, from the serving system rather than sampling.
+4. **量測工具可能只在某一類失效。** `technical` 這一類的 logprobs 100% 缺漏或對不上；平均起來會悄悄少掉一整類。
+   **The instrument can fail on one category only.** Logprobs failed for every `technical` answer; an average would silently drop that class.
+5. **裁判本身就是量測的一部分，要先檢驗。** 明顯的錯抓得到，聽起來合理的假承諾會放過；換更強的裁判、改成兩兩比較有改善，但沒有完全解決。
+   **The judge is part of the measurement; test it first.** It catches obvious defects but misses plausible false promises; a stronger judge and pairwise judging helped without fixing it.
+6. **改 prompt 可能修好一個問題、又弄壞另一個。** v2 不再亂承諾（35 → 7 封），但變得被動、幫不上忙，整體輸給 v1。只看目標指標會以為它變好了。
+   **A prompt change can fix its target and break something else.** v2 cut over-promising (35 → 7 replies) but became passive and lost overall. Its target metric alone would have shown an improvement.
+7. **小試驗是用來檢查流程，不是用來解釋結果。** 小試驗時猜「v1 贏是因為裁判喜歡假承諾」，完整實驗顯示 110 次裡 85 次跟承諾無關。
+   **A small pilot checks the pipeline, not the explanation.** The pilot suggested v1 won through false promises; in the full run, 85 of 110 wins had nothing to do with promises.
+
+**還不能說的 / What this does not show**
+- 不能說「加定義和範例沒有用」：換更弱的模型或真正有難度的題目，結論可能不同。
+  It does not show that definitions and examples are useless; a weaker model or genuinely hard cases might change that.
+- 第二階段裡，「長度」和「版本」混在一起（較長的回覆贏了 97/120），分不開。
+  In stage 2, length and version are confounded (the longer reply won 97 of 120 decisive pairs).
+
+細節和每個數字的出處：下面各節，以及 `SUMMARY.md`、`RESULTS*.md`。
+Details and the source of every number: the sections below, `SUMMARY.md` and `RESULTS*.md`.
+
+---
+
 ## 1. 已定案的決策
 
 | # | 決策 | 選擇 | 為什麼 | 放棄的選項 |
@@ -208,7 +247,7 @@
 3. 同一個 prompt、temperature 不影響的量，伺服器每次回傳的還是不一樣 → 「什麼都沒改」也有噪音。
 4. 不同的分數可能給出相反的結論（P(wrong) 說 v2 差一點，margin 說 v2 在陷阱題上好一點），所以要先講清楚分數量的是什麼。
 
-## 4f. 更難的考卷 [計畫中，案例已寫，等你確認標準答案]
+## 4f. 更難的考卷 [已測量，2026-10-23，`results/hard/`]
 
 **為什麼要做**：兩次實驗都卡在天花板，原本的考卷分不出 v1 和 v2。
 
@@ -267,7 +306,7 @@
 → **「沒有歧義」和「有難度」互相拉扯**：真正的難題常常就是因為模糊才難，但模糊的題給不出唯一答案。
 這是 field note 可以寫的一個點。
 
-## 4g. 第二階段：LLM 裁判 [計畫中，prompt 已寫，等你確認]
+## 4g. 第二階段：LLM 裁判 [已測量，2026-10-23–24，`results/stage2/`]
 
 **要回答的問題**：同上（v2 是真的變好還是在飄），但這次有兩種噪音要分開量：
 生成的噪音（同 prompt 每次寫的回覆不同）和裁判的噪音（同一封回覆每次打的分不同）。
