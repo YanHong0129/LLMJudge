@@ -1,0 +1,10 @@
+Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.
+
+Decide by which category's topic is mentioned most in the email: count the words about getting money back, about something not working, about charges, invoices or plans, and about anything else, and choose the category with the most.
+
+Email:
+"""
+{email}
+"""
+
+Answer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.

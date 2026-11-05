@@ -40,6 +40,10 @@ REPORTS = {
     "full": ("RESULTS.md", "interpretations.md"),
     "logprobs/full": ("RESULTS-logprobs.md", "interpretations-logprobs.md"),
     "hard/full": ("RESULTS-hard.md", "interpretations-hard.md"),
+    # Positive control: v1 against a deliberately bad prompt, to check the
+    # test set can detect a regression at all.
+    # 中文：陽性對照，用故意寫爛的 prompt 確認這份考卷抓得到退步。
+    "control/full": ("RESULTS-control.md", "interpretations-control.md"),
 }
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "model": "google/gemma-4-31b-it",
+    "provider": {
+      "order": [
+        "novita"
+      ],
+      "allow_fallbacks": false,
+      "quantizations": [
+        "bf16"
+      ]
+    },
+    "temperature": 0.7,
+    "max_tokens": 50,
+    "versions": [
+      "v1",
+      "control-keyword"
+    ],
+    "repeats": 5,
+    "order_seed": 20261022,
+    "pilot": {
+      "case_ids": [
+        "r05",
+        "t06",
+        "b01"
+      ],
+      "repeats": 1
+    },
+    "results_dir": "results/control"
+  },
+  "prompts": {
+    "v1": "Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nAnswer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.\n",
+    "control-keyword": "Classify the customer support email below into exactly one of these categories: refund, technical, billing, other.\n\nDecide by which category's topic is mentioned most in the email: count the words about getting money back, about something not working, about charges, invoices or plans, and about anything else, and choose the category with the most.\n\nEmail:\n\"\"\"\n{email}\n\"\"\"\n\nAnswer with exactly one word - refund, technical, billing, or other - in lowercase, with no punctuation and no explanation.\n"
+  },
+  "cases_sha256": "1d09a8b257d8184bf7049e54f057ee6b03a7df7ef9abea06d81854afebc596c9",
+  "case_ids": [
+    "r05",
+    "t06",
+    "b01"
+  ],
+  "mode": "pilot",
+  "repeats": 1,
+  "created_at": "2026-10-27T07:26:17.130112+00:00"
+}
