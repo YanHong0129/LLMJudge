@@ -21,7 +21,9 @@ from app.db import engine
 from app.main import app
 from app.models import MetricDeadband, Run, RunResult, TestCase
 from app.noise import deadband_records, noise_report
+from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL
 from app.run_status import RUN_COMPLETED
+from app.worker import drain
 
 PROMPT_NAME = "stock-summary"
 TEMPLATES = {
@@ -45,13 +47,26 @@ def main() -> int:
 
     client = TestClient(app)
     with client:
+        queued = []
         for i in range(args.runs):
             r = client.post("/runs", json={
                 "prompt_name": PROMPT_NAME, "prompt_version": args.version,
                 "prompt_template": template,
             })
-            print(f"  attempt {i+1}/{args.runs}: {r.status_code}"
-                  f"{'' if r.status_code == 201 else '  ' + r.text[:120]}", flush=True)
+            # 202: POST /runs only enqueues since runs became background jobs;
+            # this script still expected 201 from when runs were synchronous.
+            # 中文：run 改成背景工作後 POST 只排隊，回 202，不是以前的 201。
+            print(f"  queued {i+1}/{args.runs}: {r.status_code}"
+                  f"{'' if r.status_code == 202 else '  ' + r.text[:120]}", flush=True)
+            if r.status_code == 202:
+                queued.append(r.json()["run_id"])
+
+        # Work the queue here instead of waiting for a separate worker, so one
+        # command measures the noise. drain() is the worker's own path, so these
+        # runs are claimed, retried and failed exactly as in production.
+        # 中文：直接用 worker 自己的流程處理佇列，一個指令就量完，行為跟正式環境一樣。
+        with Session(engine) as s:
+            drain(s, limit=len(queued) + 5)
 
         with Session(engine) as s:
             runs = s.exec(
@@ -59,6 +74,14 @@ def main() -> int:
                     Run.prompt_name == PROMPT_NAME,
                     Run.prompt_version == args.version,
                     Run.status == RUN_COMPLETED,
+                    # Only runs made with today's configuration. Pooling runs
+                    # from another generator or judge would measure the spread
+                    # BETWEEN configurations and call it noise - the same
+                    # confounder rule /runs/diff applies.
+                    # 中文：只算目前設定的 run。混進別的模型，量到的是設定之間的差，不是雜訊。
+                    Run.gen_model == GEN_MODEL,
+                    Run.judge_model == JUDGE_MODEL,
+                    Run.gen_temperature == GEN_TEMPERATURE,
                 ).order_by(Run.id)
             ).all()
             results_by_case: dict = {}

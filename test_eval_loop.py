@@ -338,6 +338,40 @@ class TestMissingApiKey(unittest.TestCase):
         self.assertNotIn("KeyError", result.stderr)
 
 
+class TestGeneratorProviderIsPinned(unittest.TestCase):
+    """The paid generator is pinned to one provider and precision, as in
+    experiments/version-comparison. Without the pin, OpenRouter may route the
+    same model name to a different provider or quantisation between runs - a
+    change in the measuring instrument that no stored field would show.
+
+    中文：同一個 model 名稱，OpenRouter 可能送到不同 provider 或不同精度，
+    這種變化資料庫裡完全看不出來，所以要固定。
+    """
+
+    def sent(self, model):
+        with patch.object(
+            eval_loop_v2.client.chat.completions, "create",
+            return_value=fake_response("a summary"),
+        ) as create:
+            eval_loop_v2.run_case({"prompt_template": "{input}", "input": "x"}, model=model)
+        return create.call_args.kwargs
+
+    def test_default_generator_is_the_paid_model(self):
+        self.assertFalse(eval_loop_v2.GEN_MODEL.endswith(":free"))
+
+    def test_default_generator_is_pinned_without_fallbacks(self):
+        provider = self.sent(eval_loop_v2.GEN_MODEL)["extra_body"]["provider"]
+
+        self.assertEqual(provider["order"], ["novita"])
+        self.assertFalse(provider["allow_fallbacks"])
+        self.assertEqual(provider["quantizations"], ["bf16"])
+
+    def test_another_model_is_not_forced_onto_that_provider(self):
+        # A user-chosen model Novita does not serve would fail with the pin.
+        # 中文：使用者自選的模型不一定在 Novita 上，硬套會直接失敗。
+        self.assertNotIn("extra_body", self.sent("some/other-model"))
+
+
 class TestGeneration(unittest.TestCase):
     """run_case must survive a model that returns no content at all.
 

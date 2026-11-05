@@ -67,7 +67,21 @@ client = OpenAI(
 
 embed_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 
-GEN_MODEL = "google/gemma-4-31b-it:free"
+# Paid since 2026-11-05: the same model as the old ":free" id, but served
+# reliably. The free pool failed 7 of 17 runs (see INTERVIEW_NOTES lesson 1),
+# and a noise floor needs 5 runs per version that finish. The paid tier costs
+# under $0.001 per run here.
+# 中文：同一個模型的付費版。免費池 17 次 run 掛了 7 次，量噪音需要每版 5 次都跑完。
+GEN_MODEL = "google/gemma-4-31b-it"
+# Pinned for the default generator only. Without it OpenRouter may serve the
+# same model name from another provider or quantisation between runs, a change
+# no stored field would show. Not stored on the Run row: if this pin ever
+# changes, treat it like a model change and re-measure the noise floor.
+# 中文：不固定的話，同一個名字可能被送到不同 provider 或精度，資料庫看不出來。
+# 這個設定沒存進 Run；改了它就要當成換模型，重量噪音。
+GEN_PROVIDERS = {
+    GEN_MODEL: {"order": ["novita"], "allow_fallbacks": False, "quantizations": ["bf16"]},
+}
 # Deliberately a different vendor from the generator (self-preference bias).
 # Paid rather than free since 2026-11-05: the previous free judge,
 # nex-agi/nex-n2.5-pro:free, was delisted, which made every judge score fail.
@@ -331,11 +345,13 @@ def run_case(
     當成空字串又會變成假的大幅退步。finish_reason 才分得出來是哪一種。
     """
     prompt = case["prompt_template"].format(input=case["input"])
+    pinned = GEN_PROVIDERS.get(model)
     response = client.chat.completions.create(
         model=model,
         max_tokens=GEN_MAX_TOKENS,
         temperature=temperature,
         messages=[{"role": "user", "content": prompt}],
+        **({"extra_body": {"provider": pinned}} if pinned else {}),
     )
     choice = _first_choice(response, model)
     return {

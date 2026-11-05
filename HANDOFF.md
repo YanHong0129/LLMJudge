@@ -152,6 +152,9 @@ reading model cards:
 **Update 2026-11-05:** `nex-agi/nex-n2.5-pro:free` was delisted, so every judge
 score failed. The judge is now `openai/gpt-4.1` (paid), checked with
 `scripts/check_judge.py` before use - see `app/judge_check.py`.
+The generator is now the paid `google/gemma-4-31b-it`, pinned to Novita bf16
+(`GEN_PROVIDERS` in `eval_loop_v2.py`): the free pool could not finish five
+runs per version for a noise floor.
 
 `z-ai/glm-5.2:free` was tried as generator first and rejected: it is a reasoning
 model that spent all 300 tokens on `reasoning` and returned `content: None`.
