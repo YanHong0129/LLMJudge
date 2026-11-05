@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import ARRAY, Column, DateTime, String
+from sqlalchemy import ARRAY, JSON, Column, DateTime, String
 from sqlmodel import Field, Relationship, SQLModel
 
 from app.run_status import RUN_QUEUED
@@ -142,6 +142,35 @@ class MetricDeadband(SQLModel, table=True):
     gen_temperature: float
     measured_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()
+    )
+
+
+class JudgeCheck(SQLModel, table=True):
+    """Whether one judge, with one judge prompt, passed app.judge_check.
+
+    Keyed by model AND prompt fingerprint, like MetricDeadband is keyed by its
+    configuration: a check run with one judge prompt says nothing about another.
+    And by prompt_name, because the known-bad answers belong to that prompt's
+    test cases - a judge that catches a wrong number in a stock summary has not
+    been shown to catch anything elsewhere.
+
+    中文：檢驗結果只對「那個裁判模型 + 那段裁判 prompt + 那組 test case」成立。
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    prompt_name: str = Field(index=True)
+    judge_model: str = Field(index=True)
+    judge_prompt_sha: str = Field(index=True)
+    status: str
+    note: str = ""
+    # The full report (every basic check and every good/bad pair), so a
+    # "partial" can be read back as WHICH defects the judge did not see.
+    # 中文：整份報告都存，才讀得出 partial 是漏了哪幾種錯。
+    report: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    n_calls: int
+    cost: Optional[float] = None
+    checked_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column(index=True)
     )
 
 

@@ -19,6 +19,7 @@ gone, swap in any model ending in :free - no logic needs to change.
 """
 
 import os
+import hashlib
 import json
 import re
 import time
@@ -67,7 +68,15 @@ client = OpenAI(
 embed_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 
 GEN_MODEL = "google/gemma-4-31b-it:free"
-JUDGE_MODEL = "nex-agi/nex-n2.5-pro:free"  # deliberately different from the generator
+# Deliberately a different vendor from the generator (self-preference bias).
+# Paid rather than free since 2026-11-05: the previous free judge,
+# nex-agi/nex-n2.5-pro:free, was delisted, which made every judge score fail.
+# gpt-4.1 is the judge that did best on known-good/known-bad answers in
+# experiments/version-comparison; that result does not transfer to THIS
+# prompt, which is why scripts/check_judge.py exists.
+# 中文：原本的免費裁判被下架，所有裁判分數都失敗。gpt-4.1 是實驗裡表現最好的，
+# 但那個結果不能直接套到這段 prompt 上，所以要另外跑 check_judge.py 驗證。
+JUDGE_MODEL = "openai/gpt-4.1"
 
 # Token budgets are named constants because they are a failure mode, not a knob.
 # Most current free models emit a reasoning preamble that is billed against
@@ -343,9 +352,13 @@ def score_keyword_match(output: str, expected_keywords: list[str]) -> float:
 # ---------------------------------------------------------------------------
 # 3b. LLM-as-judge (a different OpenRouter model than the generator, with retries)
 # ---------------------------------------------------------------------------
-@retry_with_backoff()
-def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL) -> dict:
-    judge_prompt = f"""你是一個嚴格但公正的評分員。請比較「模型輸出」和「參考答案」，
+# The template is a named constant, and fingerprinted, because a judge check
+# (app/judge_check.py) only describes the exact model AND prompt it was run
+# with. Editing this text silently invalidates every stored check; the hash
+# makes that visible instead of silent.
+# 中文：裁判檢驗只對「那個模型 + 那段 prompt」成立。改了這段文字，舊的檢驗就不算數，
+# 用 hash 讓這件事看得見。
+JUDGE_PROMPT_TEMPLATE = """你是一個嚴格但公正的評分員。請比較「模型輸出」和「參考答案」，
 判斷模型輸出的內容是否涵蓋了參考答案的核心資訊。
 
 參考答案：{reference_answer}
@@ -353,6 +366,12 @@ def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL
 
 請只回傳一個 JSON 物件，不要有其他文字，格式如下：
 {{"score": 0到1之間的浮點數, "reason": "一句話說明理由"}}"""
+JUDGE_PROMPT_SHA = hashlib.sha256(JUDGE_PROMPT_TEMPLATE.encode("utf-8")).hexdigest()[:12]
+
+
+@retry_with_backoff()
+def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL) -> dict:
+    judge_prompt = JUDGE_PROMPT_TEMPLATE.format(reference_answer=reference_answer, output=output)
 
     response = client.chat.completions.create(
         model=model,

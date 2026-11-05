@@ -9,6 +9,7 @@ from app.models import TestCase  # noqa: E402
 GEN_TEMPERATURE = eval_loop_v2.GEN_TEMPERATURE
 GEN_MODEL = eval_loop_v2.GEN_MODEL
 JUDGE_MODEL = eval_loop_v2.JUDGE_MODEL
+JUDGE_PROMPT_SHA = eval_loop_v2.JUDGE_PROMPT_SHA
 
 
 def evaluate_test_case(

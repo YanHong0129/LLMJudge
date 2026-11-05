@@ -55,7 +55,7 @@ def make_result(case_id, keyword=1.0, judge=0.9, embedding=0.90, gen_finish_reas
 
 
 def compare(baseline_results, candidate_results, baseline_run=None, candidate_run=None,
-            deadbands=None):
+            deadbands=None, judge_usable=True):
     return compare_runs(
         baseline_run or make_run(1, "v1"),
         candidate_run or make_run(2, "v2"),
@@ -63,6 +63,7 @@ def compare(baseline_results, candidate_results, baseline_run=None, candidate_ru
         candidate_results,
         KEYWORDS,
         deadbands,
+        judge_usable=judge_usable,
     )
 
 
@@ -137,6 +138,38 @@ class TestThreeStateHandling(unittest.TestCase):
         self.assertEqual(result.status, STATUS_INCONCLUSIVE)
         tc002 = next(c for c in result.cases if c.test_case_id == "tc002")
         self.assertEqual(tc002.status, STATUS_INCONCLUSIVE)
+
+
+class TestJudgeFailedItsCheck(unittest.TestCase):
+    """A judge that failed app.judge_check is broken, so its scores are "not
+    measured" - the same third state as a judge that returned None."""
+
+    def judge(self, case):
+        return next(m for m in case.metrics if m.metric == "llm_judge")
+
+    def test_judge_drop_is_not_called_a_regression(self):
+        result = compare(
+            [make_result("tc001", judge=0.9)],
+            [make_result("tc001", judge=0.2)],
+            judge_usable=False,
+        )
+
+        judge = self.judge(result.cases[0])
+        self.assertEqual(judge.status, STATUS_INCONCLUSIVE)
+        self.assertIn("failed its check", judge.note)
+        # The numbers stay visible for a human; only the verdict changes.
+        # 中文：數字照樣給人看，只是不拿來判定。
+        self.assertEqual(judge.delta, -0.7)
+        self.assertEqual(result.status, STATUS_INCONCLUSIVE)
+
+    def test_embedding_still_decides_when_the_judge_is_set_aside(self):
+        result = compare(
+            [make_result("tc001", embedding=0.90)],
+            [make_result("tc001", embedding=0.40)],
+            judge_usable=False,
+        )
+
+        self.assertEqual(result.status, STATUS_REGRESSED)
 
 
 class TestConfoundingVariables(unittest.TestCase):

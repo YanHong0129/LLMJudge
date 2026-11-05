@@ -29,7 +29,7 @@ Four premises, all deliberate design choices rather than shortcuts:
    中文：keyword 是對照組，拿對照組當閘門是誤用，只放進報告當診斷資訊。
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import median
 from typing import Dict, Optional, Sequence, Tuple
 
@@ -293,12 +293,18 @@ def _band(bands: Dict[str, float], metric: str, fallback: float):
     return measured, BAND_MEASURED
 
 
+def _set_aside(comparison: MetricComparison, reason: str) -> MetricComparison:
+    """Keep the numbers for a human to read, but do not let them decide."""
+    return replace(comparison, status=STATUS_INCONCLUSIVE, note=reason)
+
+
 def _compare_case(
     test_case_id: str,
     baseline_result,
     candidate_result,
     expected_keywords: Sequence[str],
     bands: Optional[Dict[str, float]] = None,
+    judge_usable: bool = True,
 ) -> CaseComparison:
     if baseline_result is None or candidate_result is None:
         missing = "baseline" if baseline_result is None else "candidate"
@@ -317,6 +323,23 @@ def _compare_case(
     judge_band, judge_src = _band(bands, METRIC_LLM_JUDGE, DEADBAND_LLM_JUDGE)
     embed_band, embed_src = _band(bands, METRIC_EMBEDDING, DEADBAND_EMBEDDING)
 
+    judge = _compare_metric(
+        METRIC_LLM_JUDGE,
+        baseline_result.score_llm_judge,
+        candidate_result.score_llm_judge,
+        judge_band,
+        is_gate=True,
+        band_source=judge_src,
+    )
+    if not judge_usable:
+        # A judge that failed app.judge_check is broken, so its scores are "not
+        # measured" - the same state as a judge that returned None.
+        # 中文：沒通過檢查的裁判是壞的，它的分數等於沒測到。
+        judge = _set_aside(
+            judge, "the judge failed its check (see /runs/diff judge_check); "
+                   "its scores are shown but do not decide the verdict",
+        )
+
     metrics = (
         _compare_metric(
             METRIC_KEYWORD,
@@ -325,14 +348,7 @@ def _compare_case(
             keyword_deadband(expected_keywords),
             is_gate=False,
         ),
-        _compare_metric(
-            METRIC_LLM_JUDGE,
-            baseline_result.score_llm_judge,
-            candidate_result.score_llm_judge,
-            judge_band,
-            is_gate=True,
-            band_source=judge_src,
-        ),
+        judge,
         _compare_metric(
             METRIC_EMBEDDING,
             baseline_result.score_embedding,
@@ -377,6 +393,7 @@ def compare_runs(
     candidate_results: Sequence,
     keywords_by_case: Dict[str, Sequence[str]],
     deadbands_by_case: Optional[Dict[str, Dict[str, float]]] = None,
+    judge_usable: bool = True,
 ) -> RunComparison:
     baseline_by_case = {r.test_case_id: r for r in baseline_results}
     candidate_by_case = {r.test_case_id: r for r in candidate_results}
@@ -388,6 +405,7 @@ def compare_runs(
             candidate_by_case.get(case_id),
             keywords_by_case.get(case_id, ()),
             (deadbands_by_case or {}).get(case_id),
+            judge_usable,
         )
         for case_id in sorted(baseline_by_case.keys() | candidate_by_case.keys())
     )

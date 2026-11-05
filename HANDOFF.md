@@ -149,6 +149,10 @@ reading model cards:
 | generator | `google/gemma-4-31b-it:free` | handles Chinese financial text; not reasoning-first |
 | judge | `nex-agi/nex-n2.5-pro:free` | different family (self-preference bias); parses JSON reliably; fewest tokens of the working candidates |
 
+**Update 2026-11-05:** `nex-agi/nex-n2.5-pro:free` was delisted, so every judge
+score failed. The judge is now `openai/gpt-4.1` (paid), checked with
+`scripts/check_judge.py` before use - see `app/judge_check.py`.
+
 `z-ai/glm-5.2:free` was tried as generator first and rejected: it is a reasoning
 model that spent all 300 tokens on `reasoning` and returned `content: None`.
 

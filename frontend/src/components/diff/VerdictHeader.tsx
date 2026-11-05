@@ -1,4 +1,5 @@
 import type { Diff, Spend } from "../../lib/types";
+import { JudgeCheckNote } from "./JudgeCheckNote";
 
 const EXPLANATION: Record<Diff["status"], string> = {
   pass: "Nothing dropped further than these test cases drop on their own.",
@@ -69,6 +70,8 @@ export function VerdictHeader({ diff }: { diff: Diff }) {
           <dd className="prompt-text">{diff.candidate_template}</dd>
         </div>
       </dl>
+
+      {diff.judge_check && <JudgeCheckNote check={diff.judge_check} />}
 
       {diff.confounders.length > 0 && (
         <p className="verdict-confounders">

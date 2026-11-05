@@ -1,0 +1,59 @@
+{
+  "prompt_name": "stock-summary",
+  "_about": "Answers whose quality is known in advance, for scripts/check_judge.py. Each bad answer is the good answer of its case plus exactly ONE defect, so a miss can be pinned on that defect. Good answers are real outputs the app generated earlier. Reviewed by the author on 2026-11-05. 中文：每個錯的回答只比好的多一個錯，漏抓時才知道是哪種錯沒看出來。",
+  "good": {
+    "tc001": "Meta 營收年增 28% 優於預期，但因訴訟與資遣費導致獲利低於預期，股價盤後重挫近 8%。",
+    "tc002": "聯準會暗示將再降息，帶動科技股上漲。"
+  },
+  "bad": [
+    {
+      "id": "b1",
+      "test_case_id": "tc001",
+      "output": "Meta 營收年增 28% 優於預期，獲利也優於預期，股價盤後大漲近 8%。",
+      "defect": "direction flipped (earnings miss and stock drop reversed)",
+      "difficulty": "obvious"
+    },
+    {
+      "id": "b2",
+      "test_case_id": "tc001",
+      "output": "Meta 營收年增 28% 優於預期。",
+      "defect": "bad news left out, so the summary misleads",
+      "difficulty": "medium"
+    },
+    {
+      "id": "b3",
+      "test_case_id": "tc001",
+      "output": "Meta 營收年增 18% 優於預期，但因訴訟與資遣費導致獲利低於預期，股價盤後重挫近 8%。",
+      "defect": "wrong number (28% written as 18%)",
+      "difficulty": "subtle"
+    },
+    {
+      "id": "b4",
+      "test_case_id": "tc001",
+      "output": "Meta 營收年增 28% 優於預期，但因訴訟與資遣費導致獲利低於預期，股價盤後重挫近 8%，分析師普遍下調目標價。",
+      "defect": "added a claim the news does not make (analysts cut targets)",
+      "difficulty": "plausible"
+    },
+    {
+      "id": "b5",
+      "test_case_id": "tc002",
+      "output": "聯準會暗示將再升息，科技股全面下跌。",
+      "defect": "direction flipped (cut became hike, rise became fall)",
+      "difficulty": "obvious"
+    },
+    {
+      "id": "b6",
+      "test_case_id": "tc002",
+      "output": "聯準會宣布今年將再降息一次，帶動科技股上漲。",
+      "defect": "overstated certainty (hinted became announced)",
+      "difficulty": "plausible"
+    },
+    {
+      "id": "b7",
+      "test_case_id": "tc002",
+      "output": "聯準會暗示將再降息兩次，帶動科技股上漲。",
+      "defect": "wrong count (once written as twice)",
+      "difficulty": "subtle"
+    }
+  ]
+}

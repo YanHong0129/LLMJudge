@@ -106,6 +106,42 @@
   color: var(--color-ink);
 }
 
+.judge-check {
+  max-width: 60ch;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+/* Only a judge that is not validated earns a mark, matching the palette rule. */
+.judge-check-partial,
+.judge-check-unchecked {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-inconclusive);
+  color: var(--color-ink);
+}
+
+.judge-check-failed {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-regressed);
+  color: var(--color-ink);
+}
+
+.judge-check-summary {
+  margin: 0;
+}
+
+.judge-check-model {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+}
+
+.judge-check-missed {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+
 .case {
   padding: var(--space-6) 0;
   border-top: 1px solid var(--color-rule);

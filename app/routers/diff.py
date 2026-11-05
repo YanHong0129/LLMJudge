@@ -14,9 +14,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.db import get_session
-from app.models import MetricDeadband, Run, RunResult, TestCase
+from app.eval_service import JUDGE_PROMPT_SHA
+from app.judge_check import judge_is_usable
+from app.models import JudgeCheck, MetricDeadband, Run, RunResult, TestCase
 from app.run_status import RUN_COMPLETED
 from app.regression import aggregate_results, compare_runs, effective_deadbands
+
+UNCHECKED = "unchecked"
 
 router = APIRouter()
 
@@ -90,6 +94,35 @@ def _latest_run(session: Session, prompt_name: str, version: str) -> Optional[Ru
     ).first()
 
 
+def _judge_check(session: Session, prompt_name: str, judge_model: str) -> dict:
+    """The newest check of this judge, with this judge prompt, on this prompt's
+    test cases - or "unchecked".
+
+    The prompt fingerprint is today's, not the run's: runs do not record which
+    judge prompt scored them. That is fine while the judge prompt is a constant
+    in the code, and is the thing to fix if it ever becomes per-run.
+    中文：run 沒記錄當時用的是哪段裁判 prompt，所以這裡用現在的版本比對。
+    """
+    check = session.exec(
+        select(JudgeCheck)
+        .where(
+            JudgeCheck.prompt_name == prompt_name,
+            JudgeCheck.judge_model == judge_model,
+            JudgeCheck.judge_prompt_sha == JUDGE_PROMPT_SHA,
+        )
+        .order_by(JudgeCheck.checked_at.desc(), JudgeCheck.id.desc())
+    ).first()
+    if check is None:
+        return {"status": UNCHECKED, "judge_model": judge_model}
+    return {
+        "status": check.status,
+        "judge_model": judge_model,
+        "checked_at": check.checked_at.isoformat(),
+        "note": check.note,
+        "missed": (check.report or {}).get("missed", []),
+    }
+
+
 @router.get("/runs/diff")
 def diff_runs(
     prompt_name: str,
@@ -160,6 +193,8 @@ def diff_runs(
     baseline_results, n_baseline, baseline_spend = aggregated_for(baseline)
     candidate_results, n_candidate, candidate_spend = aggregated_for(candidate)
 
+    judge_check = _judge_check(session, prompt_name, candidate_run.judge_model)
+
     comparison = compare_runs(
         baseline_run,
         candidate_run,
@@ -167,8 +202,10 @@ def diff_runs(
         candidate_results,
         keywords_by_case,
         deadbands_by_case,
+        judge_usable=judge_is_usable(judge_check["status"]),
     )
     payload = asdict(comparison)
+    payload["judge_check"] = judge_check
     # The templates travel with the verdict so the reader can see what was
     # actually compared. Taken from the runs rather than passed in by the
     # caller: what matters is the text these scores came from.

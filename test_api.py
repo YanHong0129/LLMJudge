@@ -23,8 +23,10 @@ from sqlmodel import Session, delete, select
 
 from app.db import engine
 from app.main import app
-from app.models import DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase
-from app.eval_service import GEN_MODEL, JUDGE_MODEL
+from app.models import (
+    DriftAlert, JudgeCheck, MetricDeadband, PromptSchedule, Run, RunResult, TestCase,
+)
+from app.eval_service import GEN_MODEL, JUDGE_MODEL, JUDGE_PROMPT_SHA
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED
 from app.worker import MAX_ATTEMPTS, drain
 
@@ -790,6 +792,94 @@ class TestUserWrittenPrompts(unittest.TestCase):
         self.assertEqual(self.queue("v1", "A: {input}").status_code, 202)
 
         self.assertEqual(self.queue("terse", "B: {input}").status_code, 202)
+
+
+class TestDiffReportsTheJudgeCheck(unittest.TestCase):
+    """The verdict carries whether its judge was checked, and a judge that
+    failed its check does not get to decide the verdict."""
+
+    PARAMS = {"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"}
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.client.__enter__()
+        self.client.post("/test-cases", json=TC_PAYLOAD)
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        with Session(engine) as s:
+            s.exec(delete(JudgeCheck))
+            s.exec(delete(RunResult))
+            s.exec(delete(Run))
+            s.exec(delete(TestCase))
+            s.commit()
+
+    def _store_check(self, status, judge_model=JUDGE_MODEL, prompt_sha=JUDGE_PROMPT_SHA,
+                     missed=()):
+        with Session(engine) as s:
+            s.add(JudgeCheck(
+                prompt_name="stock-summary", judge_model=judge_model,
+                judge_prompt_sha=prompt_sha, status=status, note="from the test",
+                report={"missed": list(missed)}, n_calls=15,
+            ))
+            s.commit()
+
+    @patch("app.worker.evaluate_test_case")
+    def _judge_drop(self, mock_eval):
+        """v2 is worse on the judge only; embedding is unchanged."""
+        for version, judge in (("v1", 0.9), ("v2", 0.2)):
+            mock_eval.return_value = scored(judge=judge, embedding=0.90)
+            self.client.post("/runs", json={
+                "prompt_name": "stock-summary", "prompt_version": version,
+                "prompt_template": "{input}",
+            })
+            drain_queue()
+        return self.client.get("/runs/diff", params=self.PARAMS).json()
+
+    def test_never_checked_is_reported_and_does_not_block(self):
+        body = self._judge_drop()
+
+        self.assertEqual(body["judge_check"]["status"], "unchecked")
+        self.assertEqual(body["status"], "regressed")
+
+    def test_failed_check_sets_the_judge_aside(self):
+        self._store_check("failed")
+
+        body = self._judge_drop()
+
+        self.assertEqual(body["judge_check"]["status"], "failed")
+        self.assertEqual(body["status"], "inconclusive")
+        judge = next(m for m in body["cases"][0]["metrics"] if m["metric"] == "llm_judge")
+        self.assertEqual(judge["status"], "inconclusive")
+
+    def test_partial_check_reports_blind_spots_but_still_counts(self):
+        missed = [{"item_id": "b4", "defect": "claim not in the news"}]
+        self._store_check("partial", missed=missed)
+
+        body = self._judge_drop()
+
+        self.assertEqual(body["judge_check"]["status"], "partial")
+        self.assertEqual(body["judge_check"]["missed"], missed)
+        self.assertEqual(body["status"], "regressed")
+
+    def test_check_of_another_judge_or_prompt_does_not_apply(self):
+        # A check describes one model AND one prompt. Either changed, it is
+        # someone else's result.
+        # 中文：檢驗結果只屬於「那個模型 + 那段 prompt」。
+        self._store_check("failed", judge_model="some/other-judge")
+        self._store_check("failed", prompt_sha="000000000000")
+
+        body = self._judge_drop()
+
+        self.assertEqual(body["judge_check"]["status"], "unchecked")
+
+    def test_newest_check_wins(self):
+        self._store_check("failed")
+        self._store_check("validated")
+
+        body = self._judge_drop()
+
+        self.assertEqual(body["judge_check"]["status"], "validated")
 
 
 if __name__ == "__main__":

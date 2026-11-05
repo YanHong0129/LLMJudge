@@ -40,6 +40,22 @@ export interface Spend {
   unreported_calls: number;
 }
 
+/** Whether the judge passed app/judge_check.py: "unchecked" means it never ran. */
+export type JudgeCheckStatus = "validated" | "partial" | "failed" | "unchecked";
+
+export interface MissedDefect {
+  item_id: string;
+  defect: string;
+}
+
+export interface JudgeCheck {
+  status: JudgeCheckStatus;
+  judge_model: string;
+  checked_at?: string;
+  note?: string;
+  missed?: MissedDefect[];
+}
+
 export interface Diff {
   baseline_version: string;
   candidate_version: string;
@@ -54,6 +70,7 @@ export interface Diff {
   stability: Record<string, Record<string, Spread>>;
   outputs: Record<string, { baseline: CaseOutput | null; candidate: CaseOutput }>;
   spend: { baseline: Spend; candidate: Spend };
+  judge_check: JudgeCheck;
 }
 
 export type RunStatus = "queued" | "running" | "completed" | "failed";
