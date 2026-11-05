@@ -79,7 +79,7 @@ class TestJudgeParsing(unittest.TestCase):
             eval_loop_v2.client.chat.completions, "create",
             return_value=fake_response(content, finish_reason),
         ):
-            return eval_loop_v2.score_llm_judge("output", "reference")
+            return eval_loop_v2.score_llm_judge("output", "reference", source="source")
 
     def test_parses_a_clean_json_response(self):
         result = self.call_judge('{"score": 0.8, "reason": "covers the key facts"}')
@@ -256,6 +256,57 @@ class TestEvalServiceMapping(unittest.TestCase):
             evaluate_test_case(test_case, "{input}", "gen-m", "judge-m", 0.42)
 
         self.assertEqual(run_case.call_args.kwargs["temperature"], 0.42)
+
+
+class TestJudgeSeesTheSource(unittest.TestCase):
+    """Measured on 2026-11-05 (scripts/check_judge.py, gpt-4.1): given only the
+    reference answer, the judge scored "28%" written as "18%" at 0.9, the same
+    as a correct answer - the reference does not contain the number, so there
+    was nothing to contradict it. The source text is what makes facts checkable.
+
+    中文：只給參考答案時，數字寫錯也拿 0.9，因為參考答案裡根本沒有那個數字。
+    """
+
+    def sent_prompt(self, **kwargs):
+        with patch.object(
+            eval_loop_v2.client.chat.completions, "create",
+            return_value=fake_response('{"score": 0.5, "reason": "x"}'),
+        ) as create:
+            eval_loop_v2.score_llm_judge("the output", "the reference", **kwargs)
+        return create.call_args.kwargs["messages"][0]["content"]
+
+    def test_the_source_text_reaches_the_judge(self):
+        prompt = self.sent_prompt(source="營收年增 28%")
+
+        self.assertIn("營收年增 28%", prompt)
+        self.assertIn("the reference", prompt)
+        self.assertIn("the output", prompt)
+
+    def test_the_source_is_required(self):
+        # A judge silently scoring without the source would quietly bring the
+        # blind spot back, so leaving it out is an error rather than a default.
+        # 中文：忘了傳原文不能默默照跑，否則盲點又悄悄回來了。
+        with self.assertRaises(TypeError):
+            eval_loop_v2.score_llm_judge("the output", "the reference")
+
+    def test_evaluate_test_case_passes_the_input_as_the_source(self):
+        from app.eval_service import evaluate_test_case
+        from app.models import TestCase
+
+        test_case = TestCase(
+            id="tc001", prompt_name="p", input="the news article",
+            expected_keywords=["Meta"], reference_answer="ref",
+        )
+        with patch.object(eval_loop_v2, "run_case",
+                          return_value={"output": "out", "finish_reason": "stop"}), \
+             patch.object(eval_loop_v2, "score_keyword_match", return_value=1.0), \
+             patch.object(eval_loop_v2, "score_llm_judge",
+                          return_value={"score": 0.8, "reason": "", "finish_reason": "stop",
+                                        "raw": "{}"}) as judge, \
+             patch.object(eval_loop_v2, "score_embedding_similarity", return_value=0.9):
+            evaluate_test_case(test_case, "{input}", "gen-m", "judge-m", 0.7)
+
+        self.assertEqual(judge.call_args.kwargs["source"], "the news article")
 
 
 class TestMissingApiKey(unittest.TestCase):
@@ -439,7 +490,7 @@ class TestEmptyProviderResponse(unittest.TestCase):
         with patch.object(eval_loop_v2.client.chat.completions, "create",
                           return_value=self._response(None)):
             with self.assertRaises(eval_loop_v2.EmptyResponseError):
-                eval_loop_v2.score_llm_judge("out", "ref", model="m")
+                eval_loop_v2.score_llm_judge("out", "ref", source="src", model="m")
 
     def test_it_is_not_a_typeerror(self):
         """The whole point: the failure must name the cause."""

@@ -2,6 +2,7 @@
 
 Runs the calls; app.judge_check decides what they mean. For each test case:
   - the reference answer judged against itself (should be near full marks)
+    (every scoring also gets the test case's input as the source text)
   - the good answer judged REPEATS times (should agree with itself)
   - each known-bad answer judged once (should score clearly lower)
 
@@ -38,9 +39,11 @@ class Judge:
         self.model = model
         self.calls: list = []
 
-    def score(self, label: str, output: str, reference: str):
+    def score(self, label: str, output: str, case: TestCase):
         try:
-            result = eval_loop_v2.score_llm_judge(output, reference, model=self.model)
+            result = eval_loop_v2.score_llm_judge(
+                output, case.reference_answer, source=case.input, model=self.model,
+            )
         except Exception as exc:  # a delisted model or exhausted retries
             # Recorded as "no score", which app.judge_check counts as a failed
             # basic check - never as a zero, which would look like a catch.
@@ -80,11 +83,11 @@ def main() -> int:
     prompt_name, good, items = load_items(args.items)
     init_db()
     with Session(engine) as s:
-        references = {
-            tc.id: tc.reference_answer
+        test_cases = {
+            tc.id: tc
             for tc in s.exec(select(TestCase).where(TestCase.prompt_name == prompt_name))
         }
-    missing = sorted(good.keys() - references.keys())
+    missing = sorted(good.keys() - test_cases.keys())
     if missing:
         print(f"good answers refer to test cases not in the database: {missing}")
         return 1
@@ -93,16 +96,16 @@ def main() -> int:
     print(f"judge {args.model}, prompt {eval_loop_v2.JUDGE_PROMPT_SHA}, {prompt_name}\n")
     cases = []
     for case_id, good_answer in good.items():
-        ref = references[case_id]
+        tc = test_cases[case_id]
         cases.append(CaseScores(
             test_case_id=case_id,
-            reference_score=judge.score(f"{case_id} reference", ref, ref),
-            good_scores=tuple(judge.score(f"{case_id} good #{i + 1}", good_answer, ref)
+            reference_score=judge.score(f"{case_id} reference", tc.reference_answer, tc),
+            good_scores=tuple(judge.score(f"{case_id} good #{i + 1}", good_answer, tc)
                               for i in range(REPEATS)),
         ))
     bad_scores = {
         item.id: judge.score(f"{item.test_case_id} {item.id}", item.output,
-                             references[item.test_case_id])
+                             test_cases[item.test_case_id])
         for item in items
     }
 

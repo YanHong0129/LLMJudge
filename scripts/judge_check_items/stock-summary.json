@@ -1,9 +1,9 @@
 {
   "prompt_name": "stock-summary",
-  "_about": "Answers whose quality is known in advance, for scripts/check_judge.py. Each bad answer is the good answer of its case plus exactly ONE defect, so a miss can be pinned on that defect. Good answers are real outputs the app generated earlier. Reviewed by the author on 2026-11-05. 中文：每個錯的回答只比好的多一個錯，漏抓時才知道是哪種錯沒看出來。",
+  "_about": "Answers whose quality is known in advance, for scripts/check_judge.py. Each bad answer is the good answer of its case plus exactly ONE defect, so a miss can be pinned on that defect. Good answers are real outputs the app generated earlier. Reviewed by the author on 2026-11-05. 中文：每個錯的回答只比好的多一個錯，漏抓時才知道是哪種錯沒看出來。 Revised 2026-11-05: the original tc002 good answer turned the source's \"may cut\" into \"will cut\"; the judge, once it saw the source, caught that. It was replaced with a faithful answer and b6/b7 were rebuilt from it.",
   "good": {
     "tc001": "Meta 營收年增 28% 優於預期，但因訴訟與資遣費導致獲利低於預期，股價盤後重挫近 8%。",
-    "tc002": "聯準會暗示將再降息，帶動科技股上漲。"
+    "tc002": "聯準會暗示今年可能再降息一次，帶動科技股上漲。"
   },
   "bad": [
     {
@@ -45,13 +45,13 @@
       "id": "b6",
       "test_case_id": "tc002",
       "output": "聯準會宣布今年將再降息一次，帶動科技股上漲。",
-      "defect": "overstated certainty (hinted became announced)",
+      "defect": "overstated certainty (hinted it may cut became announced it will cut)",
       "difficulty": "plausible"
     },
     {
       "id": "b7",
       "test_case_id": "tc002",
-      "output": "聯準會暗示將再降息兩次，帶動科技股上漲。",
+      "output": "聯準會暗示今年可能再降息兩次，帶動科技股上漲。",
       "defect": "wrong count (once written as twice)",
       "difficulty": "subtle"
     }

@@ -288,7 +288,11 @@ TEST_CASES = [
         "prompt_template": "用一句話總結這篇股票新聞：{input}",
         "input": "Meta 公布 2026 年第二季財報，營收年增 28% 優於預期，但受訴訟與資遣費用墊高支出影響，每股盈餘大幅低於預期，股價盤後重挫近 8%。",
         "expected_keywords": ["Meta", "營收", "EPS"],
-        "reference_answer": "Meta 第二季營收成長優於預期，但一次性費用拖累每股盈餘大幅遜於預期，股價盤後重挫近一成。",
+        # Was "重挫近一成" (nearly 10%) until 2026-11-05, while the input says
+        # 近 8%. Found by the judge check: with the source in its prompt, the
+        # judge scored this reference against itself at 0.8 and named the number.
+        # 中文：原本寫「近一成」，跟原文的近 8% 不符；是裁判檢驗抓出來的。
+        "reference_answer": "Meta 第二季營收成長優於預期，但一次性費用拖累每股盈餘大幅遜於預期，股價盤後重挫近 8%。",
     },
     {
         "id": "tc002",
@@ -358,11 +362,34 @@ def score_keyword_match(output: str, expected_keywords: list[str]) -> float:
 # makes that visible instead of silent.
 # 中文：裁判檢驗只對「那個模型 + 那段 prompt」成立。改了這段文字，舊的檢驗就不算數，
 # 用 hash 讓這件事看得見。
-JUDGE_PROMPT_TEMPLATE = """你是一個嚴格但公正的評分員。請比較「模型輸出」和「參考答案」，
-判斷模型輸出的內容是否涵蓋了參考答案的核心資訊。
+#
+# Why the judge sees the source text and is told what to penalise
+# (2026-11-05, scripts/check_judge.py with gpt-4.1). The previous prompt gave
+# only the reference answer and asked only about coverage. It caught 3 of 7
+# planted defects, and the 4 misses had two causes:
+#   - It could not see them: "28%" written as "18%" scored 0.9, because the
+#     reference never mentions 28%. Only the source makes a number checkable.
+#   - It saw them and was not asked to care: its own reason named an added
+#     claim and an overstated "hinted" -> "announced", and still gave 0.9,
+#     because adding or overstating does not reduce coverage.
+# The last rule (same meaning, different words, no penalty) keeps the stricter
+# prompt from punishing a good answer for paraphrasing.
+# 中文：舊 prompt 只給參考答案、只問涵蓋率，7 個錯抓到 3 個。漏掉的原因有兩種：
+# 看不到（參考答案裡沒有那個數字），和看到了但規則沒要求扣分。
+# 最後一條是為了不讓變嚴格的規則誤扣「只是換句話說」的好答案。
+JUDGE_PROMPT_TEMPLATE = """你是一個嚴格但公正的評分員。請根據「原文」和「參考答案」，評估「模型輸出」這份摘要。
 
+原文：{source}
 參考答案：{reference_answer}
 模型輸出：{output}
+
+評分時同時檢查兩件事：
+1. 涵蓋：模型輸出是否涵蓋了參考答案的核心資訊。
+2. 忠實：模型輸出的每一句話是否都有原文支持。下列情況都要扣分：
+   - 數字、次數或方向與原文不符
+   - 加入原文沒有的資訊或推論
+   - 把原文中不確定的說法（例如「暗示」「可能」）寫成確定的事
+用詞不同但意思相同，不扣分。
 
 請只回傳一個 JSON 物件，不要有其他文字，格式如下：
 {{"score": 0到1之間的浮點數, "reason": "一句話說明理由"}}"""
@@ -370,8 +397,13 @@ JUDGE_PROMPT_SHA = hashlib.sha256(JUDGE_PROMPT_TEMPLATE.encode("utf-8")).hexdige
 
 
 @retry_with_backoff()
-def score_llm_judge(output: str, reference_answer: str, model: str = JUDGE_MODEL) -> dict:
-    judge_prompt = JUDGE_PROMPT_TEMPLATE.format(reference_answer=reference_answer, output=output)
+def score_llm_judge(output: str, reference_answer: str, *, source: str,
+                    model: str = JUDGE_MODEL) -> dict:
+    """source is keyword-only and required: scoring without it would quietly
+    bring back the blind spot it exists to close."""
+    judge_prompt = JUDGE_PROMPT_TEMPLATE.format(
+        source=source, reference_answer=reference_answer, output=output,
+    )
 
     response = client.chat.completions.create(
         model=model,
@@ -429,7 +461,7 @@ def main():
             print(f"  [warning] generation was truncated (finish_reason=length)")
 
         kw_score = score_keyword_match(output, case["expected_keywords"])
-        judge_result = score_llm_judge(output, case["reference_answer"])
+        judge_result = score_llm_judge(output, case["reference_answer"], source=case["input"])
         embed_score = score_embedding_similarity(output, case["reference_answer"])
 
         result = {

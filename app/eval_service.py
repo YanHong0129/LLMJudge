@@ -27,7 +27,7 @@ def evaluate_test_case(
 
     kw_score = eval_loop_v2.score_keyword_match(output, test_case.expected_keywords)
     judge_result = eval_loop_v2.score_llm_judge(
-        output, test_case.reference_answer, model=judge_model
+        output, test_case.reference_answer, source=test_case.input, model=judge_model
     )
     embed_score = eval_loop_v2.score_embedding_similarity(
         output, test_case.reference_answer
