@@ -1,7 +1,10 @@
-fastapi
-uvicorn[standard]
-sqlmodel
-psycopg[binary]
-openai
-sentence-transformers
-python-dotenv
+# Pinned to the versions the 202 backend tests last passed with (2026-11-23).
+# Unpinned, a fresh install can pull a newer major (openai, sentence-transformers)
+# and change behaviour without any change to this repo.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+sqlmodel==0.0.39
+psycopg[binary]==3.3.4
+openai==3.3.1
+sentence-transformers==6.0.0
+python-dotenv==1.2.3
