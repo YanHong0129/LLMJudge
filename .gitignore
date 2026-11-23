@@ -13,3 +13,5 @@ eval_results_v2.json
 # (Claude Code still reads CLAUDE.md locally) but are not part of the project.
 STUDY_GUIDE.md
 CLAUDE.md
+# Interview talking points split out of LESSONS.md; personal, kept locally.
+INTERVIEW_SCRIPTS.md

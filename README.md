@@ -128,7 +128,7 @@ the longest possible run — so tuning a number cannot silently disable its guar
 ## Notes
 
 `HANDOFF.md` records every design decision, the alternatives rejected, and what
-each choice costs. `INTERVIEW_NOTES.md` covers four bugs that only appeared once
+each choice costs. `LESSONS.md` covers the bugs that only appeared once
 real calls were made — including a noise measurement contaminated by one broken
 run, which inflated the suggested threshold 13× and would have made the tool
 permanently blind.

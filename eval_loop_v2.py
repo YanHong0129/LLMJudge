@@ -68,7 +68,7 @@ client = OpenAI(
 embed_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 
 # Paid since 2026-11-05: the same model as the old ":free" id, but served
-# reliably. The free pool failed 7 of 17 runs (see INTERVIEW_NOTES lesson 1),
+# reliably. The free pool failed 7 of 17 runs (see LESSONS.md lesson 1),
 # and a noise floor needs 5 runs per version that finish. The paid tier costs
 # under $0.001 per run here.
 # 中文：同一個模型的付費版。免費池 17 次 run 掛了 7 次，量噪音需要每版 5 次都跑完。
