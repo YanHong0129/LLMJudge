@@ -86,7 +86,7 @@ not something an HTTP request can wait for.
 ## Architecture
 
 ```
-eval_loop_v2.py      provider calls and the three scorers
+app/evaluator.py     provider calls and the three scorers (eval_loop_v2.py in older notes)
 app/regression.py    the verdict logic — pure, no DB, no network
 app/noise.py         measures how much scores drift with nothing changed
 app/worker.py        Postgres-backed job queue: leases, resumable retries
@@ -101,11 +101,14 @@ there and can be read, tested and argued about without a database.
 ## Tests
 
 ```bash
-python -m unittest test_api test_regression test_eval_loop test_noise test_worker test_schedule
-cd frontend && npx playwright test
+python -m unittest discover -s tests -t .                 # backend, all of tests/
+python -m unittest discover -s experiments/version-comparison  # experiment scripts
+cd frontend && npx playwright test                        # visual
 ```
 
-159 backend tests, 6 visual tests across 320/768/1024/1440.
+202 backend tests (65 of them need the `llmjudge_test` database), 107 tests
+for the experiment scripts, 6 visual tests across 320/768/1024/1440. No test
+calls a paid API.
 
 The suite was checked by **mutation testing**, not by passing: 29 deliberate
 bugs were injected one at a time — boundary flips, reordered precedence, dropped
