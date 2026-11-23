@@ -21,6 +21,11 @@ from unittest.mock import patch
 
 import eval_loop_v2
 
+# The tests live in tests/, one level below the project root that holds .env
+# and the importable modules.
+# 中文：測試在 tests/ 底下，.env 和模組在上一層的專案根目錄。
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 
 class FakeStatusError(Exception):
     """Shaped like an openai APIStatusError: it carries the HTTP status."""
@@ -320,12 +325,12 @@ class TestMissingApiKey(unittest.TestCase):
     """
 
     @unittest.skipIf(
-        Path(".env").exists(),
+        (PROJECT_ROOT / ".env").exists(),
         "a .env file is present, so dotenv legitimately supplies the key",
     )
     def test_import_fails_with_actionable_instructions(self):
         env = {k: v for k, v in os.environ.items() if k != "OPENROUTER_API_KEY"}
-        env["PYTHONPATH"] = str(Path(__file__).resolve().parent)
+        env["PYTHONPATH"] = str(PROJECT_ROOT)
 
         result = subprocess.run(
             [sys.executable, "-c", "import eval_loop_v2"],
