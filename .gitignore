@@ -8,3 +8,8 @@ eval_results_v2.json
 # 個人編輯器設定。排除的原因跟 .env 一樣：這種檔案遲早會被填進連線密碼。
 .vscode/
 *.session.sql
+
+# Personal study notes and Claude Code's working instructions. They stay on disk
+# (Claude Code still reads CLAUDE.md locally) but are not part of the project.
+STUDY_GUIDE.md
+CLAUDE.md
