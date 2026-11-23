@@ -277,7 +277,7 @@ class TestLease(WorkerTestCase):
 
         中文：租約比工作還短的話，會有兩個 worker 同時跑同一筆，額度白花一倍。
         """
-        from eval_loop_v2 import RETRY_DEADLINE_SECONDS
+        from app.evaluator import RETRY_DEADLINE_SECONDS
 
         cases_per_prompt = 2
         worst_case = cases_per_prompt * 2 * RETRY_DEADLINE_SECONDS

@@ -511,22 +511,22 @@ class TestNoDuplicatedModelConfig(unittest.TestCase):
     """
 
     def test_request_defaults_track_the_constants(self):
-        import eval_loop_v2
+        from app import evaluator
         from app.routers.runs import RunCreate
 
         payload = RunCreate(
             prompt_name="p", prompt_version="v1", prompt_template="{input}"
         )
 
-        self.assertEqual(payload.gen_model, eval_loop_v2.GEN_MODEL)
-        self.assertEqual(payload.judge_model, eval_loop_v2.JUDGE_MODEL)
-        self.assertEqual(payload.gen_temperature, eval_loop_v2.GEN_TEMPERATURE)
+        self.assertEqual(payload.gen_model, evaluator.GEN_MODEL)
+        self.assertEqual(payload.judge_model, evaluator.JUDGE_MODEL)
+        self.assertEqual(payload.gen_temperature, evaluator.GEN_TEMPERATURE)
 
     def test_generator_and_judge_are_different_models(self):
         """Self-preference bias: a model grading its own output favours it."""
-        import eval_loop_v2
+        from app import evaluator
 
-        self.assertNotEqual(eval_loop_v2.GEN_MODEL, eval_loop_v2.JUDGE_MODEL)
+        self.assertNotEqual(evaluator.GEN_MODEL, evaluator.JUDGE_MODEL)
 
 
 class TestStabilityIsReported(unittest.TestCase):

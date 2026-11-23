@@ -1,10 +1,10 @@
 """
-eval_loop_v2.py
+app/evaluator.py - provider calls (via OpenRouter) and the three scorers.
 
-What changed relative to v1:
+Why it looks the way it does:
 
-1. No longer calls the Anthropic API. It uses OpenRouter (an OpenAI-compatible
-   interface), so a single key reaches free models from several vendors - which
+1. It calls OpenRouter (an OpenAI-compatible interface) rather than one
+   vendor's API, so a single key reaches free models from several vendors - which
    is what makes "compare across models", the point of this project, practical.
 2. The generation model and the judge model are deliberately different, to avoid
    self-preference bias: a model that both produces and grades an answer tends
@@ -38,7 +38,8 @@ from sentence_transformers import SentenceTransformer, util
 # The path is explicit: bare load_dotenv() locates .env by walking the call
 # stack, which makes it depend on how the process was started.
 # 中文：明確指定路徑。不帶參數的 load_dotenv 靠 call stack 找檔案，會隨啟動方式而變。
-load_dotenv(Path(__file__).resolve().parent / ".env")
+# This file sits in app/, so .env is one level up, at the project root.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # Checked at import rather than at call time, so a missing key fails when the
 # process starts instead of halfway through a run that has already spent quota.

@@ -85,7 +85,7 @@ class CallOrderTest(unittest.TestCase):
 
 
 class RetryableTest(unittest.TestCase):
-    """Same policy as eval_loop_v2.is_retryable: decide by status code."""
+    """Same policy as app.evaluator.is_retryable: decide by status code."""
 
     def _http_error(self, code):
         return urllib.error.HTTPError("u", code, "msg", {}, io.BytesIO(b""))

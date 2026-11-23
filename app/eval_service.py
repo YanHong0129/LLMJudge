@@ -1,15 +1,10 @@
-import sys
-from pathlib import Path
+from app import evaluator
+from app.models import TestCase
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import eval_loop_v2  # noqa: E402  (root-level script, not part of the app package)
-
-from app.models import TestCase  # noqa: E402
-
-GEN_TEMPERATURE = eval_loop_v2.GEN_TEMPERATURE
-GEN_MODEL = eval_loop_v2.GEN_MODEL
-JUDGE_MODEL = eval_loop_v2.JUDGE_MODEL
-JUDGE_PROMPT_SHA = eval_loop_v2.JUDGE_PROMPT_SHA
+GEN_TEMPERATURE = evaluator.GEN_TEMPERATURE
+GEN_MODEL = evaluator.GEN_MODEL
+JUDGE_MODEL = evaluator.JUDGE_MODEL
+JUDGE_PROMPT_SHA = evaluator.JUDGE_PROMPT_SHA
 
 
 def evaluate_test_case(
@@ -20,16 +15,16 @@ def evaluate_test_case(
     gen_temperature: float,
 ) -> dict:
     case = {"prompt_template": prompt_template, "input": test_case.input}
-    generated = eval_loop_v2.run_case(
+    generated = evaluator.run_case(
         case, model=gen_model, temperature=gen_temperature
     )
     output = generated["output"]
 
-    kw_score = eval_loop_v2.score_keyword_match(output, test_case.expected_keywords)
-    judge_result = eval_loop_v2.score_llm_judge(
+    kw_score = evaluator.score_keyword_match(output, test_case.expected_keywords)
+    judge_result = evaluator.score_llm_judge(
         output, test_case.reference_answer, source=test_case.input, model=judge_model
     )
-    embed_score = eval_loop_v2.score_embedding_similarity(
+    embed_score = evaluator.score_embedding_similarity(
         output, test_case.reference_answer
     )
 

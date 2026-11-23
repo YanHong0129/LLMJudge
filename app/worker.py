@@ -15,7 +15,7 @@ Two failure behaviours worth knowing:
    中文：重試只補沒跑完的 case，已經花掉額度換來的分數不重跑。
 
 2. The retry delay is measured in minutes, not seconds. The API-level retry in
-   eval_loop_v2 already spent up to 5 minutes on backoff before giving up, so an
+   app.evaluator already spent up to 5 minutes on backoff before giving up, so an
    immediate job-level retry would just hit the same saturated pool again.
 """
 
@@ -26,9 +26,9 @@ from typing import Optional
 from sqlalchemy import and_, or_
 from sqlmodel import Session, select
 
-import eval_loop_v2
+from app import evaluator
 from app.eval_service import evaluate_test_case
-from eval_loop_v2 import RETRY_DEADLINE_SECONDS
+from app.evaluator import RETRY_DEADLINE_SECONDS
 from app.models import DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase
 from app.regression import (
     STATUS_REGRESSED,
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 
 # A run gets this many attempts in total before it is given up on.
 MAX_ATTEMPTS = 5
-# Job-level backoff, on top of the per-call backoff inside eval_loop_v2.
+# Job-level backoff, on top of the per-call backoff inside app.evaluator.
 RETRY_BASE_SECONDS = 60
 RETRY_MAX_SECONDS = 3600
 
@@ -230,9 +230,9 @@ def enqueue_due_schedules(session: Session) -> int:
             prompt_name=schedule.prompt_name,
             prompt_version=schedule.prompt_version,
             prompt_template=schedule.prompt_template,
-            gen_model=eval_loop_v2.GEN_MODEL,
-            judge_model=eval_loop_v2.JUDGE_MODEL,
-            gen_temperature=eval_loop_v2.GEN_TEMPERATURE,
+            gen_model=evaluator.GEN_MODEL,
+            judge_model=evaluator.JUDGE_MODEL,
+            gen_temperature=evaluator.GEN_TEMPERATURE,
             status=RUN_QUEUED,
         ))
         # Advance from now rather than from the previous due time: a worker that

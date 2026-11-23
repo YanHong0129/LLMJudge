@@ -71,7 +71,7 @@ def call_order(versions, cases, repeats, seed):
 
 
 # ---------------------------------------------------------------------------
-# 3. Retry with backoff - the same policy as eval_loop_v2.retry_with_backoff
+# 3. Retry with backoff - the same policy as app.evaluator.retry_with_backoff
 # ---------------------------------------------------------------------------
 RETRYABLE_STATUS_CODES = frozenset({408, 409, 429, 500, 502, 503, 504})
 RETRY_MAX_ATTEMPTS = 12

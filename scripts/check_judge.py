@@ -23,7 +23,7 @@ from pathlib import Path
 
 from sqlmodel import Session, select
 
-import eval_loop_v2
+from app import evaluator
 from app.db import engine, init_db
 from app.judge_check import REPEATS, BadItem, CaseScores, evaluate
 from app.models import JudgeCheck, TestCase
@@ -41,7 +41,7 @@ class Judge:
 
     def score(self, label: str, output: str, case: TestCase):
         try:
-            result = eval_loop_v2.score_llm_judge(
+            result = evaluator.score_llm_judge(
                 output, case.reference_answer, source=case.input, model=self.model,
             )
         except Exception as exc:  # a delisted model or exhausted retries
@@ -75,7 +75,7 @@ def load_items(path: Path):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--items", type=Path, default=DEFAULT_ITEMS)
-    ap.add_argument("--model", default=eval_loop_v2.JUDGE_MODEL)
+    ap.add_argument("--model", default=evaluator.JUDGE_MODEL)
     ap.add_argument("--save", action="store_true",
                     help="store the result for /runs/diff to use")
     args = ap.parse_args()
@@ -93,7 +93,7 @@ def main() -> int:
         return 1
 
     judge = Judge(args.model)
-    print(f"judge {args.model}, prompt {eval_loop_v2.JUDGE_PROMPT_SHA}, {prompt_name}\n")
+    print(f"judge {args.model}, prompt {evaluator.JUDGE_PROMPT_SHA}, {prompt_name}\n")
     cases = []
     for case_id, good_answer in good.items():
         tc = test_cases[case_id]
@@ -128,7 +128,7 @@ def main() -> int:
         with Session(engine) as s:
             s.add(JudgeCheck(
                 prompt_name=prompt_name, judge_model=args.model,
-                judge_prompt_sha=eval_loop_v2.JUDGE_PROMPT_SHA,
+                judge_prompt_sha=evaluator.JUDGE_PROMPT_SHA,
                 status=report.status, note=report.note,
                 report={
                     "sanity": [asdict(x) for x in report.sanity],

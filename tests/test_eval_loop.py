@@ -1,4 +1,4 @@
-"""Tests for the scoring primitives and the retry decorator in eval_loop_v2.
+"""Tests for the scoring primitives and the retry decorator in app/evaluator.py.
 
 The OpenRouter client is mocked throughout: these tests never touch the network
 and never spend money. What they cover is the code that turns a provider
@@ -19,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import eval_loop_v2
+from app import evaluator
 
 # The tests live in tests/, one level below the project root that holds .env
 # and the importable modules.
@@ -68,23 +68,23 @@ def fake_usage(total=120, reasoning=40, cost=0.0, prompt=30, completion=90):
 
 class TestKeywordMatch(unittest.TestCase):
     def test_counts_the_fraction_of_keywords_present(self):
-        score = eval_loop_v2.score_keyword_match("Meta 營收成長", ["Meta", "營收", "EPS"])
+        score = evaluator.score_keyword_match("Meta 營收成長", ["Meta", "營收", "EPS"])
         self.assertAlmostEqual(score, 2 / 3)
 
     def test_returns_zero_when_nothing_matches(self):
-        self.assertEqual(eval_loop_v2.score_keyword_match("無關內容", ["Meta"]), 0.0)
+        self.assertEqual(evaluator.score_keyword_match("無關內容", ["Meta"]), 0.0)
 
     def test_returns_one_when_everything_matches(self):
-        self.assertEqual(eval_loop_v2.score_keyword_match("Meta 營收", ["Meta", "營收"]), 1.0)
+        self.assertEqual(evaluator.score_keyword_match("Meta 營收", ["Meta", "營收"]), 1.0)
 
 
 class TestJudgeParsing(unittest.TestCase):
     def call_judge(self, content, finish_reason="stop"):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response(content, finish_reason),
         ):
-            return eval_loop_v2.score_llm_judge("output", "reference", source="source")
+            return evaluator.score_llm_judge("output", "reference", source="source")
 
     def test_parses_a_clean_json_response(self):
         result = self.call_judge('{"score": 0.8, "reason": "covers the key facts"}')
@@ -151,14 +151,14 @@ class TestRetryWithBackoff(unittest.TestCase):
     def test_retries_a_rate_limit_error_then_succeeds(self):
         calls = []
 
-        @eval_loop_v2.retry_with_backoff(max_retries=5, base_delay=0)
+        @evaluator.retry_with_backoff(max_retries=5, base_delay=0)
         def flaky():
             calls.append(1)
             if len(calls) < 3:
                 raise FakeStatusError(429)
             return "ok"
 
-        with patch.object(eval_loop_v2.time, "sleep"):
+        with patch.object(evaluator.time, "sleep"):
             self.assertEqual(flaky(), "ok")
         self.assertEqual(len(calls), 3)
 
@@ -166,12 +166,12 @@ class TestRetryWithBackoff(unittest.TestCase):
         """Retrying a 401 or a malformed request just wastes the quota."""
         calls = []
 
-        @eval_loop_v2.retry_with_backoff(max_retries=5, base_delay=0)
+        @evaluator.retry_with_backoff(max_retries=5, base_delay=0)
         def broken():
             calls.append(1)
             raise FakeStatusError(401, "invalid api key")
 
-        with patch.object(eval_loop_v2.time, "sleep"):
+        with patch.object(evaluator.time, "sleep"):
             with self.assertRaises(FakeStatusError):
                 broken()
         self.assertEqual(len(calls), 1, "must not retry a non-rate-limit error")
@@ -179,23 +179,23 @@ class TestRetryWithBackoff(unittest.TestCase):
     def test_gives_up_after_max_retries(self):
         calls = []
 
-        @eval_loop_v2.retry_with_backoff(max_retries=3, base_delay=0)
+        @evaluator.retry_with_backoff(max_retries=3, base_delay=0)
         def always_limited():
             calls.append(1)
             raise FakeStatusError(429)
 
-        with patch.object(eval_loop_v2.time, "sleep"):
+        with patch.object(evaluator.time, "sleep"):
             with self.assertRaises(FakeStatusError):
                 always_limited()
         self.assertEqual(len(calls), 3)
 
     def test_backoff_delay_grows_exponentially(self):
         """Fixed-interval retries against a shared rate limit just re-collide."""
-        @eval_loop_v2.retry_with_backoff(max_retries=4, base_delay=1.0)
+        @evaluator.retry_with_backoff(max_retries=4, base_delay=1.0)
         def always_limited():
             raise FakeStatusError(429)
 
-        with patch.object(eval_loop_v2.time, "sleep") as sleep:
+        with patch.object(evaluator.time, "sleep") as sleep:
             with self.assertRaises(FakeStatusError):
                 always_limited()
 
@@ -231,10 +231,10 @@ class TestEvalServiceMapping(unittest.TestCase):
         }
 
         generated = {"output": "generated", "finish_reason": "stop"}
-        with patch.object(eval_loop_v2, "run_case", return_value=generated), \
-             patch.object(eval_loop_v2, "score_keyword_match", return_value=1.0), \
-             patch.object(eval_loop_v2, "score_llm_judge", return_value=judge_result), \
-             patch.object(eval_loop_v2, "score_embedding_similarity", return_value=0.9):
+        with patch.object(evaluator, "run_case", return_value=generated), \
+             patch.object(evaluator, "score_keyword_match", return_value=1.0), \
+             patch.object(evaluator, "score_llm_judge", return_value=judge_result), \
+             patch.object(evaluator, "score_embedding_similarity", return_value=0.9):
             row = evaluate_test_case(test_case, "{input}", "gen-m", "judge-m", 0.42)
 
         self.assertEqual(row["judge_raw"], '{"score": 0.8, "rea')
@@ -252,12 +252,12 @@ class TestEvalServiceMapping(unittest.TestCase):
             expected_keywords=["Meta"], reference_answer="ref",
         )
 
-        with patch.object(eval_loop_v2, "run_case",
+        with patch.object(evaluator, "run_case",
                           return_value={"output": "out", "finish_reason": "stop"}) as run_case, \
-             patch.object(eval_loop_v2, "score_keyword_match", return_value=1.0), \
-             patch.object(eval_loop_v2, "score_llm_judge",
+             patch.object(evaluator, "score_keyword_match", return_value=1.0), \
+             patch.object(evaluator, "score_llm_judge",
                           return_value={"score": 0.8, "reason": "", "finish_reason": "stop", "raw": "{}"}), \
-             patch.object(eval_loop_v2, "score_embedding_similarity", return_value=0.9):
+             patch.object(evaluator, "score_embedding_similarity", return_value=0.9):
             evaluate_test_case(test_case, "{input}", "gen-m", "judge-m", 0.42)
 
         self.assertEqual(run_case.call_args.kwargs["temperature"], 0.42)
@@ -274,10 +274,10 @@ class TestJudgeSeesTheSource(unittest.TestCase):
 
     def sent_prompt(self, **kwargs):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response('{"score": 0.5, "reason": "x"}'),
         ) as create:
-            eval_loop_v2.score_llm_judge("the output", "the reference", **kwargs)
+            evaluator.score_llm_judge("the output", "the reference", **kwargs)
         return create.call_args.kwargs["messages"][0]["content"]
 
     def test_the_source_text_reaches_the_judge(self):
@@ -292,7 +292,7 @@ class TestJudgeSeesTheSource(unittest.TestCase):
         # blind spot back, so leaving it out is an error rather than a default.
         # 中文：忘了傳原文不能默默照跑，否則盲點又悄悄回來了。
         with self.assertRaises(TypeError):
-            eval_loop_v2.score_llm_judge("the output", "the reference")
+            evaluator.score_llm_judge("the output", "the reference")
 
     def test_evaluate_test_case_passes_the_input_as_the_source(self):
         from app.eval_service import evaluate_test_case
@@ -302,13 +302,13 @@ class TestJudgeSeesTheSource(unittest.TestCase):
             id="tc001", prompt_name="p", input="the news article",
             expected_keywords=["Meta"], reference_answer="ref",
         )
-        with patch.object(eval_loop_v2, "run_case",
+        with patch.object(evaluator, "run_case",
                           return_value={"output": "out", "finish_reason": "stop"}), \
-             patch.object(eval_loop_v2, "score_keyword_match", return_value=1.0), \
-             patch.object(eval_loop_v2, "score_llm_judge",
+             patch.object(evaluator, "score_keyword_match", return_value=1.0), \
+             patch.object(evaluator, "score_llm_judge",
                           return_value={"score": 0.8, "reason": "", "finish_reason": "stop",
                                         "raw": "{}"}) as judge, \
-             patch.object(eval_loop_v2, "score_embedding_similarity", return_value=0.9):
+             patch.object(evaluator, "score_embedding_similarity", return_value=0.9):
             evaluate_test_case(test_case, "{input}", "gen-m", "judge-m", 0.7)
 
         self.assertEqual(judge.call_args.kwargs["source"], "the news article")
@@ -319,7 +319,7 @@ class TestMissingApiKey(unittest.TestCase):
 
     Run in a subprocess: the check happens at module import, so it cannot be
     exercised by reloading the module inside the test process without leaving
-    eval_loop_v2 half-initialised for every later test.
+    app.evaluator half-initialised for every later test.
 
     中文：這個檢查發生在 import 時，只能開子行程測，否則會把模組搞成半初始化狀態。
     """
@@ -333,7 +333,7 @@ class TestMissingApiKey(unittest.TestCase):
         env["PYTHONPATH"] = str(PROJECT_ROOT)
 
         result = subprocess.run(
-            [sys.executable, "-c", "import eval_loop_v2"],
+            [sys.executable, "-c", "from app import evaluator"],
             capture_output=True, text=True, env=env,
         )
 
@@ -355,17 +355,17 @@ class TestGeneratorProviderIsPinned(unittest.TestCase):
 
     def sent(self, model):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response("a summary"),
         ) as create:
-            eval_loop_v2.run_case({"prompt_template": "{input}", "input": "x"}, model=model)
+            evaluator.run_case({"prompt_template": "{input}", "input": "x"}, model=model)
         return create.call_args.kwargs
 
     def test_default_generator_is_the_paid_model(self):
-        self.assertFalse(eval_loop_v2.GEN_MODEL.endswith(":free"))
+        self.assertFalse(evaluator.GEN_MODEL.endswith(":free"))
 
     def test_default_generator_is_pinned_without_fallbacks(self):
-        provider = self.sent(eval_loop_v2.GEN_MODEL)["extra_body"]["provider"]
+        provider = self.sent(evaluator.GEN_MODEL)["extra_body"]["provider"]
 
         self.assertEqual(provider["order"], ["novita"])
         self.assertFalse(provider["allow_fallbacks"])
@@ -389,10 +389,10 @@ class TestGeneration(unittest.TestCase):
 
     def call_run_case(self, content, finish_reason="stop"):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response(content, finish_reason),
         ):
-            return eval_loop_v2.run_case(
+            return evaluator.run_case(
                 {"prompt_template": "{input}", "input": "x"}, model="m"
             )
 
@@ -417,19 +417,19 @@ class TestGeneration(unittest.TestCase):
 
     def test_generation_temperature_and_token_budget_are_sent(self):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response("ok"),
         ) as create:
-            eval_loop_v2.run_case(
+            evaluator.run_case(
                 {"prompt_template": "{input}", "input": "x"}, model="m", temperature=0.42
             )
 
         self.assertEqual(create.call_args.kwargs["temperature"], 0.42)
-        self.assertEqual(create.call_args.kwargs["max_tokens"], eval_loop_v2.GEN_MAX_TOKENS)
+        self.assertEqual(create.call_args.kwargs["max_tokens"], evaluator.GEN_MAX_TOKENS)
 
     def test_judge_gets_a_budget_that_fits_a_reasoning_preamble(self):
         """200 tokens truncated every candidate judge; this guards the fix."""
-        self.assertGreaterEqual(eval_loop_v2.JUDGE_MAX_TOKENS, 1000)
+        self.assertGreaterEqual(evaluator.JUDGE_MAX_TOKENS, 1000)
 
 
 class TestRetryDeadline(unittest.TestCase):
@@ -441,12 +441,12 @@ class TestRetryDeadline(unittest.TestCase):
     def test_gives_up_when_the_next_wait_would_exceed_the_deadline(self):
         calls = []
 
-        @eval_loop_v2.retry_with_backoff(max_retries=8, base_delay=10.0, deadline=1.0)
+        @evaluator.retry_with_backoff(max_retries=8, base_delay=10.0, deadline=1.0)
         def always_limited():
             calls.append(1)
             raise FakeStatusError(429)
 
-        with patch.object(eval_loop_v2.time, "sleep") as sleep:
+        with patch.object(evaluator.time, "sleep") as sleep:
             with self.assertRaises(FakeStatusError):
                 always_limited()
 
@@ -455,13 +455,13 @@ class TestRetryDeadline(unittest.TestCase):
 
     def test_individual_waits_are_capped(self):
         """Uncapped doubling reaches absurd single waits; the pool does not care."""
-        @eval_loop_v2.retry_with_backoff(
+        @evaluator.retry_with_backoff(
             max_retries=8, base_delay=1.0, max_delay=5.0, deadline=10_000
         )
         def always_limited():
             raise FakeStatusError(429)
 
-        with patch.object(eval_loop_v2.time, "sleep") as sleep:
+        with patch.object(evaluator.time, "sleep") as sleep:
             with self.assertRaises(FakeStatusError):
                 always_limited()
 
@@ -473,7 +473,7 @@ class TestRetryDeadline(unittest.TestCase):
 
     def test_the_default_deadline_is_sized_for_a_shared_pool(self):
         """15 seconds of patience was not enough against a shared upstream pool."""
-        self.assertGreaterEqual(eval_loop_v2.RETRY_DEADLINE_SECONDS, 120)
+        self.assertGreaterEqual(evaluator.RETRY_DEADLINE_SECONDS, 120)
 
     def test_the_deadline_is_actually_reachable(self):
         """max_retries must not run out before the deadline does.
@@ -485,11 +485,11 @@ class TestRetryDeadline(unittest.TestCase):
         中文：重試次數如果先用完，deadline 就永遠碰不到，等於沒有那個設定。
         """
         total = 0.0
-        for attempt in range(eval_loop_v2.RETRY_MAX_ATTEMPTS - 1):
-            total += min(2 ** attempt, eval_loop_v2.RETRY_MAX_DELAY_SECONDS)
+        for attempt in range(evaluator.RETRY_MAX_ATTEMPTS - 1):
+            total += min(2 ** attempt, evaluator.RETRY_MAX_DELAY_SECONDS)
 
         self.assertGreater(
-            total, eval_loop_v2.RETRY_DEADLINE_SECONDS,
+            total, evaluator.RETRY_DEADLINE_SECONDS,
             "max_retries exhausts before the deadline; the deadline is dead code",
         )
 
@@ -508,33 +508,33 @@ class TestEmptyProviderResponse(unittest.TestCase):
         return SimpleNamespace(choices=choices)
 
     def test_run_case_raises_a_named_error_when_choices_is_none(self):
-        with patch.object(eval_loop_v2.client.chat.completions, "create",
+        with patch.object(evaluator.client.chat.completions, "create",
                           return_value=self._response(None)):
-            with self.assertRaises(eval_loop_v2.EmptyResponseError) as ctx:
-                eval_loop_v2.run_case(
+            with self.assertRaises(evaluator.EmptyResponseError) as ctx:
+                evaluator.run_case(
                     {"prompt_template": "{input}", "input": "x"}, model="some-model"
                 )
 
         self.assertIn("some-model", str(ctx.exception))
 
     def test_run_case_raises_when_choices_is_empty(self):
-        with patch.object(eval_loop_v2.client.chat.completions, "create",
+        with patch.object(evaluator.client.chat.completions, "create",
                           return_value=self._response([])):
-            with self.assertRaises(eval_loop_v2.EmptyResponseError):
-                eval_loop_v2.run_case(
+            with self.assertRaises(evaluator.EmptyResponseError):
+                evaluator.run_case(
                     {"prompt_template": "{input}", "input": "x"}, model="m"
                 )
 
     def test_judge_raises_the_same_named_error(self):
-        with patch.object(eval_loop_v2.client.chat.completions, "create",
+        with patch.object(evaluator.client.chat.completions, "create",
                           return_value=self._response(None)):
-            with self.assertRaises(eval_loop_v2.EmptyResponseError):
-                eval_loop_v2.score_llm_judge("out", "ref", source="src", model="m")
+            with self.assertRaises(evaluator.EmptyResponseError):
+                evaluator.score_llm_judge("out", "ref", source="src", model="m")
 
     def test_it_is_not_a_typeerror(self):
         """The whole point: the failure must name the cause."""
-        self.assertTrue(issubclass(eval_loop_v2.EmptyResponseError, RuntimeError))
-        self.assertFalse(issubclass(eval_loop_v2.EmptyResponseError, TypeError))
+        self.assertTrue(issubclass(evaluator.EmptyResponseError, RuntimeError))
+        self.assertFalse(issubclass(evaluator.EmptyResponseError, TypeError))
 
 
 class TestWhatCountsAsRetryable(unittest.TestCase):
@@ -549,25 +549,25 @@ class TestWhatCountsAsRetryable(unittest.TestCase):
     """
 
     def test_rate_limited_is_retryable(self):
-        self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(429)))
+        self.assertTrue(evaluator.is_retryable(FakeStatusError(429)))
 
     def test_a_gateway_error_is_retryable(self):
         """Seen live: a 504 whose metadata showed an upstream 429 underneath."""
-        self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(504)))
+        self.assertTrue(evaluator.is_retryable(FakeStatusError(504)))
 
     def test_server_errors_are_retryable(self):
         for status in (500, 502, 503):
-            self.assertTrue(eval_loop_v2.is_retryable(FakeStatusError(status)), status)
+            self.assertTrue(evaluator.is_retryable(FakeStatusError(status)), status)
 
     def test_a_bad_key_is_not_retryable(self):
         """It fails identically every time; retrying only delays the error."""
-        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(401)))
+        self.assertFalse(evaluator.is_retryable(FakeStatusError(401)))
 
     def test_a_retired_model_is_not_retryable(self):
-        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(404)))
+        self.assertFalse(evaluator.is_retryable(FakeStatusError(404)))
 
     def test_a_malformed_request_is_not_retryable(self):
-        self.assertFalse(eval_loop_v2.is_retryable(FakeStatusError(400)))
+        self.assertFalse(evaluator.is_retryable(FakeStatusError(400)))
 
     def test_the_word_generate_no_longer_looks_like_a_rate_limit(self):
         """The exact false positive the old substring rule produced.
@@ -575,25 +575,25 @@ class TestWhatCountsAsRetryable(unittest.TestCase):
         中文：這就是舊寫法的假陽性——"generate" 裡面有 "rate"。
         """
         self.assertIn("rate", "Failed to generate completion".lower())
-        self.assertFalse(eval_loop_v2.is_retryable(RuntimeError("Failed to generate completion")))
+        self.assertFalse(evaluator.is_retryable(RuntimeError("Failed to generate completion")))
 
     def test_a_status_on_a_nested_response_is_still_found(self):
-        self.assertTrue(eval_loop_v2.is_retryable(FakeResponseError(429)))
-        self.assertFalse(eval_loop_v2.is_retryable(FakeResponseError(401)))
+        self.assertTrue(evaluator.is_retryable(FakeResponseError(429)))
+        self.assertFalse(evaluator.is_retryable(FakeResponseError(401)))
 
     def test_a_request_that_never_got_an_answer_is_retryable(self):
         """No status means no reply: a dropped connection or a timeout."""
         from openai import APIConnectionError, APITimeoutError
 
         request = SimpleNamespace(method="POST", url="https://openrouter.ai")
-        self.assertTrue(eval_loop_v2.is_retryable(APITimeoutError(request=request)))
+        self.assertTrue(evaluator.is_retryable(APITimeoutError(request=request)))
         self.assertTrue(
-            eval_loop_v2.is_retryable(APIConnectionError(request=request))
+            evaluator.is_retryable(APIConnectionError(request=request))
         )
 
     def test_an_ordinary_bug_is_not_retried(self):
         """A TypeError in our own code is not going to fix itself."""
-        self.assertFalse(eval_loop_v2.is_retryable(TypeError("NoneType is not subscriptable")))
+        self.assertFalse(evaluator.is_retryable(TypeError("NoneType is not subscriptable")))
 
 
 class TestUsageCapture(unittest.TestCase):
@@ -604,10 +604,10 @@ class TestUsageCapture(unittest.TestCase):
 
     def call_run_case(self, usage):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response("a summary", usage=usage),
         ):
-            return eval_loop_v2.run_case(
+            return evaluator.run_case(
                 {"prompt_template": "{input}", "input": "x"}, model="m"
             )
 
@@ -641,17 +641,17 @@ class TestUsageCapture(unittest.TestCase):
         中文：reasoning 把額度吃光，content 回 None——看這個數字才知道原因。
         """
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response(None, finish_reason="length",
                                        usage=fake_usage(total=391, reasoning=325)),
         ):
-            result = eval_loop_v2.run_case(
+            result = evaluator.run_case(
                 {"prompt_template": "{input}", "input": "x"}, model="m"
             )
 
         self.assertEqual(result["output"], "")
         self.assertEqual(result["finish_reason"], "length")
-        self.assertGreater(result["usage"]["reasoning_tokens"], eval_loop_v2.GEN_MAX_TOKENS - 1)
+        self.assertGreater(result["usage"]["reasoning_tokens"], evaluator.GEN_MAX_TOKENS - 1)
 
 
 class TestOnlyOneRetryLayer(unittest.TestCase):
@@ -666,7 +666,7 @@ class TestOnlyOneRetryLayer(unittest.TestCase):
     """
 
     def test_the_sdk_does_not_retry(self):
-        self.assertEqual(eval_loop_v2.client.max_retries, 0)
+        self.assertEqual(evaluator.client.max_retries, 0)
 
 
 class TestTokenSplit(unittest.TestCase):
@@ -677,10 +677,10 @@ class TestTokenSplit(unittest.TestCase):
 
     def call_run_case(self, usage):
         with patch.object(
-            eval_loop_v2.client.chat.completions, "create",
+            evaluator.client.chat.completions, "create",
             return_value=fake_response("a summary", usage=usage),
         ):
-            return eval_loop_v2.run_case(
+            return evaluator.run_case(
                 {"prompt_template": "{input}", "input": "x"}, model="m"
             )
 
