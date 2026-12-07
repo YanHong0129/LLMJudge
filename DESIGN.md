@@ -1,4 +1,12 @@
-# HANDOFF — 2026-09-16 (third revision, replaces the previous one)
+# Design log — LLMJudge
+
+Design decisions in the order they were made: what was chosen, the
+alternatives rejected, and what each choice costs. Sections are dated and
+describe the project at that point; later sections supersede earlier ones (the
+placeholder deadbands in §2, for example, are replaced by measured ones in §10).
+File names are as they were then: `eval_loop_v2.py` is now `app/evaluator.py`,
+and the tests have since moved into `tests/`.
+中文：依時間記錄的設計決策；後面的章節會取代前面的。舊檔名見上。
 
 > Repo language note: code comments, docstrings and docs are English, with a
 > `中文:` gloss on the parts that carry real design reasoning. Two things stay
@@ -7,9 +15,9 @@
 > prompt would change scoring behaviour.
 > 中文：程式碼註解改英文，難的地方留中文對照。測資和 judge prompt 不翻。
 
-## TL;DR
+## Core decisions (2026-09-16)
 
-The decisions that blocked the previous handoff are settled and shipped:
+The first set of decisions, all shipped:
 
 | Decision | Choice |
 |---|---|
@@ -26,9 +34,9 @@ Schema gaps closed, regression logic written and exposed as an endpoint.
 
 ---
 
-## 1. What this session changed
+## 1. Schema, provenance and regression logic (2026-09-16)
 
-### Schema / provenance (the "just do it" category)
+### Schema / provenance
 - `eval_loop_v2.py`
   - added `GEN_TEMPERATURE = 0.7`, passed explicitly by `run_case()` (it previously set nothing and inherited the provider default)
   - `score_llm_judge()` now returns `finish_reason` and `raw`, **keeping `raw` on success as well as failure**
@@ -37,7 +45,7 @@ Schema gaps closed, regression logic written and exposed as an endpoint.
   - deliberately does `DROP DEFAULT` after adding the column: a DB-level default would let a forgetful write path silently record 0.7, which is the drift this is meant to prevent
 - `app/routers/runs.py` — `RunCreate.gen_temperature` is settable per request, defaulting to 0.7
 
-### Regression detection (the "core" category)
+### Regression detection
 - `app/regression.py` — pure functions, no DB, no API calls
 - `app/routers/diff.py` — `GET /runs/diff?prompt_name=X&baseline=v1&candidate=v2`
 - `test_regression.py` — 11 tests covering the three states, non-cancellation, confounders, keyword granularity
@@ -68,7 +76,9 @@ measurements**. This is stated in the code comments too.
 
 ---
 
-## 3. Next steps, in order
+## 3. Plan at this point (2026-09-16)
+
+All four were done later: §10, §15 (cost), §11, §12.
 
 1. **Approach C: measure the noise floor.** Re-run the same prompt version k
    times with nothing changed, observe the spread, and replace those two
@@ -79,9 +89,9 @@ measurements**. This is stated in the code comments too.
    - Precondition is now met (temperature is pinned and recorded).
    - Cost: k× API calls, and the free tier's 20 req/min will hurt → discuss
      together with item 2.
-2. **Cost / rate-limit management** (on the "core" list in `CLAUDE.md`).
+2. **Cost / rate-limit management.**
    `response.usage` is still not captured, so cost tracking needs another column
-   first. **Deliberately not bundled into this session's schema change**, because
+   first. **Deliberately not bundled into this schema change**, because
    it should be decided alongside the multi-model comparison budget strategy.
 3. **Async jobs** (core): scheduling, retry count, what state a failure lands in,
    how it gets reported.
@@ -89,7 +99,7 @@ measurements**. This is stated in the code comments too.
 
 ---
 
-## 4. Still open
+## 4. Open at this point (2026-09-16)
 
 - How to measure the deadbands (same thing as item 1 in section 3).
 - Whether to keep the mutation-testing harnesses in the repo as `scripts/`, and
@@ -97,10 +107,9 @@ measurements**. This is stated in the code comments too.
   generates mutations from the AST instead of a hand-written list.
 - `POST /runs` is still synchronous. The `status` column was built as the state
   machine async jobs will need, so retries/scheduling can build on it.
-- **The project is not in git.** Three of the bugs above, plus an editor
-  overwriting `eval_loop_v2.py` mid-session, all had to be recovered by hand.
-  For a portfolio project the commit history is also something an interviewer
-  will look for.
+- **The project was not in git yet.** Three of the bugs above, plus an editor
+  overwriting `eval_loop_v2.py` mid-edit, all had to be recovered by hand. It
+  has been in git since.
 
 
 ---
@@ -125,8 +134,8 @@ so `app/eval_service.py` dropping `judge_raw` entirely went undetected. Closed b
 `TestEvalServiceMapping` in `test_eval_loop.py`, which mocks the eval_loop_v2
 primitives instead of the service.
 
-Harnesses live in the scratchpad (`mutate.py`, `mutate2.py`, `mutate3.py`) and are
-not in the repo yet — see the open question below.
+The harnesses (`mutate.py`, `mutate2.py`, `mutate3.py`) were kept outside the repo
+and were later lost; see §12.
 
 ### What is still NOT tested
 - `score_embedding_similarity` — it is a thin wrapper over sentence-transformers;
@@ -351,7 +360,7 @@ tc002 is a real regression: it survives the most conservative threshold rule.
 tc001 is not claimed as one, because -0.075 cannot be separated from v2's own
 0.15 wobble - but the stability table keeps that wobble visible.
 
-### Known limitations (say these before an interviewer finds them)
+### Known limitations
 
 - n=5 supports a range, **not a p-value**
 - `NOISE_MARGIN = 1.2` is a judgement call, not a measurement - it is the one
@@ -384,8 +393,8 @@ tc001 is not claimed as one, because -0.075 cannot be separated from v2's own
 machine already existed, and claiming a job and writing its result share one
 transaction. `SELECT ... FOR UPDATE SKIP LOCKED` is what makes it safe with
 several workers: each locks the row it takes and others skip past rather than
-blocking or double-claiming. The honest interview answer is "this is small
-enough that Celery would be a liability, and here is when I would switch".
+blocking or double-claiming. At this volume Celery would be a liability: one
+more service to run and monitor, for no gain.
 中文：量很小，狀態機也已經有了，用現成的 Postgres 就好。
 
 **Why retries resume rather than restart.** Run 624 scored tc001 and then died on
@@ -413,10 +422,6 @@ to retry cannot pollute a verdict.
   swallows the literal `/runs/diff` and rejects it as a non-integer id
 - `scripts/worker.py` runs the loop; tests call `app.worker.drain()` so they
   exercise the real worker path rather than a fake
-
-### Not done
-
-
 
 ---
 
@@ -447,8 +452,8 @@ impossible to miss.
 
 ### Still open
 - no scheduler: "run the suite daily and alert on a drop" does not exist yet
-- the mutation-testing harnesses were lost with the scratchpad and never
-  rebuilt into `scripts/`
+- the mutation-testing harnesses were lost (they lived outside the repo) and
+  were never rebuilt into `scripts/`
 
 
 
@@ -741,10 +746,8 @@ silent, the message is the only thing standing between the user and scores
 measured on an invented answer.
 
 
-## 5. Reminders
+## Reminders
 
 - `source .venv/bin/activate` before running anything
-- the numbers 0.10 / 0.03 in this document are placeholders, not measurements
-- division of labour from `CLAUDE.md`: regression logic / rate limiting / async
-  jobs / judge prompt design are **core** — lay out trade-offs and wait for a
-  decision before writing code. Schema, CRUD and UI are **just do it**.
+- the deadbands 0.10 / 0.03 in §2 were placeholders; §10 replaced them with
+  measured values
