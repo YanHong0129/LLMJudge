@@ -107,8 +107,9 @@ cd frontend && npx playwright test                        # visual
 ```
 
 202 backend tests (65 of them need the `llmjudge_test` database), 107 tests
-for the experiment scripts, 6 visual tests across 320/768/1024/1440. No test
-calls a paid API.
+for the experiment scripts, and 7 frontend tests: layout at 320/768/1024/1440
+plus accessibility and form-validation checks. The frontend tests read real
+data, so the API must be running. No test calls a paid API.
 
 The suite was checked by **mutation testing**, not by passing: 29 deliberate
 bugs were injected one at a time — boundary flips, reordered precedence, dropped
