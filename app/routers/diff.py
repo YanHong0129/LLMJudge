@@ -14,11 +14,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.db import get_session
-from app.eval_service import JUDGE_PROMPT_SHA
 from app.judge_check import judge_is_usable
-from app.models import JudgeCheck, MetricDeadband, Run, RunResult, TestCase
+from app.models import JudgeCheck, MetricDeadband, Run, RunResult, TestCase, same_config
 from app.run_status import RUN_COMPLETED
-from app.regression import aggregate_results, compare_runs, effective_deadbands
+from app.regression import aggregate_results, compare_runs, config_of, effective_deadbands
 
 UNCHECKED = "unchecked"
 
@@ -71,11 +70,7 @@ def _completed_runs(session: Session, prompt_name: str, version: str):
     if not runs:
         return []
     newest = runs[0]
-    return [
-        r for r in runs
-        if (r.gen_model, r.judge_model, r.gen_temperature)
-        == (newest.gen_model, newest.judge_model, newest.gen_temperature)
-    ]
+    return [r for r in runs if config_of(r) == config_of(newest)]
 
 
 def _latest_run(session: Session, prompt_name: str, version: str) -> Optional[Run]:
@@ -94,29 +89,32 @@ def _latest_run(session: Session, prompt_name: str, version: str) -> Optional[Ru
     ).first()
 
 
-def _judge_check(session: Session, prompt_name: str, judge_model: str) -> dict:
-    """The newest check of this judge, with this judge prompt, on this prompt's
-    test cases - or "unchecked".
+def _judge_check(session: Session, prompt_name: str, run: Run) -> dict:
+    """The newest check of the judge that scored `run` - same model, same judge
+    prompt - on this prompt's test cases, or "unchecked".
 
-    The prompt fingerprint is today's, not the run's: runs do not record which
-    judge prompt scored them. That is fine while the judge prompt is a constant
-    in the code, and is the thing to fix if it ever becomes per-run.
-    中文：run 沒記錄當時用的是哪段裁判 prompt，所以這裡用現在的版本比對。
+    The fingerprint is the run's, not today's. It used to be today's, because
+    runs did not record theirs, and that is wrong exactly when it matters: after
+    the judge prompt changes, today's prompt can be "validated" while the runs
+    on screen were scored by the old one, which only got a "partial".
+    中文：用 run 自己的裁判 prompt 指紋，不是現在的。否則改完 prompt 之後，
+    畫面會拿新 prompt 的「通過」去替舊 prompt 打的分數背書。
     """
     check = session.exec(
         select(JudgeCheck)
         .where(
             JudgeCheck.prompt_name == prompt_name,
-            JudgeCheck.judge_model == judge_model,
-            JudgeCheck.judge_prompt_sha == JUDGE_PROMPT_SHA,
+            JudgeCheck.judge_model == run.judge_model,
+            JudgeCheck.judge_prompt_sha == run.judge_prompt_sha,
         )
         .order_by(JudgeCheck.checked_at.desc(), JudgeCheck.id.desc())
     ).first()
+    identity = {"judge_model": run.judge_model, "judge_prompt_sha": run.judge_prompt_sha}
     if check is None:
-        return {"status": UNCHECKED, "judge_model": judge_model}
+        return {"status": UNCHECKED, **identity}
     return {
         "status": check.status,
-        "judge_model": judge_model,
+        **identity,
         "checked_at": check.checked_at.isoformat(),
         "note": check.note,
         "missed": (check.report or {}).get("missed", []),
@@ -173,9 +171,7 @@ def diff_runs(
             select(MetricDeadband)
             .where(
                 MetricDeadband.prompt_version == version,
-                MetricDeadband.gen_model == candidate_run.gen_model,
-                MetricDeadband.judge_model == candidate_run.judge_model,
-                MetricDeadband.gen_temperature == candidate_run.gen_temperature,
+                *same_config(MetricDeadband, candidate_run),
             )
             .order_by(MetricDeadband.measured_at)
         ).all()
@@ -193,7 +189,7 @@ def diff_runs(
     baseline_results, n_baseline, baseline_spend = aggregated_for(baseline)
     candidate_results, n_candidate, candidate_spend = aggregated_for(candidate)
 
-    judge_check = _judge_check(session, prompt_name, candidate_run.judge_model)
+    judge_check = _judge_check(session, prompt_name, candidate_run)
 
     comparison = compare_runs(
         baseline_run,

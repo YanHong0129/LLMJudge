@@ -746,6 +746,83 @@ silent, the message is the only thing standing between the user and scores
 measured on an invented answer.
 
 
+---
+
+## 17. The judge prompt is part of the configuration (2026-12-10)
+
+Found by reviewing the project against CS329Z Lecture 15 (LLM-as-judge) and the
+"judge decays silently" field note, not by a failure.
+
+### The gap
+
+`CONFOUNDING_FIELDS` was `gen_model, judge_model, gen_temperature`. On
+2026-11-05 the judge prompt changed from "does it cover the reference" to "is it
+faithful to the source and does it cover the reference" - same model,
+`openai/gpt-4.1`. Under the new prompt tc002's v2 answer ("may cut" written as
+"will cut") scores 0.7; under the old one the planted defect b6, the same
+overstatement, scored 0.9 (`LESSONS.md` Lesson 5). That is a change of
+ruler, and the tool had no way to see it:
+
+- a baseline scored under the old prompt could be compared against a candidate
+  scored under the new one, and the drop reported as a regression
+- noise bands measured under the old prompt were reused for the new one
+- the dashboard's judge-check badge looked up *today's* prompt, so it could say
+  "validated" next to runs scored by a prompt that only got "partial"
+
+It did not bite in practice: the 2026-11-05 comparison re-ran both versions and
+re-measured the bands after the change. It would have bitten the first time
+someone compared against an older run. `JudgeCheck` already keyed on the prompt
+fingerprint (`LESSONS.md` Lesson 5, migration 011); runs and bands did not.
+中文：11/05 換了裁判 prompt、沒換模型，比較條件完全沒察覺。當時剛好兩邊都重跑，
+所以沒出事；只要有人拿舊 run 當基準就會誤報。
+
+### Decisions
+
+- **`judge_prompt_sha` on `Run` and `MetricDeadband`, and in
+  `CONFOUNDING_FIELDS`.** No default value on the model: a default is how a
+  setting stops being recorded without anyone noticing.
+- **One list for the diff route and the worker.** Their four filters are now
+  built from `CONFOUNDING_FIELDS` (`same_config` for queries, `config_of` for
+  rows already loaded). Before, there were five hand-written copies of the
+  triple. One remains: `scripts/measure_noise.py` filters on today's constants
+  rather than on a run, so a new field has to be added there too.
+- **Stamped by the server, never taken from the request.** There is one judge
+  prompt, the one in `app.evaluator`. A caller-supplied fingerprint would be a
+  claim about a prompt that does not exist here.
+- **The worker re-checks before scoring and fails, not retries, on a mismatch.**
+  A run queued (or half-scored) before a judge prompt edit would otherwise be
+  scored by the new prompt under the old fingerprint, or mix both in one run.
+  Retrying would run the same code again; the fix is to queue the version anew.
+- **The badge shows the check for the run's prompt**, and the response now says
+  which fingerprint that was.
+
+### Backfilling the old rows (migration 012)
+
+The prompt has had exactly two texts, so a row's fingerprint follows from when
+it was made: `b4d25716a70d` before 2026-11-05 20:45:56 +08:00, `49b6948d336a`
+after. The boundary was checked against the data rather than assumed: run 639
+(20:50) was the first run after the change, and its judge reasons cite the
+source and faithfulness, which only the new prompt asks about. On a copy of
+`llmjudge_db` the split lands exactly on runs 639-650 and bands 13-20.
+
+Runs 620-634 predate the first commit, so their exact prompt text cannot be
+proven. Their reasons all assess coverage of the reference, consistent with the
+old prompt, and they used another judge model, so they are excluded from any
+current comparison anyway. The migration says so rather than pretending.
+
+### Verified
+
+11 new tests; each part of the fix was then broken on purpose (dropped from the
+confounder list, worker guard removed, wrong fingerprint stamped by the API or by
+the scheduler, badge reading today's prompt, the four queries ignoring it) and
+every one of the 9 mutations failed the suite.
+
+### Still not recorded
+
+The same class of gap remains for two settings that are not stored on a run:
+the generator's provider routing (`GEN_PROVIDERS`, commented as "treat a change
+like a model change") and the embedding model. Same fix when they matter.
+
 ## Reminders
 
 - `source .venv/bin/activate` before running anything

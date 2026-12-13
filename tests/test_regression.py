@@ -28,7 +28,7 @@ KEYWORDS = {"tc001": ["Meta", "營收"], "tc002": ["降息", "科技股"]}
 
 
 def make_run(run_id, version, gen_model="gen-a", judge_model="judge-a",
-             temperature=0.7, status=RUN_COMPLETED):
+             temperature=0.7, status=RUN_COMPLETED, judge_prompt_sha="sha-a"):
     return Run(
         id=run_id,
         prompt_name="stock-summary",
@@ -36,6 +36,7 @@ def make_run(run_id, version, gen_model="gen-a", judge_model="judge-a",
         prompt_template="{input}",
         gen_model=gen_model,
         judge_model=judge_model,
+        judge_prompt_sha=judge_prompt_sha,
         gen_temperature=temperature,
         status=status,
     )
@@ -192,6 +193,24 @@ class TestConfoundingVariables(unittest.TestCase):
 
         self.assertEqual(result.status, STATUS_INCONCLUSIVE)
         self.assertIn("gen_temperature", result.confounders)
+
+    def test_changed_judge_prompt_makes_the_whole_comparison_inconclusive(self):
+        """Same judge model, different judge instructions, is a different ruler.
+
+        Real case: on 2026-11-05 the judge prompt went from "does it cover the
+        reference" to "is it faithful to the source and does it cover the
+        reference". The same answer can score 0.9 under one and 0.7 under the
+        other, with the prompt under test unchanged.
+        中文：同一個裁判模型、不同的評分指示，就是另一把尺。
+        """
+        result = compare(
+            [make_result("tc001", judge=0.9)],
+            [make_result("tc001", judge=0.7)],
+            candidate_run=make_run(2, "v2", judge_prompt_sha="sha-b"),
+        )
+
+        self.assertEqual(result.status, STATUS_INCONCLUSIVE)
+        self.assertEqual(result.confounders, ("judge_prompt_sha",))
 
 
 class TestKeywordIsDiagnosticOnly(unittest.TestCase):

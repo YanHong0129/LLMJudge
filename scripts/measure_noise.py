@@ -21,7 +21,7 @@ from app.db import engine
 from app.main import app
 from app.models import MetricDeadband, Run, RunResult, TestCase
 from app.noise import deadband_records, noise_report
-from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL
+from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL, JUDGE_PROMPT_SHA
 from app.run_status import RUN_COMPLETED
 from app.worker import drain
 
@@ -81,6 +81,7 @@ def main() -> int:
                     # 中文：只算目前設定的 run。混進別的模型，量到的是設定之間的差，不是雜訊。
                     Run.gen_model == GEN_MODEL,
                     Run.judge_model == JUDGE_MODEL,
+                    Run.judge_prompt_sha == JUDGE_PROMPT_SHA,
                     Run.gen_temperature == GEN_TEMPERATURE,
                 ).order_by(Run.id)
             ).all()
@@ -108,11 +109,13 @@ def main() -> int:
                             deadband=rec.deadband, observed_spread=rec.observed_spread,
                             n_samples=rec.n_samples,
                             gen_model=newest.gen_model, judge_model=newest.judge_model,
+                            judge_prompt_sha=newest.judge_prompt_sha,
                             gen_temperature=newest.gen_temperature,
                         ))
                     s.commit()
                 print(f"\nsaved {len(deadband_records(report))} measured deadbands "
-                      f"for gen={newest.gen_model} temp={newest.gen_temperature}")
+                      f"for gen={newest.gen_model} judge prompt={newest.judge_prompt_sha} "
+                      f"temp={newest.gen_temperature}")
 
     print(f"\n=== noise floor: {PROMPT_NAME} {args.version} ===")
     print(f"completed runs: {[r.id for r in runs]}")

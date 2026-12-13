@@ -30,6 +30,27 @@ from app.eval_service import GEN_MODEL, JUDGE_MODEL, JUDGE_PROMPT_SHA
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED
 from app.worker import MAX_ATTEMPTS, drain
 
+# The fingerprint of the judge prompt used until 2026-11-05 ("does the output
+# cover the reference"), before the source text and faithfulness rules were
+# added. A real value, so these tests describe the change that actually happened.
+# 中文：2026-11-05 之前那段只問「涵蓋」的裁判 prompt 的指紋。
+OLD_JUDGE_PROMPT_SHA = "b4d25716a70d"
+
+
+def mark_scored_by_old_judge_prompt(version):
+    """Pretend this version's runs were scored before the judge prompt changed.
+
+    Done in the database rather than through the API on purpose: the API always
+    stamps today's prompt, which is the whole point. Old rows are the only way
+    a run with another fingerprint exists.
+    中文：API 只會蓋上「現在的」指紋，舊指紋只會出現在舊資料裡，所以直接改 DB。
+    """
+    with Session(engine) as s:
+        for run in s.exec(select(Run).where(Run.prompt_version == version)):
+            run.judge_prompt_sha = OLD_JUDGE_PROMPT_SHA
+            s.add(run)
+        s.commit()
+
 
 def tearDownModule():
     # Without this, psycopg complains at GC time: "connection deleted while
@@ -273,6 +294,36 @@ class TestPersistence(unittest.TestCase):
 
         self.assertEqual(mock_eval.call_args.args[-1], 0.25)
 
+    def test_run_records_which_judge_prompt_will_score_it(self):
+        """Without this, a run scored months ago cannot say which judge
+        instructions produced its numbers, and a later prompt edit silently
+        changes the ruler between baseline and candidate.
+
+        中文：沒記錄的話，舊 run 說不出自己是被哪段裁判 prompt 打分的。
+        """
+        self.client.post("/runs", json={
+            "prompt_name": "stock-summary", "prompt_version": "v1",
+            "prompt_template": "{input}",
+        })
+
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+
+        self.assertEqual(run.judge_prompt_sha, JUDGE_PROMPT_SHA)
+
+    def test_the_judge_prompt_cannot_be_chosen_by_the_caller(self):
+        """The judge prompt is code, not a request parameter: a run claiming a
+        prompt the worker does not have would be scored by a different one."""
+        self.client.post("/runs", json={
+            "prompt_name": "stock-summary", "prompt_version": "v1",
+            "prompt_template": "{input}", "judge_prompt_sha": "0" * 12,
+        })
+
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+
+        self.assertEqual(run.judge_prompt_sha, JUDGE_PROMPT_SHA)
+
     def test_empty_expected_keywords_is_rejected(self):
         """Otherwise keyword scoring divides by zero on every later run."""
         r = self.client.post(
@@ -347,6 +398,42 @@ class TestRunSelection(unittest.TestCase):
 
         self.assertEqual(body["status"], "inconclusive")
         self.assertIn("judge_model", body["confounders"])
+
+    @patch("app.worker.evaluate_test_case")
+    def test_changed_judge_prompt_is_also_a_confounder(self, mock_eval):
+        """The 2026-11-05 case: v1 was scored by the coverage-only judge prompt,
+        v2 by the faithfulness one. Same judge model, so the old check let it
+        through and reported the change of ruler as a regression.
+
+        中文：同一個裁判模型、不同裁判 prompt，舊的檢查放行，把換尺當成退步。
+        """
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        mark_scored_by_old_judge_prompt("v1")
+        self._create_run("v2", mock_eval, scored(judge=0.7, embedding=0.90))
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+
+        self.assertEqual(body["status"], "inconclusive")
+        self.assertEqual(body["confounders"], ["judge_prompt_sha"])
+
+    @patch("app.worker.evaluate_test_case")
+    def test_runs_scored_by_another_judge_prompt_are_not_pooled(self, mock_eval):
+        """A median across two judge prompts is the middle of two rulers."""
+        self._create_run("v1", mock_eval, scored(judge=0.2, embedding=0.90))
+        mark_scored_by_old_judge_prompt("v1")
+        self._create_run("v1", mock_eval, scored(judge=0.9, embedding=0.90))
+        self._create_run("v2", mock_eval, scored(judge=0.9, embedding=0.90))
+
+        body = self.client.get(
+            "/runs/diff",
+            params={"prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"},
+        ).json()
+
+        self.assertEqual(body["baseline_runs_pooled"], 1)
+        self.assertEqual(body["status"], "pass")
 
     @patch("app.worker.evaluate_test_case")
     def test_listing_runs_without_filters_returns_everything(self, mock_eval):
@@ -499,6 +586,33 @@ class TestRunFailureHandling(unittest.TestCase):
 
         self.assertEqual(body["status"], "pass")
 
+    @patch("app.worker.evaluate_test_case")
+    def test_a_run_queued_under_another_judge_prompt_is_failed_not_scored(self, mock_eval):
+        """The run row promises which judge prompt scores it; the worker holds
+        the one actually in the code. If the code changed while the run sat in
+        the queue (or between a run's first attempt and its resume), scoring it
+        would record numbers under a fingerprint that did not produce them.
+
+        Failed rather than retried: the next attempt runs the same code.
+        中文：run 排隊期間程式改了裁判 prompt，照跑就會記錄一個不實的指紋。
+        重試也沒用，下一次跑的還是同一份程式碼，所以直接判失敗。
+        """
+        mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+        self.client.post("/runs", json={"prompt_name": "stock-summary",
+                                        "prompt_version": "v1", "prompt_template": "{input}"})
+        mark_scored_by_old_judge_prompt("v1")
+
+        drain_queue()
+
+        with Session(engine) as s:
+            run = s.exec(select(Run)).one()
+            results = s.exec(select(RunResult)).all()
+        self.assertEqual(run.status, RUN_FAILED)
+        self.assertEqual(run.attempts, 1, "no retry: nothing would be different")
+        self.assertIn("judge prompt", run.last_error)
+        self.assertEqual(results, [])
+        mock_eval.assert_not_called()
+
 
 class TestNoDuplicatedModelConfig(unittest.TestCase):
     """Model IDs must have exactly one definition.
@@ -563,7 +677,8 @@ class TestStabilityIsReported(unittest.TestCase):
                 s.add(MetricDeadband(
                     test_case_id="tc001", metric="llm_judge", prompt_version=version,
                     deadband=spread * 1.2, observed_spread=spread, n_samples=5,
-                    gen_model=GEN_MODEL, judge_model=JUDGE_MODEL, gen_temperature=0.7,
+                    gen_model=GEN_MODEL, judge_model=JUDGE_MODEL,
+                    judge_prompt_sha=JUDGE_PROMPT_SHA, gen_temperature=0.7,
                 ))
             s.commit()
 
@@ -575,6 +690,39 @@ class TestStabilityIsReported(unittest.TestCase):
         self.assertAlmostEqual(stability["candidate_spread"], 0.15)
         # reported, but the verdict is unaffected: the medians are identical
         self.assertEqual(body["status"], "pass")
+
+    @patch("app.worker.evaluate_test_case")
+    def test_a_noise_band_measured_under_another_judge_prompt_is_not_used(self, mock_eval):
+        """The judge's noise is a property of its instructions too: the
+        faithfulness prompt asks for more judgement than the coverage one. A
+        band measured under the old prompt says nothing about the new one, so
+        the case falls back to the conservative default.
+
+        中文：雜訊帶也是在某段裁判 prompt 下量的，換了 prompt 就不適用，退回保底值。
+        """
+        for version in ("v1", "v2"):
+            mock_eval.return_value = scored(judge=0.9, embedding=0.9)
+            self.client.post("/runs", json={
+                "prompt_name": "stock-summary", "prompt_version": version,
+                "prompt_template": "{input}"})
+            drain_queue()
+
+        with Session(engine) as s:
+            for version in ("v1", "v2"):
+                s.add(MetricDeadband(
+                    test_case_id="tc001", metric="llm_judge", prompt_version=version,
+                    deadband=0.06, observed_spread=0.05, n_samples=5,
+                    gen_model=GEN_MODEL, judge_model=JUDGE_MODEL,
+                    judge_prompt_sha=OLD_JUDGE_PROMPT_SHA, gen_temperature=0.7,
+                ))
+            s.commit()
+
+        body = self.client.get("/runs/diff", params={
+            "prompt_name": "stock-summary", "baseline": "v1", "candidate": "v2"}).json()
+
+        judge = next(m for m in body["cases"][0]["metrics"] if m["metric"] == "llm_judge")
+        self.assertEqual(judge["band_source"], "default")
+        self.assertEqual(body["stability"], {})
 
 
 class TestApiServesOffsets(unittest.TestCase):
@@ -825,7 +973,7 @@ class TestDiffReportsTheJudgeCheck(unittest.TestCase):
             s.commit()
 
     @patch("app.worker.evaluate_test_case")
-    def _judge_drop(self, mock_eval):
+    def _judge_drop(self, mock_eval, scored_by_old_judge_prompt=False):
         """v2 is worse on the judge only; embedding is unchanged."""
         for version, judge in (("v1", 0.9), ("v2", 0.2)):
             mock_eval.return_value = scored(judge=judge, embedding=0.90)
@@ -834,6 +982,8 @@ class TestDiffReportsTheJudgeCheck(unittest.TestCase):
                 "prompt_template": "{input}",
             })
             drain_queue()
+            if scored_by_old_judge_prompt:
+                mark_scored_by_old_judge_prompt(version)
         return self.client.get("/runs/diff", params=self.PARAMS).json()
 
     def test_never_checked_is_reported_and_does_not_block(self):
@@ -880,6 +1030,21 @@ class TestDiffReportsTheJudgeCheck(unittest.TestCase):
         body = self._judge_drop()
 
         self.assertEqual(body["judge_check"]["status"], "validated")
+
+    def test_the_check_shown_is_for_the_prompt_that_scored_the_runs(self):
+        """Today's judge prompt passed its check; these runs were scored by the
+        previous one, which only got a partial. Showing today's "validated"
+        next to them would vouch for numbers the validated prompt never made.
+
+        中文：現在的裁判 prompt 通過檢驗，不代表打這些分數的舊 prompt 也通過。
+        """
+        self._store_check("validated")
+        self._store_check("partial", prompt_sha=OLD_JUDGE_PROMPT_SHA)
+
+        body = self._judge_drop(scored_by_old_judge_prompt=True)
+
+        self.assertEqual(body["judge_check"]["status"], "partial")
+        self.assertEqual(body["judge_check"]["judge_prompt_sha"], OLD_JUDGE_PROMPT_SHA)
 
 
 if __name__ == "__main__":

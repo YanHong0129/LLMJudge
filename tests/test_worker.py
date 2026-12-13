@@ -16,6 +16,7 @@ from datetime import timedelta
 from sqlmodel import Session, delete, select
 
 from app.db import engine, init_db
+from app.eval_service import JUDGE_PROMPT_SHA
 from app.models import MetricDeadband, Run, RunResult, TestCase
 from app.run_status import RUN_COMPLETED, RUN_FAILED, RUN_QUEUED, RUN_RUNNING
 from app.worker import (
@@ -36,8 +37,8 @@ def tearDownModule():
 def make_run(session, status=RUN_QUEUED, **kwargs):
     run = Run(
         prompt_name="stock-summary", prompt_version="v1", prompt_template="{input}",
-        gen_model="gen-a", judge_model="judge-a", gen_temperature=0.7,
-        status=status, **kwargs,
+        gen_model="gen-a", judge_model="judge-a", judge_prompt_sha=JUDGE_PROMPT_SHA,
+        gen_temperature=0.7, status=status, **kwargs,
     )
     session.add(run)
     session.commit()
