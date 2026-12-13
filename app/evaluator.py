@@ -493,6 +493,7 @@ def main():
             "gen_finish_reason": generated["finish_reason"],
             "gen_model": GEN_MODEL,
             "judge_model": JUDGE_MODEL,
+            "judge_prompt_sha": JUDGE_PROMPT_SHA,
             "timestamp": datetime.now().isoformat(),
         }
         results.append(result)

@@ -4,7 +4,22 @@ from typing import List, Optional
 from sqlalchemy import ARRAY, JSON, Column, DateTime, String
 from sqlmodel import Field, Relationship, SQLModel
 
+from app.regression import CONFOUNDING_FIELDS
 from app.run_status import RUN_QUEUED
+
+
+def same_config(table, source) -> list:
+    """WHERE clauses selecting rows of `table` made under `source`'s settings.
+
+    `table` is Run or MetricDeadband; `source` is any row carrying the same
+    fields. Built from CONFOUNDING_FIELDS so there is one list of "what else
+    must match", not five hand-written copies. The copies are how a setting
+    gets added to the comparison but forgotten in the baseline query, or the
+    other way round.
+    中文：「哪些設定必須一致」只寫在 CONFOUNDING_FIELDS 一個地方，
+    不然新增一個設定時，總會有某段查詢忘了改。
+    """
+    return [getattr(table, field) == getattr(source, field) for field in CONFOUNDING_FIELDS]
 
 
 def utc_column(*, nullable: bool = False, index: bool = False) -> Column:
@@ -37,6 +52,15 @@ class Run(SQLModel, table=True):
     prompt_template: str
     gen_model: str
     judge_model: str
+    # Which judge instructions score this run (app.evaluator.JUDGE_PROMPT_SHA).
+    # The judge model alone does not pin the ruler: on 2026-11-05 the prompt
+    # went from "does it cover the reference" to "is it faithful to the source",
+    # same model, and the same answer can score 0.9 under one and 0.7 under the
+    # other. Stamped when the run is queued, never taken from the caller, and
+    # checked again by the worker before it scores (see execute_run).
+    # No default on purpose: a default is how a setting stops being recorded.
+    # 中文：裁判模型一樣、評分指示不同，就是不同的尺。沒有預設值是刻意的。
+    judge_prompt_sha: str = Field(index=True)
     # Generation temperature is a confounding variable for version comparison,
     # so it has to be stored alongside the scores. Without it, a score change
     # observed weeks later cannot be attributed to the prompt rather than to a
@@ -139,6 +163,10 @@ class MetricDeadband(SQLModel, table=True):
     n_samples: int
     gen_model: str
     judge_model: str
+    # The judge's spread depends on its instructions too, so a band measured
+    # under one judge prompt is not reused under another.
+    # 中文：裁判的雜訊也取決於評分指示，換了裁判 prompt 就不能沿用。
+    judge_prompt_sha: str
     gen_temperature: float
     measured_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc), sa_column=utc_column()

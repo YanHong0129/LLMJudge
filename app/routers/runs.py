@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, SQLModel, select
 
 from app.db import get_session
-from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL
+from app.eval_service import GEN_MODEL, GEN_TEMPERATURE, JUDGE_MODEL, JUDGE_PROMPT_SHA
 from app.models import Run, RunResult, TestCase
 from app.prompt_template import template_problem
 from app.run_status import RUN_QUEUED
@@ -79,6 +79,11 @@ def create_run(payload: RunCreate, session: Session = Depends(get_session)):
         prompt_template=payload.prompt_template,
         gen_model=payload.gen_model,
         judge_model=payload.judge_model,
+        # From the code, not the payload: there is one judge prompt, the one
+        # the worker will use. A caller-supplied fingerprint would only be a
+        # claim about a prompt that does not exist here.
+        # 中文：裁判 prompt 只有程式裡那一份，不讓呼叫端自己填。
+        judge_prompt_sha=JUDGE_PROMPT_SHA,
         gen_temperature=payload.gen_temperature,
         status=RUN_QUEUED,
     )

@@ -62,9 +62,11 @@ stops early, a model that changed between runs — all produce scores that look
 like a regression and mean nothing. **"Not measured" is never promoted to
 "measured and fine."**
 
-A comparison is also refused outright when the generator, judge or temperature
-differs between the two sides: the score difference cannot be attributed to the
-prompt, so the tool declines rather than guessing.
+A comparison is also refused outright when the generator, judge, judge prompt or
+temperature differs between the two sides: the score difference cannot be
+attributed to the prompt, so the tool declines rather than guessing. The judge
+prompt is on that list because it changed once with the judge model unchanged,
+and nothing noticed until a review traced it (`DESIGN.md` §17).
 
 ## Running it
 
@@ -106,7 +108,7 @@ python -m unittest discover -s experiments/version-comparison  # experiment scri
 cd frontend && npx playwright test                        # visual
 ```
 
-202 backend tests (65 of them need the `llmjudge_test` database), 107 tests
+213 backend tests (75 of them need the `llmjudge_test` database), 107 tests
 for the experiment scripts, and 7 frontend tests: layout at 320/768/1024/1440
 plus accessibility and form-validation checks. The frontend tests read real
 data, so the API must be running. No test calls a paid API.

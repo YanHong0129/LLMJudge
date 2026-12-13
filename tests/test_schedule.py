@@ -24,8 +24,11 @@ from app.models import (
     RunResult,
     TestCase,
 )
+from app.eval_service import JUDGE_PROMPT_SHA
 from app.run_status import RUN_COMPLETED, RUN_QUEUED
 from app.worker import _utcnow, check_for_drift, enqueue_due_schedules
+
+OLD_JUDGE_PROMPT_SHA = "b4d25716a70d"  # the coverage-only judge prompt, before 2026-11-05
 
 PROMPT = "stock-summary"
 TEMPLATE = "{input}"
@@ -69,10 +72,12 @@ class ScheduleTestCase(unittest.TestCase):
         self.session.refresh(schedule)
         return schedule
 
-    def add_completed_run(self, *, judge, embedding=0.90, age_seconds=120):
+    def add_completed_run(self, *, judge, embedding=0.90, age_seconds=120,
+                          judge_prompt_sha=JUDGE_PROMPT_SHA):
         run = Run(
             prompt_name=PROMPT, prompt_version="v1", prompt_template=TEMPLATE,
-            gen_model="gen-a", judge_model="judge-a", gen_temperature=0.7,
+            gen_model="gen-a", judge_model="judge-a", judge_prompt_sha=judge_prompt_sha,
+            gen_temperature=0.7,
             status=RUN_COMPLETED,
             created_at=_utcnow() - timedelta(seconds=age_seconds),
         )
@@ -124,11 +129,12 @@ class TestEnqueueingDueSchedules(ScheduleTestCase):
 
 
 class TestDriftDetection(ScheduleTestCase):
-    def add_band(self, deadband=0.06, metric="llm_judge"):
+    def add_band(self, deadband=0.06, metric="llm_judge", judge_prompt_sha=JUDGE_PROMPT_SHA):
         self.session.add(MetricDeadband(
             test_case_id="tc001", metric=metric, prompt_version="v1",
             deadband=deadband, observed_spread=deadband / 1.2, n_samples=5,
-            gen_model="gen-a", judge_model="judge-a", gen_temperature=0.7,
+            gen_model="gen-a", judge_model="judge-a", judge_prompt_sha=judge_prompt_sha,
+            gen_temperature=0.7,
         ))
         self.session.commit()
 
@@ -207,6 +213,41 @@ class TestDriftDetection(ScheduleTestCase):
         check_for_drift(self.session, today)
 
         self.assertEqual(self.session.exec(select(DriftAlert)).one().band_source, "measured")
+
+    def test_a_baseline_scored_by_another_judge_prompt_is_not_a_baseline(self):
+        """Drift detection reads a drop as "the model changed underneath". A
+        judge prompt edit would look exactly like that, and every scheduled
+        prompt would raise an alert the day the judge got stricter.
+
+        中文：裁判 prompt 改嚴格，看起來就跟模型偷偷變差一模一樣，會讓每個排程都誤報。
+        """
+        self.add_schedule()
+        self.add_band()
+        for _ in range(3):
+            self.add_completed_run(judge=0.90, judge_prompt_sha=OLD_JUDGE_PROMPT_SHA)
+        today = self.add_completed_run(judge=0.60, age_seconds=0)
+
+        self.assertEqual(check_for_drift(self.session, today), 0)
+
+    def test_a_band_measured_under_another_judge_prompt_is_not_used(self):
+        self.add_schedule()
+        self.add_band(judge_prompt_sha=OLD_JUDGE_PROMPT_SHA)
+        for _ in range(3):
+            self.add_completed_run(judge=0.90)
+        today = self.add_completed_run(judge=0.60, age_seconds=0)
+
+        check_for_drift(self.session, today)
+
+        self.assertEqual(self.session.exec(select(DriftAlert)).one().band_source, "default")
+
+
+class TestScheduledRunsRecordTheJudgePrompt(ScheduleTestCase):
+    def test_a_scheduled_run_records_todays_judge_prompt(self):
+        self.add_schedule(due_in=-1)
+
+        enqueue_due_schedules(self.session)
+
+        self.assertEqual(self.session.exec(select(Run)).one().judge_prompt_sha, JUDGE_PROMPT_SHA)
 
 
 if __name__ == "__main__":

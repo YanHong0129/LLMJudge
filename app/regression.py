@@ -78,8 +78,21 @@ METRIC_EMBEDDING = "embedding"
 # If any of these changed, a score difference can no longer be attributed to the
 # prompt. Free model IDs rotate regularly, so this check is not defensive
 # paranoia — it will actually fire.
+#
+# judge_prompt_sha joined on 2026-12-10. The judge prompt changed on 2026-11-05
+# with the judge model unchanged, and nothing here noticed: a baseline scored
+# under the old instructions could be compared against a candidate scored under
+# the new ones, and noise bands measured under the old ones were reused. Every
+# query that pools runs or loads bands filters on this same tuple
+# (app.models.same_config), so adding a field here is the whole change.
 # 中文：免費模型 ID 會常態性輪替，這個檢查是會真的觸發的，不是防呆。
-CONFOUNDING_FIELDS = ("gen_model", "judge_model", "gen_temperature")
+# 裁判 prompt 在 11/05 改過、模型沒換，當時這裡完全沒發現。
+CONFOUNDING_FIELDS = ("gen_model", "judge_model", "judge_prompt_sha", "gen_temperature")
+
+
+def config_of(run) -> Tuple:
+    """The settings besides the prompt that a run's scores depend on."""
+    return tuple(getattr(run, field) for field in CONFOUNDING_FIELDS)
 
 # A generation that did not finish normally was cut off mid-answer. Every metric
 # then scores a fragment: keyword misses terms the full answer would have

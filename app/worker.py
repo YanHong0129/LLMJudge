@@ -29,7 +29,9 @@ from sqlmodel import Session, select
 from app import evaluator
 from app.eval_service import evaluate_test_case
 from app.evaluator import RETRY_DEADLINE_SECONDS
-from app.models import DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase
+from app.models import (
+    DriftAlert, MetricDeadband, PromptSchedule, Run, RunResult, TestCase, same_config,
+)
 from app.regression import (
     STATUS_REGRESSED,
     aggregate_results,
@@ -146,8 +148,34 @@ def _schedule_retry(session: Session, run: Run, exc: Exception) -> None:
     session.commit()
 
 
+def _fail_permanently(session: Session, run: Run, reason: str) -> None:
+    """Give up on a run without retrying: the next attempt would be identical."""
+    logger.error("run %s failed permanently: %s", run.id, reason)
+    run.status = RUN_FAILED
+    run.next_attempt_at = None
+    run.last_error = reason
+    session.add(run)
+    session.commit()
+
+
 def execute_run(session: Session, run: Run) -> bool:
     """Score every case that does not already have a result for this run."""
+    # The run says which judge prompt scores it; the code holds the one that
+    # actually will. They differ when the judge prompt was edited while the run
+    # waited in the queue, or between a run's first attempt and its resume -
+    # and a resumed run would then mix cases scored under two prompts. Scoring
+    # anyway would store numbers under a fingerprint that did not produce them.
+    # Re-queue the prompt version instead, so it gets today's fingerprint.
+    # 中文：run 記的裁判 prompt 跟程式裡的不一樣（排隊或續跑期間改過），
+    # 照跑就會留下不實的指紋，續跑還會一個 run 混兩種裁判。重新排一次就好。
+    if run.judge_prompt_sha != evaluator.JUDGE_PROMPT_SHA:
+        _fail_permanently(session, run, (
+            f"judge prompt changed since this run was queued "
+            f"({run.judge_prompt_sha} -> {evaluator.JUDGE_PROMPT_SHA}); "
+            "queue the version again to score it under the current judge prompt"
+        ))
+        return False
+
     test_cases = session.exec(
         select(TestCase).where(TestCase.prompt_name == run.prompt_name)
     ).all()
@@ -232,6 +260,7 @@ def enqueue_due_schedules(session: Session) -> int:
             prompt_template=schedule.prompt_template,
             gen_model=evaluator.GEN_MODEL,
             judge_model=evaluator.JUDGE_MODEL,
+            judge_prompt_sha=evaluator.JUDGE_PROMPT_SHA,
             gen_temperature=evaluator.GEN_TEMPERATURE,
             status=RUN_QUEUED,
         ))
@@ -255,7 +284,9 @@ def _frozen_baseline_runs(session: Session, run: Run, baseline_until: datetime):
 
     Same configuration only, for the same reason compare_runs refuses to
     compare across a changed model: runs made with a different generator do not
-    describe the same thing.
+    describe the same thing. That includes the judge prompt - a stricter judge
+    would otherwise read as "the model got worse" on every schedule at once.
+    中文：裁判 prompt 改嚴格，會被誤讀成「模型變差」，所以基準也要同一段裁判 prompt。
     """
     return session.exec(
         select(Run).where(
@@ -263,9 +294,7 @@ def _frozen_baseline_runs(session: Session, run: Run, baseline_until: datetime):
             Run.prompt_version == run.prompt_version,
             Run.status == RUN_COMPLETED,
             Run.created_at < baseline_until,
-            Run.gen_model == run.gen_model,
-            Run.judge_model == run.judge_model,
-            Run.gen_temperature == run.gen_temperature,
+            *same_config(Run, run),
         ).order_by(Run.id)
     ).all()
 
@@ -307,9 +336,7 @@ def check_for_drift(session: Session, run: Run) -> int:
     measured = session.exec(
         select(MetricDeadband).where(
             MetricDeadband.prompt_version == run.prompt_version,
-            MetricDeadband.gen_model == run.gen_model,
-            MetricDeadband.judge_model == run.judge_model,
-            MetricDeadband.gen_temperature == run.gen_temperature,
+            *same_config(MetricDeadband, run),
         ).order_by(MetricDeadband.measured_at)
     ).all()
     bands: dict = {}
