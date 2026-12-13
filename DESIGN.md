@@ -781,10 +781,11 @@ fingerprint (`LESSONS.md` Lesson 5, migration 011); runs and bands did not.
 - **`judge_prompt_sha` on `Run` and `MetricDeadband`, and in
   `CONFOUNDING_FIELDS`.** No default value on the model: a default is how a
   setting stops being recorded without anyone noticing.
-- **One list, one filter.** Every query that pools runs or loads bands now uses
-  `app.models.same_config`, built from `CONFOUNDING_FIELDS`. Before, the
-  diff route, the drift check and the noise script each spelled the triple out by
-  hand - five copies, so adding a field meant finding all five.
+- **One list for the diff route and the worker.** Their four filters are now
+  built from `CONFOUNDING_FIELDS` (`same_config` for queries, `config_of` for
+  rows already loaded). Before, there were five hand-written copies of the
+  triple. One remains: `scripts/measure_noise.py` filters on today's constants
+  rather than on a run, so a new field has to be added there too.
 - **Stamped by the server, never taken from the request.** There is one judge
   prompt, the one in `app.evaluator`. A caller-supplied fingerprint would be a
   claim about a prompt that does not exist here.
@@ -814,7 +815,7 @@ current comparison anyway. The migration says so rather than pretending.
 11 new tests; each part of the fix was then broken on purpose (dropped from the
 confounder list, worker guard removed, wrong fingerprint stamped by the API or by
 the scheduler, badge reading today's prompt, the four queries ignoring it) and
-every one of the 10 mutations failed the suite.
+every one of the 9 mutations failed the suite.
 
 ### Still not recorded
 

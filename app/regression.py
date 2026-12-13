@@ -82,9 +82,11 @@ METRIC_EMBEDDING = "embedding"
 # judge_prompt_sha joined on 2026-12-10. The judge prompt changed on 2026-11-05
 # with the judge model unchanged, and nothing here noticed: a baseline scored
 # under the old instructions could be compared against a candidate scored under
-# the new ones, and noise bands measured under the old ones were reused. Every
-# query that pools runs or loads bands filters on this same tuple
-# (app.models.same_config), so adding a field here is the whole change.
+# the new ones, and noise bands measured under the old ones were reused. The diff
+# route and the worker build their queries from this tuple (config_of here,
+# same_config in app.models). Adding a field still needs a column on Run and
+# MetricDeadband, and a line in scripts/measure_noise.py, which filters on
+# today's constants and lists them by hand.
 # 中文：免費模型 ID 會常態性輪替，這個檢查是會真的觸發的，不是防呆。
 # 裁判 prompt 在 11/05 改過、模型沒換，當時這裡完全沒發現。
 CONFOUNDING_FIELDS = ("gen_model", "judge_model", "judge_prompt_sha", "gen_temperature")
